@@ -1,0 +1,20 @@
+name: Attach signed v2.29 APK
+on:
+  push:
+    branches: [publish-apk-229]
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.repository == 'Legitti/Weather-by-Legitti'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Download and verify the published APK
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk -o Weather-by-Legitti-2.29.apk
+          echo '6279ffd9c6acec66c2e5fb212863a1c832886dd7cb6f45dcac8a8706ca931f94  Weather-by-Legitti-2.29.apk' | sha256sum --check
+      - name: Attach to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v2.29 Weather-by-Legitti-2.29.apk --repo Legitti/Weather-by-Legitti
