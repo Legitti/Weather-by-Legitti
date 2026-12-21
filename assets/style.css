@@ -23,7 +23,6 @@ h2{font-size:15px;gap:9px;margin:17px 17px 13px}h2 small{margin-left:auto;font-w
 .scroll{overflow-x:auto;scrollbar-width:none;padding:0 5px 16px}.scroll::-webkit-scrollbar{display:none}
 .hours{display:flex;position:relative;width:max-content}
 .hour{width:62px;text-align:center;font-size:13px;color:var(--gray);border-radius:18px;padding:10px 0}
-.hour:first-child{color:var(--gold);background:#F9B42012;box-shadow:inset 0 0 0 1px #F9B42033}
 .hour>svg{display:block;margin:6px auto}.hour b{display:block;color:white;font-size:17px;margin-bottom:49px}
 .hour .rain{display:block;line-height:18px}
 .rain.likely svg{color:var(--gold)}
@@ -238,3 +237,29 @@ html{touch-action:pan-x pan-y}
 .dayAxis span:nth-child(2){left:26%}
 .dayAxis span:nth-child(3){left:50%}
 .dayAxis span:nth-child(4){left:74%}
+.booting main{opacity:0;pointer-events:none}
+#opening:not([hidden])~footer{display:none}
+#credit{display:flex;align-items:center;justify-content:center;gap:10px}
+.brand{display:block;fill:#fff}
+.brand .logo-mark,.brand .logo-dot{fill:var(--gold)}
+.hour.currentHour{background:linear-gradient(#f9b42025,#f9b42008);box-shadow:inset 0 0 0 1px #f9b42077}
+.nowBadge{background:var(--gold);color:#090909;font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px}
+.hourWind{font-size:11px;letter-spacing:-.3px}
+#keyForm #useKey{background:none;border:none}
+#manageKey,#checkUpdate,.move{color:var(--gold)}
+.move:disabled{opacity:.2}
+#updates p{color:var(--gray);font-size:12px}
+#releasePrompt:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:#000a;backdrop-filter:blur(14px);padding:18px}
+#releasePrompt article{padding:22px;width:min(100%,390px);background:#090909}
+#releasePrompt h2{color:var(--gold);margin:0}
+#releasePrompt p{font-size:14px;line-height:1.55;color:#ddd}
+#releasePrompt article div{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:10px}
+#releasePrompt a{background:var(--gold);color:black;border-radius:24px;padding:14px;font-weight:700;text-decoration:none}
+@media(max-width:385px){.choice[aria-labelledby=unitlabel]{font-size:12px}.choice[aria-labelledby=unitlabel] button{padding:0 6px}}
+#intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#000;pointer-events:none;opacity:0;visibility:hidden}
+.booting #intro{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.still) #intro{transition:opacity .26s ease,visibility .26s}
+ :root:not(.still) .booting #intro svg{animation:markIn .42s ease-out both}
+}
+@keyframes markIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}

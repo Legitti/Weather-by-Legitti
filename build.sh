@@ -13,5 +13,5 @@ java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$ANDROID_JAR" -d out/classes Ma
 d8 --min-api 26 --lib "$ANDROID_JAR" --output out out/classes/app/solis/forecast/*.class
 (cd out && aapt add raw.apk classes.dex)
 zipalign -f 4 out/raw.apk out/aligned.apk
-apksigner sign --ks "$KEYSTORE" --ks-pass env:PASS --out Weather-by-Legitti-2.29.apk out/aligned.apk
-apksigner verify --verbose Weather-by-Legitti-2.29.apk
+apksigner sign --ks "$KEYSTORE" --ks-pass env:PASS --out "Weather-by-Legitti-$version.apk" out/aligned.apk
+apksigner verify --verbose "Weather-by-Legitti-$version.apk"

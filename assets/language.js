@@ -53,11 +53,16 @@ function localize(){
  $('#panel strong').textContent=tr($('#options').hidden?'Locations':'Settings');
  $('#weather').textContent=tr('Weather by');
  $('#locations').textContent=tr('Locations by');
- $('#credit').innerHTML=tr('Created by')+' <a href="https://legitti.com/"><b>Legitti</b></a>' ;
+ $('#credit span').textContent=tr('Created by');
  $('#status').textContent=statusText();
 }
 Object.assign(finnish,{
- 'Font':'Fontti','System':'Järjestelmä','Use my location':'Käytä sijaintiani',
+ 'Font':'Fontti','Device':'Laite','Metric':'Metrinen','Imperial':'Imperial','Units':'Yksiköt',
+ 'Move up':'Siirrä ylös','Move down':'Siirrä alas','Manage Foreca key':'Hallitse Foreca-avainta',
+ 'App updates':'Sovelluspäivitykset','Check for updates':'Tarkista päivitykset','Checking…':'Tarkistetaan…',
+ 'You’re up to date.':'Käytössäsi on uusin versio.','Couldn’t check for updates.':'Päivitysten tarkistus epäonnistui.',
+ 'Update available':'Päivitys saatavilla','Later':'Myöhemmin','View on GitHub':'Avaa GitHubissa',
+ 'Checks GitHub daily when the app is open.':'Tarkistaa päivitykset GitHubista päivittäin sovelluksen ollessa auki.','Use my location':'Käytä sijaintiani',
  'Saved location':'Tallennettu sijainti',
  'Saves your approximate location once. No background tracking.':'Likimääräinen sijaintisi tallennetaan kerran. Ei taustaseurantaa.',
  'Finding your location…':'Haetaan sijaintiasi…',

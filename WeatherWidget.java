@@ -107,7 +107,7 @@ public class WeatherWidget extends AppWidgetProvider {
             v.setContentDescription(R.id.condition,sky);
             boolean old=System.currentTimeMillis()-p.getLong("when",0)>Math.max(7200000L,p.getInt("interval",60)*90000L);
             String city=p.getString("name","Weather by Legitti");
-            v.setTextViewText(R.id.city,"foreca".equals(p.getString("source","auto"))?city+" · Foreca":city);
+            v.setTextViewText(R.id.city,city);
 
             int code=daily.getJSONArray("weather_code").optInt(1,-1);
             int chance=daily.getJSONArray("precipitation_probability_max").optInt(1,-1);

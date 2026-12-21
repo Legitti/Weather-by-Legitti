@@ -1,4 +1,5 @@
 'use strict';
+const appVersion="__APP_VERSION__";
 const $=s=>document.querySelector(s),store=localStorage;
 function icon(name,n=18){
  return `<svg width="${n}" height="${n}" fill="currentColor" aria-hidden="true"><use href="#fa-${name}"/></svg>`
@@ -113,7 +114,7 @@ function trend(list,field,min,range){
 }
 function hourly(list,current=false){
  const temps=list.map(v=>v.temp).filter(Number.isFinite),min=Math.min(...temps),range=Math.max(...temps)-min||1;
- const columns=list.map((v,i)=>`<div class="hour">${current&&!i?tr('Now'):time(v.time,true)}${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></div>`).join('');
+ const columns=list.map((v,i)=>`<div class="hour${current&&!i?' currentHour':''}">${current&&!i?'<span class="nowBadge">'+tr('Now')+'</span>':time(v.time,true)}${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></div>`).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
 function displayName(p){if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?(p.alias||tr('Saved location')):p.name}
@@ -145,7 +146,7 @@ function draw(){
    el.textContent=tr(title)+'\n'+lines.join('\n');box.append(el);
   }
  }
- if(opening)enter($('#forecast'));
+ if(opening)transition($('#forecast'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],420);
  try{landscape(data)}catch(error){console.warn('Background unavailable',error)}
  syncWidget();
 }
@@ -154,7 +155,7 @@ function weekday(day,width){
  return lang==='fi'?label.charAt(0).toLocaleUpperCase('fi-FI')+label.slice(1):label;
 }
 function speed(value){
- return Number.isFinite(value)?value.toLocaleString(locale(),{maximumFractionDigits:1})+' m/s':'—';
+ return Number.isFinite(value)?(f?value*2.236936292:value).toLocaleString(locale(),{maximumFractionDigits:1})+(f?' mph':' m/s'):'—';
 }
 function windFrom(degrees,speed){
  if(!Number.isFinite(degrees)||speed===0)return '—';
@@ -211,10 +212,10 @@ function renderForecast(){
  <article><h2>${icon('calendar')}${tr('Weekly forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
  <article><h2 class="today-title">${icon('wind')}${tr("Today's details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%',Wind:speed(wind),'Peak UV index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind direction':windFrom(data.direction,wind),'Wind gusts':speed(data.gusts),
- 'Air pressure':data.pressure==null?'—':Math.round(data.pressure)+' hPa',
+ 'Air pressure':data.pressure==null?'—':f?(data.pressure/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(data.pressure)+' hPa',
  'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${tr(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
- <footer><span class="lastRefresh">${updatedLabel()}</span><div>v__APP_VERSION__ · <span id="city"></span>${source==='foreca'?' · <a href="https://www.foreca.com/">Powered by Foreca</a>':source==='auto'?'':' · '+sources[source][0]}</div></footer></div>`;
- $('#city').textContent=displayName(place);
+ <footer><span class="lastRefresh">${updatedLabel()}</span><div>v${appVersion}${source==='foreca'?' · <a href="https://www.foreca.com/">Powered by Foreca</a>':source==='auto'?'':' · '+sources[source][0]}</div></footer></div>`;
+
  document.querySelectorAll('.row').forEach((btn,i)=>btn.onclick=()=>{
  const el=btn.nextElementSibling,v=days[i];
  const expand=btn.getAttribute('aria-expanded')!=='true';
@@ -252,7 +253,10 @@ function sourceControls(){
  $('#keyHelp').textContent=tr('Noncommercial use. Your key stays on this device and is sent only to Foreca.');
  $('#apiKey').placeholder=tr('Foreca API key');
  $('#apiKey').setAttribute('aria-label',tr('Foreca API key'));
- $('#useKey').textContent=tr('Use key');
+ $('#useKey').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
+ $('#useKey').setAttribute('aria-label',tr('Use key'));
+ $('#manageKey').hidden=!window.Solis?.hasForecaKey?.();
+ $('#manageKey').innerHTML=icon('edit',15)+' '+tr('Manage Foreca key');
  $('#removeKey').textContent=tr('Remove key');
  $('#removeKey').hidden=!window.Solis?.hasForecaKey?.();
  $('#sourceTitle').innerHTML=icon('cloud')+tr('Weather source');
@@ -265,7 +269,7 @@ function sourceControls(){
   button.disabled=!!pendingSource;
   button.innerHTML='<b>'+labels[0]+'</b><small>'+labels[lang==='fi'?2:1]+'</small><i aria-hidden="true"></i>';
   button.onclick=async()=>{
-   $('#forecaSetup').hidden=id!=='foreca';
+   $('#forecaSetup').hidden=id!=='foreca'||!!window.Solis?.hasForecaKey?.();
    if(id==='foreca'&&!window.Solis?.hasForecaKey?.()){
     $('#forecaSetup').scrollIntoView({block:'center'});
     return;
@@ -285,6 +289,12 @@ function sourceControls(){
   return button;
  }));
 }
+$('#manageKey').onclick=()=>{
+ const box=$('#forecaSetup');
+ box.hidden=!box.hidden;
+ if(!box.hidden)box.scrollIntoView({block:'center'});
+ else $('#apiKey').value='';
+};
 $('#keyForm').onsubmit=async e=>{
  e.preventDefault();
  if(pendingSource)return;
@@ -293,6 +303,7 @@ $('#keyForm').onsubmit=async e=>{
  if(!key||!window.Solis?.saveForecaKey?.(key)){
   $('#sourceStatus').textContent=tr('Check your Foreca key and connection.');return;
  }
+ $('#forecaSetup').hidden=true;
  if(source==='foreca'){
   pendingSource='foreca';sourceControls();
   const previous=last;
@@ -351,7 +362,13 @@ async function load(p,save=false,manual=false,requested=source){
  if(p.device)p.alias=saved.find(item=>item.device&&key(item)===key(p))?.alias||p.alias||'';
  source=requested;store.source=source;
  place=p;raw=entry.raw;data=model;last=entry.last;
- if(save){saved=[p,...saved.filter(v=>key(p)!==key(v)&&!(p.device&&v.device))].slice(0,12);store.saved=JSON.stringify(saved)}
+ if(save){
+  const at=saved.findIndex(v=>key(v)===key(p));
+  if(at<0)saved=[p,...saved.filter(v=>!(p.device&&v.device))].slice(0,12);
+  else saved[at]=p;
+  if(p.device)saved=saved.filter(v=>!v.device||v===p);
+  store.saved=JSON.stringify(saved);
+ }
  store.place=JSON.stringify(p);
  for(const k of Object.keys(store))if(k.startsWith('cache')&&k!=='cache'+key(p)&&!saved.some(v=>k==='cache'+key(v)))store.removeItem(k);
  try{store['cache'+key(p)]=JSON.stringify(entry)}catch(e){}
@@ -370,6 +387,24 @@ function rows(container,items,removable){
  b.append(sub);if(key(p)===key(place))b.className='selected';
  b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
  if(removable){
+ if(items.length>1){
+  for(const delta of [-1,1]){
+   const move=document.createElement('button'),at=items.indexOf(p),to=at+delta;
+   move.className='move';
+   move.setAttribute('aria-label',tr(delta<0?'Move up':'Move down')+' · '+displayName(p));
+   move.innerHTML=icon(delta<0?'high':'low',15);
+   move.disabled=to<0||to>=items.length;
+   move.onclick=()=>{
+    [saved[at],saved[to]]=[saved[to],saved[at]];
+    store.saved=JSON.stringify(saved);
+    rows(container,saved,true);
+    const moved=container.querySelectorAll('.location')[to];
+    moved.scrollIntoView({block:'nearest'});
+    transition(moved,[{backgroundColor:'#F9B42035'},{backgroundColor:'transparent'}],360);
+   };
+   row.append(move);
+  }
+ }
  if(p.device){
   const edit=document.createElement('button');edit.className='rename';
   edit.innerHTML=icon('edit',16);edit.setAttribute('aria-label',tr('Rename location'));
@@ -398,7 +433,7 @@ function editLocation(row,p){
   store.saved=JSON.stringify(saved);
   if(place.device&&key(place)===key(p)){
    place.alias=p.alias;store.place=JSON.stringify(place);heading();
-   if($('#city'))$('#city').textContent=displayName(place);
+
    syncWidget();
   }
   finish();
@@ -442,6 +477,7 @@ function openPanel(settings){
  enter($('#panel section'));
 }
 function closePanel(){
+ if(!$('#releasePrompt').hidden){$('#releasePrompt button').click();return true}
  if(rateTrigger){dismissRates();return true}
  const panel=$('#panel');
  if(panel.hidden)return false;
@@ -614,7 +650,7 @@ async function startForecast(){
    return;
   }
  }catch(e){ /* Ignore invalid cached data. */ }
- load(place);
+ return load(place);
 }
 let restoring=false;
 function redrawInPlace(){
@@ -662,8 +698,11 @@ function chooseFont(value){
 function panelLabels(){
  $('#clockLabel').textContent=tr('Time format');
  $('#fontlabel').textContent=tr('Font');
- $('#unitlabel').textContent=tr('Temperature');
- $('#systemfont').textContent=tr('System');
+ $('#unitlabel').textContent=tr('Units');
+ $('#celsius').textContent=tr('Metric')+' · °C';
+ $('#fahrenheit').textContent=tr('Imperial')+' · °F';
+ window.updateLabels?.();
+ $('#systemfont').textContent=tr('Device');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
 }
@@ -686,8 +725,21 @@ function locationResult(lat,lon){
  closePanel();scrollTo(0,0);
  load(next,true);
 }
-chooseFont(store.font==='comfort'?'comfort':'systemfont');
-localize();heading();startForecast();
+// Earlier builds wrote the old default at every launch.
+if(!store.fontDefault230){store.fontDefault230='1';store.font='comfort'}
+chooseFont(store.font==='systemfont'?'systemfont':'comfort');
+localize();heading();
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function boot(){
+ const fonts=document.documentElement.classList.contains('comfort')?
+  Promise.all([400,700].map(w=>document.fonts.load(w+' 16px Comfortaa'))).catch(()=>{}):document.fonts.ready;
+ const ready=Promise.race([fonts,delay(800)]);
+ const weather=startForecast();
+ if(motionAllowed())await Promise.all([ready,delay(460),Promise.race([weather,delay(850)])]);
+ document.body.classList.remove('booting');
+ transition($('main'),[{opacity:0},{opacity:1}],330);
+}
+boot().catch(()=>document.body.classList.remove('booting'));
 
 // Keep native touch scrolling. Only paint the indicator while scrolling.
 document.addEventListener('scroll',event=>{
@@ -718,3 +770,26 @@ function updateGlass(){
 window.addEventListener('scroll',updateGlass,{passive:true});
 window.addEventListener('pageshow',updateGlass);
 updateGlass();
+
+// Horizontal chart gestures belong to the chart, even at its edges.
+let swipe;
+const surface=$('main');
+surface.addEventListener('touchstart',event=>{
+ swipe=null;
+ if(saved.length<2||event.touches.length!==1||event.target.closest('.scroll,header,a,input')||!$('#panel').hidden)return;
+ const t=event.touches[0];
+ if(t.clientX<22||t.clientX>innerWidth-22)return;
+ swipe={x:t.clientX,y:t.clientY,scroll:scrollY};
+},{passive:true});
+surface.addEventListener('touchcancel',()=>swipe=null);
+surface.addEventListener('touchend',event=>{
+ const start=swipe;swipe=null;
+ if(!start||event.touches.length||pendingSource||Math.abs(scrollY-start.scroll)>12)return;
+ const t=event.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+ if(Math.abs(dx)<55||Math.abs(dx)<1.7*Math.abs(dy))return;
+ const i=saved.findIndex(p=>key(p)===key(place));
+ const next=i<0?(dx<0?0:saved.length-1):(i+(dx<0?1:-1)+saved.length)%saved.length;
+ if(event.cancelable)event.preventDefault();
+ scrollTo(0,0);
+ load(saved[next],true);
+},{passive:false});

@@ -34,7 +34,7 @@ public class Main extends Activity {
         web.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
-                if(link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
+                if(link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
                    link.equals("https://business.foreca.com/weather-api/free-weather-api")||
                    link.equals("https://www.foreca.com/")||link.equals("https://en.ilmatieteenlaitos.fi/open-data")){
                     try {startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
@@ -47,6 +47,23 @@ public class Main extends Activity {
                 try {
                     if(u.toString().startsWith(HOME)){
                         String path=u.getPath().substring(1);
+                        if(path.equals("release")){
+                            HttpURLConnection c=Forecast.connect("https://api.github.com/repos/Legitti/Weather-by-Legitti/releases/latest");
+                            try{
+                                if(c.getResponseCode()!=200)throw new IOException();
+                                BufferedReader reader=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));
+                                StringBuilder text=new StringBuilder();
+                                String line;
+                                while((line=reader.readLine())!=null){
+                                    if(text.length()+line.length()>512000)throw new IOException();
+                                    text.append(line);
+                                }
+                                org.json.JSONObject release=new org.json.JSONObject(text.toString());
+                                if(release.optBoolean("draft")||release.optBoolean("prerelease"))throw new IOException();
+                                String tag=release.getString("tag_name");
+                                return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(tag.getBytes("UTF-8")));
+                            }finally{c.disconnect();}
+                        }
                         if(path.equals("forecast")){
                             double lat=Double.parseDouble(u.getQueryParameter("latitude"));
                             double lon=Double.parseDouble(u.getQueryParameter("longitude"));
