@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.solis.forecast" android:versionCode="40" android:versionName="2.29">
+<uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-feature android:name="android.hardware.location" android:required="false"/>
+<application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Weather by Legitti" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
+<activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity>
+<receiver android:name=".WeatherWidget" android:exported="false">
+<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+<meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_widget"/>
+</receiver>
+<service android:name=".RefreshJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+</application></manifest>

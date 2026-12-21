@@ -1,0 +1,173 @@
+'use strict';
+// All timestamps below are wall-clock times in the forecast location.
+function skyLight(model){
+ const minutes=s=>s?Number(s.slice(11,13))*60+Number(s.slice(14,16)):NaN;
+ const now=minutes(model.time),rise=minutes(model.days[0].rise),set=minutes(model.days[0].set);
+ const daylight=model.day;
+ const valid=t=>Number.isFinite(t)&&t>0&&t<1440;
+ const dawn=valid(rise)&&Math.abs(now-rise)<=60;
+ const dusk=valid(set)&&Math.abs(now-set)<=60;
+ if(dawn||dusk){
+  const morning=dawn&&(!dusk||Math.abs(now-rise)<Math.abs(now-set));
+  const offset=morning?now-rise:set-now;
+  return {phase:morning?'dawn':'dusk',light:(offset+60)/120,warm:1-Math.abs(offset)/60,x:morning?630:1010};
+ }
+ const progress=valid(rise)&&valid(set)&&set>rise?(now-rise)/(set-rise):.5;
+ return {phase:daylight?'day':'night',light:daylight?1:0,warm:0,x:daylight?680+330*Math.max(0,Math.min(progress,1)):900};
+}
+function landscape(model){
+ const c=document.querySelector('canvas');
+ const {phase,light,warm,x}=skyLight(model),kind=model.sky[1];
+ const scene=[phase,light,warm,x,kind].join('/');
+ if(c.dataset.scene===scene)return;
+ c.dataset.scene=scene;
+ c.width=1200;c.height=900;
+ function layer(){
+  const surface=document.createElement('canvas');
+  surface.width=1200;surface.height=900;
+  return surface;
+ }
+ const base=layer(),clouds=layer();
+ let g=base.getContext('2d');
+ const gold='249,180,32',ice='211,224,237',blue='73,180,255';
+ const cloudiness=({sun:0,moon:0,night:.35,part:.35,fog:.6,storm:1})[kind]??.84;
+ const rain=kind==='rain'||kind==='storm',snow=kind==='snow',fog=kind==='fog';
+ let seed=127;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const rgba=(rgb,a)=>'rgba('+rgb+','+a+')';
+ function glow(cx,cy,w,h,rgb,opacity){
+  g.save();g.translate(cx,cy);g.scale(w,h);
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,rgba(rgb,opacity));grad.addColorStop(.5,rgba(rgb,opacity*.37));grad.addColorStop(1,rgba(rgb,0));
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ function dot(px,py,r,opacity){
+  g.fillStyle=rgba('255,255,255',opacity);g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill();
+ }
+ // Keep the text side dark and concentrate the light behind the weather symbol.
+ glow(880,350,770,470,rain?blue:ice,(.035+light*.13)*(.6+cloudiness*.4));
+ glow(x,490-185*light*(1-warm),540,390,gold,(.13+.28*light)*(1-cloudiness*.85));
+ glow(x,510,865,165,gold,(.13*light+.66*warm)*(1-cloudiness*.62));
+ if(warm)glow(x,505,395,56,gold,warm*.85);
+ const stars=(1-light)*(1-cloudiness),points=[];
+ for(let i=0;i<190*stars;i++){
+  const px=rand()*1200,py=rand()*495,r=.6+rand()*1.7;
+  points.push({x:px,y:py,r,phase:rand()*6.28,speed:1+rand()*2,alpha:stars*(.35+.65*rand())});
+ }
+ g=clouds.getContext('2d');
+ if(cloudiness){
+  for(let i=0;i<4;i++){
+   const y=95+i*85+rand()*40,px=540+rand()*190;
+   for(let j=0;j<12;j++){
+    const dx=j*65-360;
+    glow(px+dx,y+Math.sin(j*.7+i)*27+rand()*16,140+rand()*130,35+rand()*54,ice,(.04+.04*light)*cloudiness);
+   }
+   glow(px,y-28,660,96,'0,0,0',.87*cloudiness);
+  }
+ }
+ g=layer().getContext('2d');
+ // Reset the random stream so the same five ridgelines persist across all conditions.
+ seed=127;
+ for(let j=0;j<5;j++){
+  g.beginPath();g.moveTo(0,900);
+  let walk=0;
+  for(let px=0;px<=1200;px+=2){
+   walk=walk*.965+(rand()-.5)*8;
+   const py=535+j*47+Math.sin(px/135+j*2)*45+Math.cos(px/57+j)*17+walk-100*Math.pow(px/1200,4);
+   g.lineTo(px,py);
+  }
+  g.lineTo(1200,900);
+  const v=Math.round([24,16,9,4,0][j]*(1+.75*light));
+  g.fillStyle='rgb('+[v,v,v].join(',')+')';g.fill();
+  if(j<3){
+   g.save();g.clip();glow(x,470,610,175,gold,warm*.26/(j+1));g.restore();
+   if(snow){g.strokeStyle=rgba(ice,.55/(j+1));g.lineWidth=5-j;g.stroke()}
+   if(fog||snow||rain)glow(795,550+j*38,1100,65,ice,fog?.39:snow?.14:.05);
+  }
+ }
+ // Bake the expensive ridges once. Only the sky layers and particles move.
+ const mountains=g.canvas;
+ g=c.getContext('2d');
+ const drops=Array.from({length:snow?132:model.sky[0]==='Drizzle'?105:188},()=>{
+  const depth=rand();
+  const speed=snow?44+depth*95:(model.sky[0]==='Drizzle'?280:520)*(1+depth);
+  return {x:rand()*1200,y:rand()*740,depth,speed,phase:rand()*6.28};
+ });
+ const shade=g.createLinearGradient(0,0,660,0);
+ shade.addColorStop(0,'#0009');shade.addColorStop(1,'#0000');
+ function paint(t){
+  g.clearRect(0,0,1200,900);
+  g.drawImage(base,0,0);
+  const wave=Math.sin(t*.38);
+  glow(x+wave*60,480-150*light,430,200,gold,(.08+.05*wave)*(1-cloudiness));
+  for(const star of points){
+   const pulse=.6+.4*Math.sin(star.phase+star.speed*t);
+   dot(star.x,star.y,star.r,star.alpha*pulse);
+   if(star.r>2.1)glow(star.x,star.y,13,11,ice,.32*pulse*stars);
+  }
+  if(cloudiness){
+   const drift=(t*(rain?24:11))%1200;
+   g.drawImage(clouds,drift,0);g.drawImage(clouds,drift-1200,0);
+  }
+  if(kind==='storm'){
+   // An infrequent local glow, with a slow fade and no full-screen flash.
+   const pulse=Math.pow((1+Math.cos(t*.69))/2,14);
+   g.globalAlpha=pulse;
+   glow(630,305,290,245,ice,.23);
+   g.strokeStyle=rgba(ice,.7);g.lineWidth=2.8;
+   g.beginPath();g.moveTo(692,123);
+   for(const [a,b] of [[636,210],[650,209],[586,318],[620,303],[549,470]])g.lineTo(a,b);
+   g.stroke();g.globalAlpha=1;
+  }
+  g.drawImage(mountains,0,0);
+  if(fog)for(let i=0;i<6;i++){
+   glow(665+330*Math.sin(t*.17+i*3),330+i*42+12*Math.sin(t*.31+i),780,44,ice,.17);
+  }
+  if(rain||snow){
+   g.lineCap='round';
+   for(const p of drops){
+    const y=(p.y+t*p.speed)%740-50;
+    const wind=snow?14*t+23*Math.sin(p.phase+t*.92):-.3*t*p.speed;
+    const px=((p.x+wind)%1200+1200)%1200;
+    const fade=Math.min(1,Math.max(0,(670-y)/125));
+    const a=fade*(.22+.61*p.depth);
+    if(snow)dot(px,y,1.3+p.depth*3.5,a);
+    else{
+     const length=p.speed*.045;
+     g.strokeStyle=rgba(blue,a*.86);g.lineWidth=1.1+p.depth*1.7;
+     g.beginPath();g.moveTo(px,y);g.lineTo(px-length*.3,y+length);g.stroke();
+    }
+   }
+  }
+  g.fillStyle=shade;g.fillRect(0,0,1200,900);
+ }
+ animateSky(paint,rain?30:snow?24:12);
+}
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let stopSky=()=>{};
+function animateSky(paint,fps){
+ stopSky();
+ let frame=0,previous=0,elapsed=0;
+ function step(now){
+  if(now-previous>=1000/fps-1){
+   if(previous)elapsed+=Math.min(.1,(now-previous)/1000);
+   previous=now;paint(elapsed);
+  }
+  frame=requestAnimationFrame(step);
+ }
+ function resume(){
+  cancelAnimationFrame(frame);previous=0;
+  if(localStorage.motion!=="off"&&!reduced.matches&&!document.hidden&&document.querySelector('#panel').hidden)
+   frame=requestAnimationFrame(step);
+ }
+ const observer=new MutationObserver(resume);
+ observer.observe(document.querySelector('#panel'),{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',resume);
+ reduced.addListener(resume);
+ stopSky=()=>{
+  observer.disconnect();cancelAnimationFrame(frame);
+  document.removeEventListener('visibilitychange',resume);reduced.removeListener(resume);
+ };
+ paint(0);resume();
+}

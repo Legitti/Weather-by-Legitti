@@ -1,0 +1,83 @@
+use serde_json::{json, Value as V};
+use std::cell::RefCell;
+thread_local! {static BUF:RefCell<Vec<u8>>=RefCell::new(Vec::new());}
+#[no_mangle]
+pub extern "C" fn reserve(n: usize) -> *mut u8 {
+    BUF.with(|b| {
+        let mut v = b.borrow_mut();
+        v.resize(n, 0);
+        v.as_mut_ptr()
+    })
+}
+#[no_mangle]
+pub extern "C" fn forecast(f: bool) -> usize {
+    BUF.with(|b| {
+        let mut v = b.borrow_mut();
+        let data = serde_json::from_slice(&v)
+            .ok()
+            .and_then(|x: V| model(&x, f));
+        *v = serde_json::to_vec(&data).unwrap();
+        v.len()
+    })
+}
+fn sky(code: &V, day: bool) -> V {
+    let (label, icon) = match code.as_i64() {
+        Some(0) => {
+            if day {
+                ("Sunny", "sun")
+            } else {
+                ("Clear night", "moon")
+            }
+        }
+        Some(1 | 2) => ("Partly cloudy", if day { "part" } else { "night" }),
+        Some(3) => ("Overcast", "cloud"),
+        Some(45 | 48) => ("Fog", "fog"),
+        Some(56 | 57) => ("Freezing drizzle", "rain"),
+        Some(66 | 67) => ("Freezing rain", "rain"),
+        Some(51..=55) => ("Drizzle", "rain"),
+        Some(61..=65) => ("Rain", "rain"),
+        Some(68 | 69) => ("Sleet", "snow"),
+        Some(71..=77 | 85 | 86) => ("Snow", "snow"),
+        Some(80..=82) => ("Showers", "rain"),
+        Some(95..=99) => ("Thunderstorms", "storm"),
+        _ => ("Unavailable", "unknown"),
+    };
+    json!([label, icon])
+}
+fn model(x: &V, f: bool) -> Option<V> {
+    let c = &x["current"];
+    let h = &x["hourly"];
+    let d = &x["daily"];
+    let now = c["time"].as_str()?;
+    let temp = |v: &V| {
+        v.as_f64()
+            .map(|n| if f { n * 1.8 + 32. } else { n })
+            .map(|n| n.round() as i32)
+    };
+    // Open-Meteo's default wind unit is km/h, including older cached forecasts.
+    let mps = |value: &V| value.as_f64().map(|speed| speed / 3.6);
+    let mut days = vec![];
+    let mut hours = vec![];
+    for (i, t) in h["time"].as_array()?.iter().enumerate() {
+        let t = t.as_str()?;
+        hours.push(json!({"time":t,"daylight":h["is_day"][i],"wind":mps(&h["wind_speed_10m"][i]),"temp":temp(&h["temperature_2m"][i]),"sky":sky(&h["weather_code"][i],h["is_day"][i]==1),"rain":h["precipitation_probability"][i]}));
+    }
+    let start = hours
+        .iter()
+        .rposition(|v| v["time"].as_str().unwrap() <= now)?;
+    for (i, t) in d["time"].as_array()?.iter().enumerate() {
+        let t = t.as_str()?;
+        days.push(json!({"date":t,"max":temp(&d["temperature_2m_max"][i])?,"min":temp(&d["temperature_2m_min"][i])?,"rain":d["precipitation_probability_max"][i],"sky":sky(&d["weather_code"][i],true),"rise":d["sunrise"][i],"set":d["sunset"][i],"uv":d["uv_index_max"][i]}));
+    }
+    if days.len() != 7 || hours.len() < start + 24 {
+        return None;
+    }
+    Some(json!({
+        "time":now, "day":c["is_day"]==1, "temp":temp(&c["temperature_2m"])?,
+        "feels":temp(&c["apparent_temperature"]), "sky":sky(&c["weather_code"],c["is_day"]==1),
+        "humidity":c["relative_humidity_2m"], "wind":mps(&c["wind_speed_10m"]),
+        "gusts":mps(&c["wind_gusts_10m"]), "direction":c["wind_direction_10m"],
+        "pressure":c["pressure_msl"], "clouds":c["cloud_cover"],
+        "days":days, "hours":hours, "start":start
+    }))
+}

@@ -1,0 +1,720 @@
+'use strict';
+const $=s=>document.querySelector(s),store=localStorage;
+function icon(name,n=18){
+ return `<svg width="${n}" height="${n}" fill="currentColor" aria-hidden="true"><use href="#fa-${name}"/></svg>`
+}
+function sky([label,k],n=36){
+ const fill=['sun','moon','part','night','storm'].includes(k)?'url(#sun)':'url(#cloud)';
+ return `<svg role="img" aria-label="${tr(label)}" width="${n}" height="${n}" viewBox="0 0 100 100" fill="${fill}"><use href="#fa-${k}" x="11" y="11" width="78" height="78"/></svg>`
+}
+let saved=JSON.parse(store.saved||'[]'),place=JSON.parse(store.place||'null')||{name:'Tampere',country:'Finland',latitude:61.4978,longitude:23.7610};
+let f=store.unit==='F',raw,data,last,seq=0,searchId=0;
+const key=p=>p.latitude+','+p.longitude,deg=t=>t==null?'—':t+'°';
+function precipitation(v){
+ const [label,kind]=v.sky||[];
+ if(kind==='snow')return {color:'#FFFFFF',symbol:'snow'};
+ if(label==='Freezing rain'||label==='Freezing drizzle')return {color:'#A6EBFF',symbol:'drop'};
+ return {color:'#49B4FF',symbol:'drop'};
+}
+// The daily maximum covers all precipitation types, including changes within the day.
+function chanceLabel(day,hours){
+ const types=new Set();
+ for(const {sky:[label,kind]} of [day,...hours.filter(h=>h.time.startsWith(day.date))]){
+  if(label==='Sleet'){types.add('Snow');types.add('Rain')}
+  else if(kind==='snow')types.add('Snow');
+  else if(label==='Freezing rain'||label==='Freezing drizzle')types.add(label);
+  else if(kind==='rain'||kind==='storm')types.add('Rain');
+ }
+ if(types.size>1)return 'Chance of a wintry mix';
+ if(types.has('Snow'))return 'Chance of snow';
+ if(types.has('Freezing rain'))return 'Chance of freezing rain';
+ if(types.has('Freezing drizzle'))return 'Chance of freezing drizzle';
+ return types.has('Rain')?'Chance of rain':'Precip. chance';
+}
+function probability(v){
+ const {symbol}=precipitation(v);
+ const highlight=symbol==='drop'&&Number.isFinite(v.rain)&&v.rain>70;
+ return `<span class="rain ${symbol}${highlight?' likely':''}" >${icon(symbol,12)} ${v.rain==null?'—':v.rain+'%'}</span>`;
+}
+let chartId=0;
+const date=(t,opts)=>new Date(t+'T12:00').toLocaleDateString(locale(),opts);
+let use12Hour=store.clock==='12';
+const expandedDate=day=>weekday(day,'long')+' '+fullDate(day).slice(0,5);
+const fullDate=day=>day.split('-').reverse().join('.');
+const updatedLabel=()=>tr('Last updated')+': '+savedTime();
+function savedTime(){
+ const d=new Date(last);
+ return time('2000-01-01T'+d.toTimeString().slice(0,5));
+}
+function time(t,compact=false){
+ if(!t)return '—';
+ if(!use12Hour)return t.slice(11,16);
+ const hour=Number(t.slice(11,13)),minutes=t.slice(14,16);
+ return (hour%12||12)+(compact&&minutes==='00'?'':':'+minutes)+(hour<12?' AM':' PM');
+}
+const engine=fetch('solis.wasm').then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b)).then(m=>m.instance.exports).catch(()=>null);
+async function parse(raw){
+ const e=await engine,bytes=new TextEncoder().encode(raw);
+ const ptr=e.reserve(bytes.length);new Uint8Array(e.memory.buffer,ptr,bytes.length).set(bytes);
+ const len=e.forecast(+f),start=e.reserve(len);
+ const result=JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,start,len)));
+ if(!result)throw Error();return result;
+}
+function trend(list,field,min,range){
+ const wet=field==='rain',width=62*list.length;
+ const segments=[];
+ let segment=[];
+ const yFor=value=>(wet?31:36)-(wet?25:29)*Math.min(1,Math.max(0,(value-min)/range));
+ list.forEach((v,i)=>{
+  const value=v[field];
+  if(!Number.isFinite(value)||(wet&&value<10)){segment=[];return}
+  if(!segment.length)segments.push(segment);
+  segment.push({x:31+62*i,y:yFor(value),i});
+ });
+ if(!segments.length)return '';
+ const paths=segments.map(points=>{
+  let paint='currentColor',defs='';
+  const curve=points.slice();
+  if(wet){
+   const id='precip'+(++chartId);
+   paint='url(#'+id+')';
+   // Ease toward the adjacent sub-threshold reading. At the edge of the
+   // forecast or a data gap, fade horizontally without inventing a value.
+   function tail(point,dir){
+    const value=list[point.i+dir]?.rain;
+    const valid=Number.isFinite(value);
+    return {x:point.x+dir*(valid?62:31),y:valid?yFor(value):point.y,i:point.i,fade:true};
+   }
+   curve.unshift(tail(points[0],-1));
+   curve.push(tail(points[points.length-1],1));
+   const left=curve[0].x,span=curve[curve.length-1].x-left;
+   const stops=curve.map(({x,i,fade})=>{
+    const opacity=fade?0:Math.min(1,.55+(list[i].rain-10)*.03);
+    return `<stop offset="${(x-left)/span}" stop-color="${precipitation(list[i]).color}" stop-opacity="${opacity}"/>`;
+   });
+   defs=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${left+span}" y1="0" y2="0">${stops.join('')}</linearGradient></defs>`;
+  }
+  // Limit tangents at local extrema so the curve never overshoots a forecast.
+  const slopes=curve.map((p,i)=>{
+   if(!wet||!i||i===curve.length-1)return 0;
+   const a=curve[i-1],b=curve[i+1];
+   const before=(p.y-a.y)/(p.x-a.x),after=(b.y-p.y)/(b.x-p.x);
+   return before*after>0?2*before*after/(before+after):0;
+  });
+  let line=`M${curve[0].x} ${curve[0].y}`;
+  for(let i=1;i<curve.length;i++){
+   const a=curve[i-1],b=curve[i],dx=(b.x-a.x)/(wet?3:2);
+   line+=` C${a.x+dx} ${a.y+dx*slopes[i-1]} ${b.x-dx} ${b.y-dx*slopes[i]} ${b.x} ${b.y}`;
+  }
+  const dots=points.map(({x,y,i})=>`<circle cx="${x}" cy="${y}" color="${wet?precipitation(list[i]).color:'#F9B420'}" r="${wet?2.45:3}" fill="currentColor"/>`).join('');
+  return `${defs}<path fill="${wet?paint:'url(#mist)'}" ${wet?'mask="url(#precipFade)"':''} d="${line} V44 H${curve[0].x} Z"/><path d="${line}" stroke="${paint}" stroke-width="2" fill="none"/>${dots}`;
+ }).join('');
+ return `<svg class="chart ${field}-chart" aria-hidden="true" width="${width}" height="44">${paths}</svg>`;
+}
+function hourly(list,current=false){
+ const temps=list.map(v=>v.temp).filter(Number.isFinite),min=Math.min(...temps),range=Math.max(...temps)-min||1;
+ const columns=list.map((v,i)=>`<div class="hour">${current&&!i?tr('Now'):time(v.time,true)}${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></div>`).join('');
+ return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
+}
+function displayName(p){return p.device?(p.alias||tr('Saved location')):p.name}
+function shortName(p){return p.device&&!p.alias?(lang==='fi'?'Oma sijainti':'My location'):displayName(p)}
+// Keep the forecast independent of the Android launcher and canvas.
+function syncWidget(){
+ try{
+  if(raw&&window.Solis)window.Solis.sync(shortName(place),place.latitude,place.longitude,lang==='fi',f,raw,last,source);
+ }catch(error){console.warn('Widget update unavailable',error)}
+}
+function draw(){
+ const opening=!$('#opening').hidden;
+ $('#opening').hidden=true;
+ try{
+  renderForecast();
+ }catch(error){
+  console.warn('Forecast view failed',error);
+  // A plain text view keeps weather readable even if rich formatting fails.
+  const box=$('#forecast');
+  const current=document.createElement('article');
+  current.className='simple';
+  current.textContent=deg(data.temp)+' · '+tr(data.sky[0])+' · '+tr('Feels like')+' '+deg(data.feels);
+  box.replaceChildren(current);
+  for(const [title,lines] of [
+   ['Hourly forecast',data.hours.slice(data.start,data.start+24).map(h=>time(h.time,true)+'   '+deg(h.temp)+'   '+(h.rain==null?'—':h.rain+'%')+'   '+speed(h.wind))],
+   ['Weekly forecast',data.days.map(d=>fullDate(d.date)+'   '+deg(d.min)+' / '+deg(d.max))]
+  ]){
+   const el=document.createElement('article');el.className='simple';
+   el.textContent=tr(title)+'\n'+lines.join('\n');box.append(el);
+  }
+ }
+ if(opening)enter($('#forecast'));
+ try{landscape(data)}catch(error){console.warn('Background unavailable',error)}
+ syncWidget();
+}
+function weekday(day,width){
+ const label=date(day,{weekday:width});
+ return lang==='fi'?label.charAt(0).toLocaleUpperCase('fi-FI')+label.slice(1):label;
+}
+function speed(value){
+ return Number.isFinite(value)?value.toLocaleString(locale(),{maximumFractionDigits:1})+' m/s':'—';
+}
+function windFrom(degrees,speed){
+ if(!Number.isFinite(degrees)||speed===0)return '—';
+ const names=lang==='fi'?['Pohjoinen','Koillinen','Itä','Kaakko','Etelä','Lounas','Länsi','Luode']:
+  ['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
+ const angle=(Math.round(degrees)%360+360)%360;
+ return names[Math.round(angle/45)%8]+' '+angle+'°';
+}
+// Use the location's wall clock, including when viewing a cached forecast.
+function daylightGraph(day,model){
+ const minutes=t=>t&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t)?Number(t.slice(11,13))*60+Number(t.slice(14,16)):NaN;
+ const rise=minutes(day.rise),set=minutes(day.set),now=minutes(model.time);
+ let start=rise,end=set;
+ if(!(rise>=0&&set>rise&&set<=1440)){
+  // At high latitudes some providers return midnight or null for both events.
+  const flags=model.hours.filter(h=>h.time.startsWith(day.date)).map(h=>h.daylight);
+  if(flags.length<23||!flags.every(v=>v===1)&&!flags.every(v=>v===0))return '';
+  start=0;end=flags[0]*1440;
+ }
+ const duration=end-start;
+ const length=Math.floor(duration/60)+' h '+String(duration%60).padStart(2,'0')+' min';
+ const x=m=>6+288*m/1440;
+ const inside=now>=start&&now<end;
+ const height=Math.min(45,duration/9);
+ const y=m=>55-height*Math.sin(Math.PI*(m-start)/duration);
+ const points=[];
+ if(duration)for(let i=0;i<=64;i++){
+  const m=start+duration*i/64;
+  points.push(x(m).toFixed(2)+','+y(m).toFixed(2));
+ }
+ const arc=points.length?'M'+points.join(' L'):'';
+ const ticks=[0,6,12,18,24];
+ const labels=ticks.map(h=>time(day.date+'T'+String(h%24).padStart(2,'0')+':00',true));
+ return `<div class="daylight">
+ <div class="dayLength">${icon('sun',15)}${tr('Day length')}<b>${length}</b></div>
+ <svg viewBox="0 0 300 67" aria-hidden="true">
+ <defs><linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#F9B420" stop-opacity=".42"/><stop offset="1" stop-color="#F9B420" stop-opacity=".02"/></linearGradient></defs>
+ <path d="M6 55H294" stroke="#ffffff36" stroke-linecap="round" stroke-width="2"/>
+ ${ticks.map(h=>`<path d="M${x(h*60)} 51v9" stroke="#ffffff45"/>`).join('')}
+ ${duration?`<path d="${arc}Z" fill="url(#sunlight)"/><path d="${arc}" stroke="currentColor" stroke-width="2.2" fill="none"/>
+ <path d="M${x(start)} 55H${x(end)}" stroke="currentColor" stroke-opacity=".65"/>
+ ${[start,end].map(m=>`<circle cx="${x(m)}" cy="55" r="3" fill="currentColor"/>`).join('')}`:''}
+ ${Number.isFinite(now)?`<g transform="translate(${x(now)} ${inside?y(now):55})" fill="${inside?'currentColor':'#ddd'}"><circle r="7" opacity=".18"/><circle r="4" stroke="#080808" stroke-width="1.5"/></g>`:''}
+ </svg><div class="dayAxis">${labels.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+}
+function renderForecast(){
+ const {days,hours,start,sky:condition,temp,feels,humidity,wind}=data,d=days[0];
+ const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
+ $('#forecast').innerHTML=`<div class="hero"><div><small class="weekday">${weekday(d.date,'long')}</small><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
+ <div class="pair"><span>${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}</span>
+ <span class="apparent">${tr('Feels like')} ${deg(feels)}</span>
+ <span class="heroWind" aria-label="${tr('Wind')} ${speed(wind)}">${icon('wind',15)} ${speed(wind)}</span></div></div>
+ <div class="deck"><article><h2>${icon('clock')}${tr('Hourly forecast')}<small>${tr('Next 24 hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
+ <article><h2>${icon('calendar')}${tr('Weekly forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
+ <article><h2 class="today-title">${icon('wind')}${tr("Today's details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%',Wind:speed(wind),'Peak UV index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
+ 'Wind direction':windFrom(data.direction,wind),'Wind gusts':speed(data.gusts),
+ 'Air pressure':data.pressure==null?'—':Math.round(data.pressure)+' hPa',
+ 'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${tr(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
+ <footer><span class="lastRefresh">${updatedLabel()}</span><div>v__APP_VERSION__ · <span id="city"></span>${source==='foreca'?' · <a href="https://www.foreca.com/">Powered by Foreca</a>':source==='auto'?'':' · '+sources[source][0]}</div></footer></div>`;
+ $('#city').textContent=displayName(place);
+ document.querySelectorAll('.row').forEach((btn,i)=>btn.onclick=()=>{
+ const el=btn.nextElementSibling,v=days[i];
+ const expand=btn.getAttribute('aria-expanded')!=='true';
+ const height=el.getBoundingClientRect().height;
+ el.slide?.cancel();
+ btn.setAttribute('aria-expanded',expand);
+ el.hidden=false;
+ if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${hourly(hours.filter(h=>h.time.startsWith(v.date)))}`;
+ el.slide=$('#panel').hidden&&!restoring?transition(el,[
+  {height:height+'px',opacity:expand?0:1},
+  {height:(expand?el.scrollHeight:0)+'px',opacity:expand?1:0}
+ ],expand?250:170):null;
+ if(el.slide)el.slide.onfinish=()=>{el.hidden=!expand};
+ else el.hidden=!expand;
+ })
+}
+function heading(){
+ $('#place').innerHTML=icon('pin')+'<span></span>'+icon('down',16);$('#place span').textContent=shortName(place);
+ $('#celsius').setAttribute('aria-pressed',!f);
+ $('#fahrenheit').setAttribute('aria-pressed',f);
+}
+
+const sources={
+ auto:['Open-Meteo','Best match','Automaattinen'],
+ foreca:['Foreca','Personal API key','Henkilökohtainen API-avain'],
+ fmi:['FMI','Finnish Meteorological Institute','Ilmatieteen laitos'],
+ ecmwf:['ECMWF','European IFS model','Euroopan IFS-malli'],
+ dwd:['DWD','German ICON model','Saksan ICON-malli'],
+ noaa:['NOAA','US GFS model','Yhdysvaltain GFS-malli']
+};
+let source=Object.keys(sources).includes(store.source)?store.source:'auto';
+let pendingSource='',sourceFailed=false;
+function sourceControls(){
+ $('#getKey').textContent=tr('Get a free Foreca key');
+ $('#keyHelp').textContent=tr('Noncommercial use. Your key stays on this device and is sent only to Foreca.');
+ $('#apiKey').placeholder=tr('Foreca API key');
+ $('#apiKey').setAttribute('aria-label',tr('Foreca API key'));
+ $('#useKey').textContent=tr('Use key');
+ $('#removeKey').textContent=tr('Remove key');
+ $('#removeKey').hidden=!window.Solis?.hasForecaKey?.();
+ $('#sourceTitle').innerHTML=icon('cloud')+tr('Weather source');
+ $('#sourceHelp').textContent=tr('FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.');
+ $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sources[pendingSource][0]+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
+ $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
+  const button=document.createElement('button');
+  button.dataset.source=id;
+  button.setAttribute('aria-pressed',source===id);
+  button.disabled=!!pendingSource;
+  button.innerHTML='<b>'+labels[0]+'</b><small>'+labels[lang==='fi'?2:1]+'</small><i aria-hidden="true"></i>';
+  button.onclick=async()=>{
+   $('#forecaSetup').hidden=id!=='foreca';
+   if(id==='foreca'&&!window.Solis?.hasForecaKey?.()){
+    $('#forecaSetup').scrollIntoView({block:'center'});
+    return;
+   }
+   if(id===source||pendingSource)return;
+   pendingSource=id;
+   sourceFailed=false;
+   sourceControls();
+   try{await load(place,false,false,id)}
+   finally{
+    pendingSource='';
+    sourceFailed=source!==id;
+    sourceControls();
+    if(sourceFailed&&id==='foreca')$('#sourceStatus').textContent=tr('Check your Foreca key and connection.');
+   }
+  };
+  return button;
+ }));
+}
+$('#keyForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(pendingSource)return;
+ const key=$('#apiKey').value.trim();
+ $('#apiKey').value='';
+ if(!key||!window.Solis?.saveForecaKey?.(key)){
+  $('#sourceStatus').textContent=tr('Check your Foreca key and connection.');return;
+ }
+ if(source==='foreca'){
+  pendingSource='foreca';sourceControls();
+  const previous=last;
+  try{await load(place)}
+  finally{
+   pendingSource='';sourceControls();
+   if(last===previous)$('#sourceStatus').textContent=tr('Check your Foreca key and connection.');
+  }
+ }
+ else $('#sourceList [data-source=foreca]').click();
+};
+$('#removeKey').onclick=()=>{
+ if(source==='foreca'||pendingSource){$('#sourceStatus').textContent=tr('Select another source before removing the key.');return}
+ if(window.Solis?.saveForecaKey?.(''))sourceControls();
+};
+function cachedForecast(p){
+ const entry=JSON.parse(store['cache'+key(p)]||'null');
+ return entry&&(entry.source||'auto')===source?entry:null;
+}
+let lastAttempt=0;
+const notice=$('#refreshNotice');
+let noticeTimer;
+function refreshNotice(message,done=false){
+ clearTimeout(noticeTimer);
+ notice.hidden=!message;
+ notice.querySelector('span').textContent=message;
+ notice.classList.toggle('done',done);
+ if(done)noticeTimer=setTimeout(()=>refreshNotice(''),1400);
+}
+async function load(p,save=false,manual=false,requested=source){
+ lastAttempt=Date.now();
+ const id=++seq;if(!await engine){statusMessage(()=>tr('Update Android System WebView and reopen Weather by Legitti to load forecasts.'));return}
+ if(id!==seq)return;
+ $('#refresh').classList.toggle('updating',manual);
+ const notify=save;
+ refreshNotice(notify?tr('Updating ')+displayName(p)+'…':'');
+ if(!data)statusMessage(()=>'');
+ let cache=false,entry,model;
+ try{
+ const res=await fetch('forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&source='+requested,{cache:'no-store'});
+ if(!res.ok)throw Error();
+ entry={raw:await res.text(),last:Date.now(),source:requested};
+ model=await parse(entry.raw);
+ }catch(e){
+ if(id!==seq)return;
+ try{
+ if(requested!==source)return;
+ entry=cachedForecast(p);model=await parse(entry.raw);cache=true;
+ }catch(e){
+ if(id!==seq)return;
+ $('#refresh').classList.remove('updating');
+ refreshNotice('');
+ statusMessage(()=>tr('Couldn’t update ')+displayName(p)+tr('. Check your connection and tap refresh or choose a city.'));return
+ }}
+ if(id!==seq)return;
+ if(p.device)p.alias=saved.find(item=>item.device&&key(item)===key(p))?.alias||p.alias||'';
+ source=requested;store.source=source;
+ place=p;raw=entry.raw;data=model;last=entry.last;
+ if(save){saved=[p,...saved.filter(v=>key(p)!==key(v)&&!(p.device&&v.device))].slice(0,12);store.saved=JSON.stringify(saved)}
+ store.place=JSON.stringify(p);
+ for(const k of Object.keys(store))if(k.startsWith('cache')&&k!=='cache'+key(p)&&!saved.some(v=>k==='cache'+key(v)))store.removeItem(k);
+ try{store['cache'+key(p)]=JSON.stringify(entry)}catch(e){}
+ $('#refresh').classList.remove('updating');
+ refreshNotice(manual&&!cache?tr('Weather information updated'):'',true);
+ statusMessage(()=>cache?tr('Offline'):'');
+ heading();
+ if(save){draw();enter($('#forecast'))}
+ else redrawInPlace();
+}
+function rows(container,items,removable){
+ container.innerHTML=removable&&items.length?'<h2>'+tr('Saved locations')+'</h2>':'';
+ for(const p of items){
+ const row=document.createElement('div'),b=document.createElement('button'),sub=document.createElement('small');
+ row.className='location';b.textContent=displayName(p);sub.textContent=[p.admin1,p.country].filter(Boolean).join(', ');
+ b.append(sub);if(key(p)===key(place))b.className='selected';
+ b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
+ if(removable){
+ if(p.device){
+  const edit=document.createElement('button');edit.className='rename';
+  edit.innerHTML=icon('edit',16);edit.setAttribute('aria-label',tr('Rename location'));
+  edit.onclick=()=>editLocation(row,p);row.append(edit);
+ }
+ const del=document.createElement('button');del.innerHTML=icon('remove',15);del.setAttribute('aria-label',tr('Forget ')+displayName(p));
+ del.onclick=()=>{saved=saved.filter(v=>key(v)!==key(p));store.saved=JSON.stringify(saved);store.removeItem('cache'+key(p));rows(container,saved,true)};row.append(del)}
+ container.append(row);
+ }
+}
+function editLocation(row,p){
+ const editor=document.createElement('form');
+ editor.id='renameForm';
+ editor.innerHTML=`<label for="alias">${tr('Rename location')}</label>
+ <input id="alias" maxlength="32" autocomplete="off" enterkeyhint="done">
+ <small>${tr('Leave blank to restore the default name.')}</small>
+ <div><button type="button">${tr('Cancel')}</button><button type="submit">${tr('Save')}</button></div>`;
+ row.replaceWith(editor);enter(editor);
+ const input=editor.querySelector('input');
+ input.placeholder=tr('Saved location');input.value=p.alias||'';
+ const finish=()=>rows($('#saved'),saved,true);
+ editor.querySelector('button').onclick=finish;
+ editor.onsubmit=e=>{
+  e.preventDefault();
+  p.alias=input.value.trim();
+  store.saved=JSON.stringify(saved);
+  if(place.device&&key(place)===key(p)){
+   place.alias=p.alias;store.place=JSON.stringify(place);heading();
+   if($('#city'))$('#city').textContent=displayName(place);
+   syncWidget();
+  }
+  finish();
+ };
+ input.focus();input.select();input.scrollIntoView({block:'nearest'});
+}
+let timer;
+async function search(){
+ const term=$('#query').value.trim(),box=$('#results'),id=++searchId;
+ box.textContent='';if(term.length<2){if(term)box.textContent=tr('Enter at least two characters.');return}
+ box.textContent=tr('Searching…');
+ try{
+ const r=await fetch('search?name='+encodeURIComponent(term)+'&count=8&language='+lang);
+ const items=(await r.json()).results||[];
+ if(id!==searchId)return;
+ rows(box,items,false);if(!items.length)box.textContent=tr('No matches. Try another spelling.');
+ }catch(e){if(id===searchId)box.textContent=tr('Search unavailable. Try again.')}
+}
+const motionAllowed=()=>store.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function transition(el,frames,duration=210){
+ if(!motionAllowed()||!el?.animate)return null;
+ return el.animate(frames,{duration,easing:'cubic-bezier(.22,.75,.22,1)'});
+}
+function enter(el){
+ return transition(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],240);
+}
+function openPanel(settings){
+ $('#verticalThumb').classList.remove('active');
+ const panel=$('#panel');
+ $('#options').hidden=!settings;$('#locationsBody').hidden=settings;
+ $('#panel strong').textContent=tr(settings?'Settings':'Locations');
+ panelLabels();
+ if(settings){$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls()}
+ else{
+  $('#query').value='';$('#results').textContent='';
+  rows($('#saved'),saved,true);
+ }
+ document.body.style.overflow='hidden';
+ panel.hidden=false;panel.scrollTop=0;
+ transition(panel,[{opacity:0},{opacity:1}],160);
+ enter($('#panel section'));
+}
+function closePanel(){
+ if(rateTrigger){dismissRates();return true}
+ const panel=$('#panel');
+ if(panel.hidden)return false;
+ if(panel.classList.contains('closing'))return true;
+ if($('#renameForm')){rows($('#saved'),saved,true);return true}
+ if($('#locate').disabled&&window.Solis)Solis.cancel();
+ $('#locate').disabled=false;
+ clearTimeout(timer);searchId++;$('#query').blur();
+ $('#verticalThumb').classList.remove('active');
+ const finish=()=>{
+  panel.hidden=true;panel.classList.remove('closing');
+  document.body.style.overflow='';setTimeout(refreshIfDue,0);
+ };
+ const exit=transition(panel,[{opacity:getComputedStyle(panel).opacity},{opacity:0}],160);
+ if(exit){
+  panel.classList.add('closing');
+  transition($('#panel section'),[{transform:getComputedStyle($('#panel section')).transform},{transform:'translateY(10px)'}],160);
+  exit.onfinish=exit.oncancel=finish;
+ }else finish();
+ return true;
+}
+$('#query').oninput=()=>{clearTimeout(timer);searchId++;timer=setTimeout(search,350)};
+$('#locationsBody form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);search();$('#query').blur()};
+$('#find').innerHTML=icon('search');
+$('#settings').innerHTML=icon('gear');
+$('#settings').onclick=()=>openPanel(true);
+$('#place').onclick=()=>openPanel(false);
+$('#close').innerHTML=icon('close');
+$('#close').onclick=closePanel;
+$('#refresh').innerHTML=icon('refresh');$('#refresh').onclick=()=>{
+ load(place,false,true);
+};
+function updateClockButtons(){
+ $('#clock24').setAttribute('aria-pressed',!use12Hour);
+ $('#clock12').setAttribute('aria-pressed',use12Hour);
+}
+function chooseClock(twelve){
+ if(use12Hour===twelve)return;
+ use12Hour=twelve;
+ store.clock=twelve?'12':'24';
+ updateClockButtons();
+ $('#status').textContent=statusText();
+ if(data)redrawInPlace();
+}
+$('#clock24').onclick=()=>chooseClock(false);
+$('#clock12').onclick=()=>chooseClock(true);
+updateClockButtons();
+async function chooseUnit(fahrenheit){
+ if(f===fahrenheit)return;
+ f=fahrenheit;store.unit=f?'F':'C';heading();
+ if(raw){data=await parse(raw);redrawInPlace()}
+}
+$('#celsius').onclick=()=>chooseUnit(false);
+$('#fahrenheit').onclick=()=>chooseUnit(true);
+document.onkeydown=e=>{if(e.key==='Escape')closePanel()};
+const intervals=[15,30,60,120,180,360,0];
+let appMinutes=intervals.includes(Number(store.appMinutes))?Number(store.appMinutes):15;
+function refreshIfDue(){
+ if(appMinutes&&!document.hidden&&!pendingSource&&$('#panel').hidden&&Date.now()-Math.max(lastAttempt,last||0)>=appMinutes*60000)load(place);
+}
+document.addEventListener('visibilitychange',refreshIfDue);
+setInterval(refreshIfDue,30000);
+function refreshControls(){
+ sourceControls();
+ $('#autoTitle').innerHTML=icon('refresh')+tr('Auto-refresh');
+ $('#appTitle').textContent=tr('App');
+ $('#widgetTitle').textContent=tr('Widget');
+ $('#motionTitle').textContent=tr('Weather animations');
+ $('#motionHelp').textContent=tr('Motion also follows your device’s reduced motion setting.');
+ $('#motion').checked=store.motion!=='off';
+ $('#rateHelp').textContent=tr('The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.');
+ $('#rateError').textContent='';
+ showInterval($('#appRate'),appMinutes);
+ showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
+}
+const rateMenu=$('#rateMenu');
+let rateTrigger=null;
+const intervalLabel=m=>m===0?tr('Manual'):m<60?m+' min':m/60+' h';
+function showInterval(button,minutes){
+ button.value=minutes;
+ button.innerHTML=intervalLabel(minutes)+icon('down',12);
+ button.setAttribute('aria-label',tr(button.id==='appRate'?'App':'Widget')+' · '+intervalLabel(minutes));
+}
+function dismissRates(restore=true){
+ if(!rateTrigger)return;
+ rateTrigger.setAttribute('aria-expanded','false');
+ rateMenu.hidden=true;
+ if(restore)rateTrigger.focus({preventScroll:true});
+ rateTrigger=null;
+}
+function saveInterval(minutes){
+ const button=rateTrigger;
+ dismissRates();
+ $('#rateError').textContent='';
+ if(button.id==='appRate'){
+  appMinutes=minutes;
+  store.appMinutes=minutes;
+ }else if(!window.Solis?.setWidgetMinutes?.(minutes)){
+  $('#rateError').textContent=tr('Could not save this interval. Try again.');
+  return;
+ }
+ showInterval(button,minutes);
+}
+function openRates(button){
+ if(rateTrigger===button)return dismissRates();
+ dismissRates(false);
+ rateTrigger=button;
+ button.setAttribute('aria-expanded','true');
+ rateMenu.setAttribute('aria-labelledby',button.id==='appRate'?'appTitle':'widgetTitle');
+ rateMenu.replaceChildren(...intervals.map(minutes=>{
+  const item=document.createElement('button');
+  item.setAttribute('role','menuitemradio');
+  item.setAttribute('aria-checked',minutes===Number(button.value));
+  item.tabIndex=-1;
+  item.textContent=intervalLabel(minutes);
+  item.onclick=()=>saveInterval(minutes);
+  return item;
+ }));
+ const rect=button.getBoundingClientRect();
+ const above=rect.top>innerHeight-rect.bottom;
+ const space=above?rect.top:innerHeight-rect.bottom;
+ Object.assign(rateMenu.style,{
+  right:Math.max(8,innerWidth-rect.right)+'px',
+  maxHeight:(space-16)+'px',
+  top:above?'auto':rect.bottom+6+'px',
+  bottom:above?innerHeight-rect.top+6+'px':'auto',
+  transformOrigin:above?'bottom right':'top right'
+ });
+ rateMenu.hidden=false;
+ const selected=rateMenu.querySelector('[aria-checked=true]');
+ selected.focus({preventScroll:true});
+ rateMenu.scrollTop=selected.offsetTop-(rateMenu.clientHeight-selected.offsetHeight)/2;
+ transition(rateMenu,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],155);
+}
+for(const button of document.querySelectorAll('.rateButton')){
+ button.onclick=()=>openRates(button);
+ button.onkeydown=e=>{
+  if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openRates(button)}
+ };
+}
+rateMenu.onkeydown=e=>{
+ const items=[...rateMenu.children],i=items.indexOf(e.target);
+ if(e.key==='Tab'){dismissRates();return}
+ const next={ArrowDown:(i+1)%items.length,ArrowUp:(i+items.length-1)%items.length,Home:0,End:items.length-1}[e.key];
+ if(next!==undefined){e.preventDefault();items[next].focus()}
+};
+document.addEventListener('pointerdown',e=>{
+ if(rateTrigger&&!rateMenu.contains(e.target)&&!rateTrigger.parentElement.contains(e.target))dismissRates(false);
+});
+$('#panel').addEventListener('scroll',()=>dismissRates(false),{passive:true});
+window.addEventListener('resize',()=>dismissRates());
+function applyMotionPreference(){
+ document.documentElement.classList.toggle('still',store.motion==='off');
+}
+applyMotionPreference();
+$('#motion').onchange=e=>{store.motion=e.target.checked?'on':'off';applyMotionPreference()};
+$('#options').addEventListener('change',e=>{
+ if(e.target.matches('select'))transition(e.target,[{backgroundColor:'#F9B42040'},{backgroundColor:'#101010'}],350);
+});
+async function startForecast(){
+ try{
+  const entry=cachedForecast(place);
+  if(entry){
+   const id=++seq,model=await parse(entry.raw);
+   if(id!==seq)return;
+   last=entry.last;raw=entry.raw;data=model;
+   statusMessage(()=>'');
+   draw();
+   if(appMinutes&&Date.now()-last>=appMinutes*60000)load(place);
+   return;
+  }
+ }catch(e){ /* Ignore invalid cached data. */ }
+ load(place);
+}
+let restoring=false;
+function redrawInPlace(){
+ const y=window.scrollY;
+ const expanded=Array.from(document.querySelectorAll('.row'),b=>b.getAttribute('aria-expanded')==='true');
+ const offsets=Array.from(document.querySelectorAll('.scroll'),el=>el.scrollLeft);
+ restoring=true;
+ try{
+  draw();
+  document.querySelectorAll('.row').forEach((b,i)=>{if(expanded[i])b.click()});
+  document.querySelectorAll('.scroll').forEach((el,i)=>el.scrollLeft=offsets[i]||0);
+  if(window.scrollY!==y)window.scrollTo(0,y);
+ }finally{restoring=false}
+}
+function switchLanguage(next){
+ lang=next;store.lang=lang;
+ panelLabels();refreshControls();
+ localize();heading();
+ if(data)redrawInPlace();
+}
+let switching=false;
+$('#english').onclick=()=>chooseLanguage('en');
+$('#finnish').onclick=()=>chooseLanguage('fi');
+async function chooseLanguage(next){
+ if(switching||lang===next)return;
+ const panel=$('#panel section');
+ if(store.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches||!panel.animate){
+  switchLanguage(next);return;
+ }
+ switching=true;
+ try{
+  const fade=panel.animate([{opacity:1},{opacity:.2}],{duration:100,easing:'ease-in',fill:'forwards'});
+  try{await fade.finished}catch(e){}
+  fade.cancel();
+  switchLanguage(next);
+  const reveal=panel.animate([{opacity:.2},{opacity:1}],{duration:180,easing:'ease-out'});
+  try{await reveal.finished}catch(e){}
+ }finally{switching=false}
+}
+function chooseFont(value){
+ store.font=value;
+ document.documentElement.classList.toggle('comfort',value==='comfort');
+ for(const id of ['systemfont','comfort'])$('#'+id).setAttribute('aria-pressed',id===value);
+}
+function panelLabels(){
+ $('#clockLabel').textContent=tr('Time format');
+ $('#fontlabel').textContent=tr('Font');
+ $('#unitlabel').textContent=tr('Temperature');
+ $('#systemfont').textContent=tr('System');
+ $('#locate').innerHTML=icon('pin')+tr('Use my location');
+ $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
+}
+$('#systemfont').onclick=()=>chooseFont('systemfont');
+$('#comfort').onclick=()=>chooseFont('comfort');
+$('#locate').onclick=()=>{
+ $('#locate').disabled=true;
+ $('#locinfo').textContent=tr('Finding your location…');
+ if(window.Solis)Solis.locate();else locationResult('unavailable');
+};
+function locationResult(lat,lon){
+ if($('#panel').hidden||!$('#locate').disabled)return;
+ $('#locate').disabled=false;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)){
+  $('#locinfo').textContent=tr(lat==='denied'?'Location permission denied. Allow it in Android settings or search for a city.':'Location unavailable. Turn on location services or search for a city.');
+  return;
+ }
+ const next={device:true,latitude:lat,longitude:lon,admin1:lat.toFixed(2)+', '+lon.toFixed(2)};
+ if($('#renameForm'))rows($('#saved'),saved,true);
+ closePanel();scrollTo(0,0);
+ load(next,true);
+}
+chooseFont(store.font==='comfort'?'comfort':'systemfont');
+localize();heading();startForecast();
+
+// Keep native touch scrolling. Only paint the indicator while scrolling.
+document.addEventListener('scroll',event=>{
+ const area=event.target===document?document.scrollingElement:event.target;
+ const horizontal=area.classList.contains('scroll');
+ if(!horizontal&&(area!==$('#panel')||!$('#options').hidden))return;
+ const thumb=horizontal?area.nextElementSibling:$('#verticalThumb');
+ const visible=horizontal?area.clientWidth:area.clientHeight;
+ const total=horizontal?area.scrollWidth:area.scrollHeight;
+ if(!thumb||total<=visible)return;
+ const inset=horizontal?18:6,track=visible-inset*2;
+ const length=Math.min(track,Math.max(28,track*visible/total));
+ const fraction=(horizontal?area.scrollLeft:area.scrollTop)/(total-visible);
+ const offset=inset+(track-length)*Math.min(1,Math.max(0,fraction));
+ thumb.style[horizontal?'width':'height']=length+'px';
+ thumb.style.transform='translate'+(horizontal?'X':'Y')+'('+offset+'px)';
+ thumb.classList.add('active');
+ clearTimeout(thumb.fadeTimer);
+ thumb.fadeTimer=setTimeout(()=>thumb.classList.remove('active'),850);
+},{capture:true,passive:true});
+
+document.addEventListener('contextmenu',e=>{if(e.target.id!=='apiKey')e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(e.target.id!=='apiKey')e.preventDefault()});
+const topBar=$('main>header');
+function updateGlass(){
+ topBar.classList.toggle('scrolled',window.scrollY>2);
+}
+window.addEventListener('scroll',updateGlass,{passive:true});
+window.addEventListener('pageshow',updateGlass);
+updateGlass();
