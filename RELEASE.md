@@ -1,4 +1,4 @@
-![Weather by Legitti with hourly precipitation and daylight charts](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/main/docs/images/cover.png)
+![Weather by Legitti with hourly precipitation and daylight charts](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/main/docs/images/cover-fc244353a6.png)
 
 **[Download Weather by Legitti v2.29 for Android](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk)**
 

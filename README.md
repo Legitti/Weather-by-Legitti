@@ -1,4 +1,4 @@
-![Weather by Legitti for Android](docs/images/cover.png)
+![Weather by Legitti for Android](docs/images/cover-fc244353a6.png)
 
 # Weather by Legitti
 
@@ -12,9 +12,9 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 | Next 24 hours | Week ahead | Daylight and wind |
 |:---:|:---:|:---:|
-| ![Rain giving way to snow](docs/images/Mixed.png) | ![Monday expanded into hourly forecasts](docs/images/Weekly.png) | ![Wind, humidity, sunrise, sunset and daylight curve](docs/images/Details.png) |
+| ![Rain giving way to snow](docs/images/mixed-715dc99c5b.png) | ![Monday expanded into hourly forecasts](docs/images/weekly-9b7e1d09a6.png) | ![Wind, humidity, sunrise, sunset and daylight curve](docs/images/details-f15cd1ab35.png) |
 
-*Screenshots use sample forecasts. [See the Finnish interface](docs/images/Finnish.png) or [explore settings](docs/images/Settings.png).*
+*Screenshots use sample forecasts. [See the Finnish interface](docs/images/finnish-d4c17c7e9f.png) or [explore settings](docs/images/settings-b6606878a2.png).*
 
 - **Read the chart.** Gold tracks temperature. Blue shows the chance of rain, white shows snow, and pale cyan marks freezing precipitation. Probabilities below 10% stay visible as numbers while the curve fades away.
 - **Plan a day.** Tap any day to see its hours. Check wind in m/s, gusts, UV, sunrise and sunset, or follow the marker on the daylight curve.
