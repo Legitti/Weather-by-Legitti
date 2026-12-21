@@ -1,7 +1,7 @@
-name: Attach signed v2.29 APK
+name: Attach signed v2.31 APK
 on:
   push:
-    branches: [publish-apk-229]
+    branches: [publish-apk-231]
 permissions:
   contents: write
 jobs:
@@ -12,9 +12,9 @@ jobs:
     steps:
       - name: Download and verify the published APK
         run: |
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk -o Weather-by-Legitti-2.29.apk
-          echo '6279ffd9c6acec66c2e5fb212863a1c832886dd7cb6f45dcac8a8706ca931f94  Weather-by-Legitti-2.29.apk' | sha256sum --check
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/e944c11d1a7aba95e2fd06338f21252ceafd4be9/Weather-by-Legitti-2.31.apk -o Weather-by-Legitti-2.31.apk
+          echo '097ad049cde75b82c9dc222a6d522b5b6922bd00b520219bb86b0dcd3148c1de  Weather-by-Legitti-2.31.apk' | sha256sum --check
       - name: Attach to the existing release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v2.29 Weather-by-Legitti-2.29.apk --repo Legitti/Weather-by-Legitti
+        run: gh release upload v2.31 Weather-by-Legitti-2.31.apk --repo Legitti/Weather-by-Legitti
