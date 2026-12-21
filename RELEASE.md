@@ -1,4 +1,4 @@
-![Weather by Legitti with hourly precipitation and daylight charts](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.29/docs/images/cover.png)
+![Weather by Legitti with hourly precipitation and daylight charts](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/main/docs/images/cover.png)
 
 **[Download Weather by Legitti v2.29 for Android](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk)**
 
@@ -11,9 +11,9 @@ Check the next 24 hours of rain, snow, temperature and wind, then tap a day in t
 
 ### Getting started
 
-Use the APK link above to install **Weather-by-Legitti-2.29.apk** on Android 8.0 or later with an up-to-date Android System WebView. Tap Tampere to change the city. Open-Meteo is the default and needs no API key. FMI is available in supported regions. Foreca requires a personal key.
+Use the APK link above to install **Weather-by-Legitti-2.29.apk** on Android 8.0 or later with an up-to-date Android System WebView. Tap the location at the top to change the city. Open-Meteo is the default and needs no API key. FMI is available in supported regions. Foreca requires a personal key.
 
-**Suomeksi** · Valitse asetuksista **Language → Suomi**. Voit vaihtaa paikkakuntaa napauttamalla Tampereen nimeä.
+**Suomeksi** · Valitse asetuksista **Language → Suomi**. Voit vaihtaa paikkakuntaa napauttamalla yläreunan sijaintia.
 
 ### Verification
 

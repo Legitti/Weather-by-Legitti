@@ -7,7 +7,7 @@ function sky([label,k],n=36){
  const fill=['sun','moon','part','night','storm'].includes(k)?'url(#sun)':'url(#cloud)';
  return `<svg role="img" aria-label="${tr(label)}" width="${n}" height="${n}" viewBox="0 0 100 100" fill="${fill}"><use href="#fa-${k}" x="11" y="11" width="78" height="78"/></svg>`
 }
-let saved=JSON.parse(store.saved||'[]'),place=JSON.parse(store.place||'null')||{name:'Tampere',country:'Finland',latitude:61.4978,longitude:23.7610};
+let saved=JSON.parse(store.saved||'[]'),place=JSON.parse(store.place||'null')||{isDefault:true,latitude:61.4978,longitude:23.7610};
 let f=store.unit==='F',raw,data,last,seq=0,searchId=0;
 const key=p=>p.latitude+','+p.longitude,deg=t=>t==null?'—':t+'°';
 function precipitation(v){
@@ -116,7 +116,7 @@ function hourly(list,current=false){
  const columns=list.map((v,i)=>`<div class="hour">${current&&!i?tr('Now'):time(v.time,true)}${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></div>`).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
-function displayName(p){return p.device?(p.alias||tr('Saved location')):p.name}
+function displayName(p){if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?(p.alias||tr('Saved location')):p.name}
 function shortName(p){return p.device&&!p.alias?(lang==='fi'?'Oma sijainti':'My location'):displayName(p)}
 // Keep the forecast independent of the Android launcher and canvas.
 function syncWidget(){

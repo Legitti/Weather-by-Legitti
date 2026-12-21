@@ -6,7 +6,7 @@ Created by Legitti. Open Settings and select English or Suomi under Language. Th
 
 The interface uses the system UI font exposed by Android WebView. Comfortaa is bundled for offline fallback under the SIL Open Font License in assets/OFL.txt.
 
-Install Weather-by-Legitti-2.29.apk on Android 8 or later with an up-to-date Android System WebView. Tap the city to find a town and save it. Tampere, Finland is the default when there is no saved selection. Open Settings and choose °C or °F under Temperature. Tap a daily row for all its hours. Settings → Time format defaults to 24 h. Select 12 h for AM/PM. This choice is saved independently of language. Forecast times are local to the selected city. Offline data is labeled with the time saved on your device.
+Install Weather-by-Legitti-2.29.apk on Android 8 or later with an up-to-date Android System WebView. Tap the city to find a town and save it. The app shows a default forecast until you choose a location. Open Settings and choose °C or °F under Temperature. Tap a daily row for all its hours. Settings → Time format defaults to 24 h. Select 12 h for AM/PM. This choice is saved independently of language. Forecast times are local to the selected city. Offline data is labeled with the time saved on your device.
 
 ## Data
 
@@ -50,7 +50,7 @@ Each hourly column shows 10-meter wind speed in m/s below precipitation probabil
 ## Weather source
 Settings → Weather source changes the forecast for the app and widget after a successful download. Open-Meteo Best Match remains the default. ECMWF IFS, DWD ICON and NOAA GFS are served by Open-Meteo. The free endpoint is for noncommercial use and subject to provider limits. These options and FMI work without a personal API key.
 
-FMI uses Finnish Meteorological Institute open data (https://en.ilmatieteenlaitos.fi/open-data, CC BY 4.0) from the edited Scandinavian forecast. In FMI mode the selected coordinates go to both Open-Meteo and opendata.fmi.fi. Hourly FMI values replace available fields, using the current hour for current conditions. Daily extremes, highest precipitation probability and weather codes are derived from those hours. Open-Meteo provides UV, daylight, time zone and fallback fields. The app keeps the previous source if the new one cannot load. Switch to Open-Meteo for locations outside FMI coverage.
+FMI uses Finnish Meteorological Institute open data (https://en.ilmatieteenlaitos.fi/open-data, CC BY 4.0) from the edited forecast. In FMI mode the selected coordinates go to both Open-Meteo and opendata.fmi.fi. Hourly FMI values replace available fields, using the current hour for current conditions. Daily extremes, highest precipitation probability and weather codes are derived from those hours. Open-Meteo provides UV, daylight, time zone and fallback fields. The app keeps the previous source if the new one cannot load. Switch to Open-Meteo for locations outside FMI coverage.
 
 
 Foreca is an optional direct API integration. For noncommercial use, request a personal key at https://business.foreca.com/weather-api/free-weather-api and enter it under Settings → Weather source → Foreca. Foreca receives the coordinates and the key over HTTPS for current, hourly and daily forecasts. The key is stored in app-private SharedPreferences on the device. Select a different source, tap Foreca and then Remove key to delete the key. Forecast data may remain in the offline cache. Foreca symbols are converted to the app’s nearest matching condition. See https://developer.foreca.com/docs/point-forecasts for the provider’s schema.

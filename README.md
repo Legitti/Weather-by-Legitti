@@ -12,7 +12,7 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 | Next 24 hours | Week ahead | Daylight and wind |
 |:---:|:---:|:---:|
-| ![Rain giving way to snow in Tampere](docs/images/Mixed.png) | ![Monday expanded into hourly forecasts](docs/images/Weekly.png) | ![Wind, humidity, sunrise, sunset and daylight curve](docs/images/Details.png) |
+| ![Rain giving way to snow](docs/images/Mixed.png) | ![Monday expanded into hourly forecasts](docs/images/Weekly.png) | ![Wind, humidity, sunrise, sunset and daylight curve](docs/images/Details.png) |
 
 *Screenshots use sample forecasts. [See the Finnish interface](docs/images/Finnish.png) or [explore settings](docs/images/Settings.png).*
 
@@ -24,7 +24,7 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 1. Download the **.apk** file from [GitHub Releases](https://github.com/Legitti/Weather-by-Legitti/releases/latest) on your Android device. Keep Android System WebView up to date.
 2. Open the APK. If prompted, allow installs for the app opening the file. You can turn this permission off again after installation.
-3. Tap **Tampere** to search for a place or choose **Use my location** once. The app remembers your choice. Open Settings to change the language, °C/°F, time format, font or forecast provider.
+3. Tap the location at the top to search for a place or choose **Use my location** once. The app remembers your choice. Open Settings to change the language, °C/°F, time format, font or forecast provider.
 
 ## Weather data and privacy
 
@@ -36,7 +36,7 @@ City searches go to Open-Meteo. Forecast providers receive the selected coordina
 
 ## Suomeksi
 
-Lataa [APK-tiedosto](https://github.com/Legitti/Weather-by-Legitti/releases/latest) Android-puhelimeesi ja avaa se. Valitse **Settings → Language → Suomi**. Napauta Tampereen nimeä ja hae haluamasi paikkakunta tai käytä nykyistä sijaintiasi. Sovellus muistaa valintasi. Näet tuntiennusteen napauttamalla viikonpäivää.
+Lataa [APK-tiedosto](https://github.com/Legitti/Weather-by-Legitti/releases/latest) Android-puhelimeesi ja avaa se. Valitse **Settings → Language → Suomi**. Napauta yläreunan sijaintia ja hae haluamasi paikkakunta tai käytä nykyistä sijaintiasi. Sovellus muistaa valintasi. Näet tuntiennusteen napauttamalla viikonpäivää.
 
 ---
 
