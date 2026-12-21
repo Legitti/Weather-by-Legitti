@@ -30,7 +30,7 @@ final class Foreca {
         if(rain=='4')return 95;
         if(rain=='0')return new int[]{0,1,2,2,3,1,45}[symbol.charAt(1)-'0'];
         if(type=='2')return rain=='2'?85:rain=='1'?71:73;
-        if(type=='1')return 68;
+        if(type=='1')return rain=='1'?68:69;
         return rain=='2'?80:rain=='1'?61:63;
     }
     static Object wind(JSONObject o,String field){

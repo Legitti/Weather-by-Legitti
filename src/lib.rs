@@ -42,7 +42,13 @@ fn sky(code: &V, day: bool) -> V {
         Some(95..=99) => ("Thunderstorms", "storm"),
         _ => ("Unavailable", "unknown"),
     };
-    json!([label, icon])
+    // WMO intensity, independent of the probability of precipitation.
+    let amount = match code.as_i64() {
+        Some(51 | 56 | 61 | 66 | 68 | 71 | 77 | 80 | 85) => 1,
+        Some(55 | 57 | 65 | 67 | 75 | 82 | 86) => 3,
+        _ => 2,
+    };
+    json!([label, icon, amount])
 }
 fn model(x: &V, f: bool) -> Option<V> {
     let c = &x["current"];

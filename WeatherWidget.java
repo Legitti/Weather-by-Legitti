@@ -61,7 +61,16 @@ public class WeatherWidget extends AppWidgetProvider {
         int[] icons={R.drawable.fa_sun,R.drawable.fa_moon,day?R.drawable.fa_part:R.drawable.fa_night,
             R.drawable.fa_cloud,R.drawable.fa_fog,R.drawable.fa_rain,R.drawable.fa_rain,
             R.drawable.fa_snow,R.drawable.fa_rain,R.drawable.fa_storm};
-        v.setImageViewResource(R.id.condition,icons[i]);
+        int drawable=icons[i];
+        if(i>=5&&i<=8){
+            boolean light=code==51||code==56||code==61||code==66||code==71||code==77||code==80||code==85;
+            boolean heavy=code==55||code==57||code==65||code==67||code==75||code==82||code==86;
+            if(code==68||code==69)drawable=code==68?R.drawable.fa_sleet2:R.drawable.fa_sleet3;
+            else if(i==7)drawable=light?R.drawable.fa_snowfall1:heavy?R.drawable.fa_snowfall3:R.drawable.fa_snowfall2;
+            else drawable=light?R.drawable.fa_rain1:heavy?R.drawable.fa_rain3:R.drawable.fa_rain2;
+        }
+        v.setImageViewResource(R.id.condition,drawable);
+        if(code==68||code==69)return fi?"Räntää":"Sleet";
         String[] names=fi?new String[]{"Aurinkoista","Selkeä yö","Puolipilvistä","Pilvistä","Sumua","Tihkusadetta","Vesisadetta","Lumisadetta","Sadekuuroja","Ukkosta"}:
             new String[]{"Sunny","Clear night","Partly cloudy","Overcast","Fog","Drizzle","Rain","Snow","Showers","Thunderstorms"};
         return names[i];

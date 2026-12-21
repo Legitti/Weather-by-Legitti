@@ -4,30 +4,43 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.32](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.32/Weather-by-Legitti-2.32.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.32)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.35](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.35/Weather-by-Legitti-2.35.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.35)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
-## Forecasts
+[User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-| Next 24 hours | Week ahead | Daylight and wind |
+## Explore the forecast
+
+| Hourly preview | Weekly forecast | Today's details in Finnish |
 |:---:|:---:|:---:|
-| ![Rain giving way to snow](docs/images/mixed-715dc99c5b.png) | ![Monday expanded into hourly forecasts](docs/images/weekly-9b7e1d09a6.png) | ![Wind, humidity, sunrise, sunset and daylight curve](docs/images/details-f15cd1ab35.png) |
+| ![Heavy rain selected at 02:00](docs/images/hourly-235.png) | ![One day expanded into hours](docs/images/weekly-235.png) | ![Wind, sunrise and day length](docs/images/finnish-235.png) |
 
-*Screenshots use sample forecasts. [See the Finnish interface](docs/images/finnish-d4c17c7e9f.png) or [explore settings](docs/images/settings-b6606878a2.png).*
+*Screenshots use sample forecasts.*
 
-- **Preview an hour.** Tap an hour in the next 24 hours or in an expanded day to see its temperature, wind and sky. Tap **Now** to return to live conditions.
-- **Read the chart.** Gold tracks temperature. Blue shows the chance of rain, white shows snow, and pale cyan marks freezing precipitation. Probabilities below 10% stay visible as numbers while the curve fades away.
-- **Plan a day.** Tap any day to see its hours. Check wind in m/s, gusts, UV, sunrise and sunset, or follow the marker on the daylight curve.
-- **Keep a city on your home screen.** Add the 4 × 1 widget and resize it to fit. In **Settings → Widget editor**, choose Clear, Smoked, Black or Gold border and customize wind speed, forecast details and temperature color. Set separate refresh intervals for the app and widget. Android may delay background updates to save battery.
+- **Preview an hour.** Tap an hour in the next 24 hours or expand a day in the weekly forecast. The temperature, wind and mountain sky follow your choice. Tap **Now** to return. Opening another day closes the previous one.
+- **Read the icons.** One, two or three drops or flakes indicate light, moderate or heavy precipitation. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 70% or higher. Even light rain can be very likely.
+- **Read the chart.** Gold tracks temperature, blue shows rain probability, white shows snow and pale cyan marks freezing precipitation. Below 10%, the curve fades and the percentage stays visible.
+- **Plan around daylight.** Today's details includes wind direction, gusts, pressure, UV, sunrise, sunset and a daylight curve. It stays on today while you preview other hours.
 
-![Gold border widget preview with sample weather](docs/images/widget-gold.png)
+## Make it yours
+
+| [Settings](docs/images/settings-235.png) | [Widget editor](docs/images/widget-235.png) |
+|:---:|:---:|
+| <img src="docs/images/settings-235.png" alt="Refresh intervals and weather source summaries" width="260"> | <img src="docs/images/widget-235.png" alt="Gold border widget with wind speed" width="260"> |
+
+- Save up to 12 places. Tap the pencil to rename any saved place, use the arrows to reorder them and swipe across current conditions to switch.
+- Choose Metric or Imperial, 12 or 24 hours, and Comfortaa or your device font. Turn off animations for still skies with mist and light.
+- Add a resizable 4 × 1 widget. Choose Clear, Smoked, Black or Gold border and customize temperature color, wind, location and forecast details.
+- Expand **Refresh intervals** to set separate schedules for the app and widget. Expand **Weather source** to change providers. Both show the current selection when closed.
 
 ## Install
 
 1. Download the **.apk** file from [GitHub Releases](https://github.com/Legitti/Weather-by-Legitti/releases/latest) on your Android device. Keep Android System WebView up to date.
 2. Open the APK. If prompted, allow installs for the app opening the file. You can turn this permission off again after installation.
 3. Tap the location at the top to search for a place or choose **Use my location** once. The app remembers your choice. Open Settings to change the language, Metric or Imperial units, time format, font or forecast provider.
+
+**Already using v2.29 or later?** Install the signed APK over your existing copy to keep your saved places and settings. From v2.30 onward, the app checks GitHub daily while open. You can also use **Settings → App updates → Check for updates**. Android asks you to confirm installation.
 
 ## Weather data and privacy
 
@@ -39,7 +52,9 @@ City searches go to Open-Meteo. Forecast providers receive the selected coordina
 
 ## Suomeksi
 
-Lataa [APK-tiedosto](https://github.com/Legitti/Weather-by-Legitti/releases/latest) Android-puhelimeesi ja avaa se. Valitse **Settings → Language → Suomi**. Napauta yläreunan sijaintia ja hae haluamasi paikkakunta tai käytä nykyistä sijaintiasi. Sovellus muistaa valintasi. Näet tuntiennusteen napauttamalla viikonpäivää.
+Lataa [APK-tiedosto](https://github.com/Legitti/Weather-by-Legitti/releases/latest) Android-puhelimeesi ja avaa se. Valitse **Settings → Language → Suomi**. Napauta yläreunan sijaintia ja hae haluamasi paikkakunta tai käytä nykyistä sijaintiasi. Sovellus muistaa valintasi. Avaa viikonpäivä ja napauta haluamaasi tuntia. Palaa nykyhetkeen valitsemalla **Nyt**.
+
+Voit nimetä tallennetut paikat kynäkuvakkeella ja vaihtaa sijaintia pyyhkäisemällä säätietoja sivulle. Asetuksissa voit muokata pienoisohjelmaa sekä valita tietolähteen ja päivitysvälit. Kultaiset pisarat pilven alla kertovat voimakkaasta sateesta. Kultainen pisara prosenttiluvun vieressä tarkoittaa, että sateen todennäköisyys on vähintään 70 %.
 
 ---
 

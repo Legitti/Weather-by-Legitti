@@ -18,7 +18,7 @@ final class Forecast {
         c.setReadTimeout(15000);
         c.setInstanceFollowRedirects(false);
         c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","WeatherByLegitti/2.32 (Android)");
+        c.setRequestProperty("User-Agent","WeatherByLegitti/2.35 (Android)");
         return c;
     }
     static String fetch(String coords,String source,String key) throws Exception {
@@ -67,7 +67,7 @@ final class Forecast {
         if(n>=41&&n<=43)return n==41?85:86;
         if(n>=51&&n<=53)return 71+2*(n-51);
         if(n>=61&&n<=64)return 95;
-        if(n==71||n==72||n==73)return 68;
+        if(n>=71&&n<=73)return n==71?68:69;
         if(n==81||n==82)return 45;
         return -1;
     }

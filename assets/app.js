@@ -4,9 +4,20 @@ const $=s=>document.querySelector(s),store=localStorage;
 function icon(name,n=18){
  return `<svg width="${n}" height="${n}" fill="currentColor" aria-hidden="true"><use href="#fa-${name}"/></svg>`
 }
-function sky([label,k],n=36){
- const fill=['sun','moon','part','night','storm'].includes(k)?'url(#sun)':'url(#cloud)';
- return `<svg role="img" aria-label="${tr(label)}" width="${n}" height="${n}" viewBox="0 0 100 100" fill="${fill}"><use href="#fa-${k}" x="11" y="11" width="78" height="78"/></svg>`
+function sky([label,k,intensity=2],n=36){
+ const fill=['sun','moon','storm'].includes(k)?'url(#sun)':'url(#cloud)';
+ const wet=k==='rain'||k==='snow',mixed=label==='Sleet';
+ let shapes=`<use href="#fa-${wet?'wet':k}" width="100" height="100"/>`;
+ if(wet){
+  const count=mixed?intensity+1:intensity;
+  for(let i=0;i<count;i++){
+   const flake=k==='snow'&&(!mixed||i%2===1);
+   const size=flake||count===3?28:25;
+   const x=50-size/2+(count===2?34:31)*(i-(count-1)/2);
+   shapes+=`<use href="#${flake?'fa-snow':'cloud-drop'}" x="${x}" y="68" width="${size}" height="${size}" fill="${intensity===3?'#F9B420':'url(#silver)'}"/>`;
+  }
+ }
+ return `<svg role="img" aria-label="${tr(label)}" width="${n}" height="${n}" viewBox="0 0 100 100" fill="${fill}"><g transform="translate(11 11) scale(.78)">${shapes}</g></svg>`;
 }
 let saved=JSON.parse(store.saved||'[]'),place=JSON.parse(store.place||'null')||{isDefault:true,latitude:61.4978,longitude:23.7610};
 let f=store.unit==='F',raw,data,last,seq=0,searchId=0;
@@ -34,7 +45,7 @@ function chanceLabel(day,hours){
 }
 function probability(v){
  const {symbol}=precipitation(v);
- const highlight=symbol==='drop'&&Number.isFinite(v.rain)&&v.rain>70;
+ const highlight=Number.isFinite(v.rain)&&v.rain>=70;
  return `<span class="rain ${symbol}${highlight?' likely':''}" >${icon(symbol,12)} ${v.rain==null?'—':v.rain+'%'}</span>`;
 }
 let chartId=0;
@@ -121,7 +132,7 @@ function hourly(list,current=false){
  }).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
-function displayName(p){if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?(p.alias||tr('Saved location')):p.name}
+function displayName(p){if(p.alias)return p.alias;if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?tr('Saved location'):p.name}
 function shortName(p){return p.device&&!p.alias?(lang==='fi'?'Oma sijainti':'My location'):displayName(p)}
 // Keep the forecast independent of the Android launcher and canvas.
 function syncWidget(){
@@ -181,7 +192,9 @@ function daylightGraph(day,model){
   start=0;end=flags[0]*1440;
  }
  const duration=end-start;
- const length=Math.floor(duration/60)+' h '+String(duration%60).padStart(2,'0')+' min';
+ const hours=Math.floor(duration/60),mins=duration%60;
+ const length=lang==='fi'?`${hours} ${hours===1?'tunti':'tuntia'} ${mins} ${mins===1?'minuutti':'minuuttia'}`:
+  hours+' h '+String(mins).padStart(2,'0')+' min';
  const x=m=>6+288*m/1440;
  const inside=now>=start&&now<end;
  const height=Math.min(45,duration/9);
@@ -215,11 +228,38 @@ function previewModel(){
 }
 function heroContent(model){
  const {sky:condition,temp,feels,wind}=model,d=model.days[0];
- return `<div class="forecastTime"><small class="weekday">${weekday(d.date,'long')}</small>${previewIndex<0?'':`<time>${time(model.time)}</time><button id="backNow"><span>${icon('clock',12)} ${tr('Now')}</span></button>`}</div>
+ return `<div class="forecastTime"><small class="weekday">${weekday(d.date,'long')}</small>${previewIndex<0?'':`<time>${time(model.time)}</time><button class="returnNow" id="backNow"><span>${icon('clock',12)} ${tr('Now')}</span></button>`}</div>
  <div><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
  <div class="pair"><span>${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}</span>
  <span class="apparent" ${feels==null?'hidden':''}>${tr('Feels like')} ${deg(feels)}</span>
  <span class="heroWind" aria-label="${tr('Wind')} ${speed(wind)}">${icon('wind',15)} ${speed(wind)}</span></div>`;
+}
+function crossfadeHour(hero,model){
+ const stack=hero.parentElement;
+ stack.querySelector('.pastHour')?.remove();
+ const previous=motionAllowed()&&hero.animate?hero.cloneNode(true):null;
+ hero.innerHTML=heroContent(model);
+ if(!previous)return;
+ previous.className='pastHour';
+ previous.removeAttribute('aria-live');
+ previous.setAttribute('aria-hidden','true');
+ previous.inert=true;
+ previous.querySelector('#backNow')?.removeAttribute('id');
+ stack.append(previous);
+ // Keep identical parts solid while the changed readings dissolve in place.
+ let fadeOut;
+ const timing={duration:200,easing:'ease-in-out',fill:'both'};
+ for(const [i,part] of [...hero.children].entries()){
+  const old=previous.children[i];
+  if(old.isEqualNode(part)){
+   old.style.visibility='hidden';
+   continue;
+  }
+  fadeOut=old.animate([{opacity:1},{opacity:0}],timing);
+  part.animate([{opacity:0},{opacity:1}],{...timing,fill:'backwards'});
+ }
+ if(fadeOut)fadeOut.onfinish=()=>previous.remove();
+ else previous.remove();
 }
 $('#forecast').addEventListener('click',event=>{
  const target=event.target.closest('[data-hour],#backNow');
@@ -230,8 +270,7 @@ $('#forecast').addEventListener('click',event=>{
  previewIndex=next;
  const model=previewModel(),hero=$('.hero');
  if(modelChanged){
-  hero.innerHTML=heroContent(model);
-  transition(hero,[{opacity:.55},{opacity:1}],220);
+  crossfadeHour(hero,model);
   document.querySelectorAll('[data-hour]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.hour)===next));
   try{landscape(model)}catch(error){console.warn('Background unavailable',error)}
  }
@@ -243,33 +282,49 @@ $('#forecast').addEventListener('click',event=>{
  }
  if(scrollY>16)window.scrollTo({top:0,behavior:motionAllowed()?'smooth':'auto'});
 });
+function detailLabel(key){
+ if(lang!=='fi')return tr(key);
+ return ({
+  'Chance of rain':'Vesisade','Chance of snow':'Lumisade','Chance of a wintry mix':'Sekasade',
+  'Chance of freezing drizzle':'Jäätävä tihku','Chance of freezing rain':'Jäätävä sade',
+  'Precip. chance':'Sade','Peak UV index':'UV-indeksi (max)','Humidity':'Kosteus'
+ })[key]||tr(key);
+}
 function renderForecast(){
  const {days,hours,start,humidity,wind}=data,d=days[0];
  const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
- $('#forecast').innerHTML=`<div class="hero" aria-live="polite">${heroContent(previewModel())}</div>
+ $('#forecast').innerHTML=`<div class="heroStack"><div class="hero" aria-live="polite">${heroContent(previewModel())}</div></div>
  <div class="deck"><article><h2>${icon('clock')}${tr('Hourly forecast')}<small>${tr('Next 24 hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
  <article><h2>${icon('calendar')}${tr('Weekly forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
  <article><h2 class="today-title">${icon('wind')}${tr("Today's details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%',Wind:speed(wind),'Peak UV index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind direction':windFrom(data.direction,wind),'Wind gusts':speed(data.gusts),
  'Air pressure':data.pressure==null?'—':f?(data.pressure/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(data.pressure)+' hPa',
- 'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${tr(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
+ 'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${detailLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
  <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sources[source][0]}</div>`}</footer></div>`;
 
- document.querySelectorAll('.row').forEach((btn,i)=>btn.onclick=()=>{
- const el=btn.nextElementSibling,v=days[i];
- const expand=btn.getAttribute('aria-expanded')!=='true';
- const height=el.getBoundingClientRect().height;
- el.slide?.cancel();
- btn.setAttribute('aria-expanded',expand);
- el.hidden=false;
- if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${hourly(hours.filter(h=>h.time.startsWith(v.date)))}`;
- el.slide=$('#panel').hidden&&!restoring?transition(el,[
-  {height:height+'px',opacity:expand?0:1},
-  {height:(expand?el.scrollHeight:0)+'px',opacity:expand?1:0}
- ],expand?250:170):null;
- if(el.slide)el.slide.onfinish=()=>{el.hidden=!expand};
- else el.hidden=!expand;
- })
+ const rows=[...document.querySelectorAll('.row')];
+ function toggleDay(btn,expand){
+  const el=btn.nextElementSibling,v=days[rows.indexOf(btn)];
+  const height=el.offsetHeight;
+  const opacity=height?getComputedStyle(el).opacity:0;
+  if(el.slide){el.slide.onfinish=null;el.slide.cancel()}
+  btn.setAttribute('aria-expanded',expand);
+  el.hidden=false;
+  el.inert=!expand;
+  if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${hourly(hours.filter(h=>h.time.startsWith(v.date)))}`;
+  const target=expand?el.scrollHeight:0;
+  el.slide=$('#panel').hidden&&!restoring?transition(el,[
+   {height:height+'px',opacity},
+   {height:target+'px',opacity:expand?1:0}
+  ],210):null;
+  if(el.slide)el.slide.onfinish=()=>{el.hidden=!expand;el.slide=null};
+  else el.hidden=!expand;
+ }
+ for(const btn of rows)btn.onclick=()=>{
+  const open=rows.find(row=>row.getAttribute('aria-expanded')==='true');
+  if(open)toggleDay(open,false);
+  if(btn!==open)toggleDay(btn,true);
+ };
 }
 function heading(){
  $('#place').innerHTML=icon('pin')+'<span></span>'+icon('down',16);$('#place span').textContent=shortName(place);
@@ -298,7 +353,8 @@ function sourceControls(){
  $('#manageKey').innerHTML=icon('edit',15)+' '+tr('Manage Foreca key');
  $('#removeKey').textContent=tr('Remove key');
  $('#removeKey').hidden=!window.Solis?.hasForecaKey?.();
- $('#sourceTitle').innerHTML=icon('cloud')+tr('Weather source');
+ $('#sourceTitle').textContent=tr('Weather source');
+ $('#sourceCard summary small').textContent=sources[source][0];
  $('#sourceHelp').textContent=tr('FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.');
  $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sources[pendingSource][0]+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
  $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
@@ -398,7 +454,7 @@ async function load(p,save=false,manual=false,requested=source){
  statusMessage(()=>tr('Couldn’t update ')+displayName(p)+tr('. Check your connection and tap refresh or choose a city.'));return
  }}
  if(id!==seq)return;
- if(p.device)p.alias=saved.find(item=>item.device&&key(item)===key(p))?.alias||p.alias||'';
+ p.alias=saved.find(item=>key(item)===key(p))?.alias??p.alias??'';
  source=requested;store.source=source;
  place=p;raw=entry.raw;data=model;last=entry.last;
  if(save){
@@ -444,7 +500,7 @@ function rows(container,items,removable){
    row.append(move);
   }
  }
- if(p.device){
+ {
   const edit=document.createElement('button');edit.className='rename';
   edit.innerHTML=icon('edit',16);edit.setAttribute('aria-label',tr('Rename location'));
   edit.onclick=()=>editLocation(row,p);row.append(edit);
@@ -463,14 +519,14 @@ function editLocation(row,p){
  <div><button type="button">${tr('Cancel')}</button><button type="submit">${tr('Save')}</button></div>`;
  row.replaceWith(editor);enter(editor);
  const input=editor.querySelector('input');
- input.placeholder=tr('Saved location');input.value=p.alias||'';
+ input.placeholder=p.device?tr('Saved location'):p.name;input.value=p.alias||'';
  const finish=()=>rows($('#saved'),saved,true);
  editor.querySelector('button').onclick=finish;
  editor.onsubmit=e=>{
   e.preventDefault();
   p.alias=input.value.trim();
   store.saved=JSON.stringify(saved);
-  if(place.device&&key(place)===key(p)){
+  if(key(place)===key(p)){
    place.alias=p.alias;store.place=JSON.stringify(place);heading();
 
    syncWidget();
@@ -583,7 +639,7 @@ document.addEventListener('visibilitychange',refreshIfDue);
 setInterval(refreshIfDue,30000);
 function refreshControls(){
  sourceControls();
- $('#autoTitle').innerHTML=icon('refresh')+tr('Auto-refresh');
+ $('#autoTitle').textContent=tr('Refresh intervals');
  $('#appTitle').textContent=tr('App');
  $('#widgetTitle').textContent=tr('Widget');
  $('#motionTitle').textContent=tr('Weather animations');
@@ -595,10 +651,24 @@ function refreshControls(){
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-let rateTrigger=null;
+for(const [id,symbol] of [['intervalCard','refresh'],['sourceCard','cloud']]){
+ const details=$('#'+id+' details'),summary=details.querySelector('summary');
+ summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
+ summary.insertAdjacentHTML('beforeend',icon('down',15));
+ details.ontoggle=()=>{
+  if(!details.open){dismissRates(false);return}
+  transition(details.querySelector('.foldBody'),[{opacity:0},{opacity:1}],160);
+ };
+}
+let rateTrigger=null,rateScrollTop=0;
 const intervalLabel=m=>m===0?tr('Manual'):m<60?m+' min':m/60+' h';
 function showInterval(button,minutes){
  button.value=minutes;
+ $('#intervalCard summary small').replaceChildren(...['app','widget'].map(id=>{
+  const label=document.createElement('span');
+  label.textContent=$('#'+id+'Title').textContent+' '+intervalLabel(Number($('#'+id+'Rate').value));
+  return label;
+ }));
  button.innerHTML=intervalLabel(minutes)+icon('down',12);
  button.setAttribute('aria-label',tr(button.id==='appRate'?'App':'Widget')+' · '+intervalLabel(minutes));
 }
@@ -626,6 +696,7 @@ function openRates(button){
  if(rateTrigger===button)return dismissRates();
  dismissRates(false);
  rateTrigger=button;
+ rateScrollTop=$('#panel').scrollTop;
  button.setAttribute('aria-expanded','true');
  rateMenu.setAttribute('aria-labelledby',button.id==='appRate'?'appTitle':'widgetTitle');
  rateMenu.replaceChildren(...intervals.map(minutes=>{
@@ -651,7 +722,7 @@ function openRates(button){
  const selected=rateMenu.querySelector('[aria-checked=true]');
  selected.focus({preventScroll:true});
  rateMenu.scrollTop=selected.offsetTop-(rateMenu.clientHeight-selected.offsetHeight)/2;
- transition(rateMenu,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],155);
+ transition(rateMenu,[{opacity:0},{opacity:1}],130);
 }
 for(const button of document.querySelectorAll('.rateButton')){
  button.onclick=()=>openRates(button);
@@ -669,7 +740,7 @@ document.addEventListener('pointerdown',e=>{
  if(rateTrigger&&!rateMenu.contains(e.target)&&!rateTrigger.parentElement.contains(e.target))dismissRates(false);
 });
 $('#panel').addEventListener('scroll',e=>{
- dismissRates(false);
+ if(e.currentTarget.scrollTop!==rateScrollTop)dismissRates(false);
  $('#panel header').classList.toggle('scrolled',e.currentTarget.scrollTop>2);
 },{passive:true});
 window.addEventListener('resize',()=>dismissRates());

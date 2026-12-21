@@ -1,0 +1,41 @@
+# Weather by Legitti release history
+
+[Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
+
+## [v2.35](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.35)
+
+- Rename any saved place, including a search result. Clear its custom name to restore the original.
+- Read precipitation intensity from the number of drops or flakes. Silver indicates light or moderate conditions, gold indicates heavy precipitation, and sleet combines both shapes. Partly cloudy icons keep the cloud silver against the sun or moon.
+- Percentages turn bold at 70%. The rain drop beside the percentage also turns gold at that threshold, independently of intensity.
+- Hourly previews crossfade without a bounce. Rain and snow start gradually and fade away as conditions change.
+- Weekly rows keep their brightness when pressed. Opening one day closes the previous day.
+- Expand Refresh intervals and Weather source to change them. Their summaries stay visible when collapsed. Interval menus use a black background and gold selection. The animation switch sits with the main preferences.
+- Shorter Finnish detail labels and localized day length improve readability on narrow screens. The footer has a larger Legitti wordmark.
+
+The changes tested under v2.33-BETA shipped together in v2.35. The previous stable release was v2.32.
+
+## [v2.32](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.32)
+
+- Tap an hour in the next 24 hours or in an expanded day to preview weather, wind, apparent temperature when available and local sky conditions. Tap Now to return.
+- Reduced motion uses still atmospheric lighting. Font and language switches share a fade.
+- The widget and preview use Comfortaa. The widget editor and settings gained softer scroll edges.
+- Day length appears in white. Last updated moved to the footer and the version is available in App updates.
+
+## [v2.31](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.31)
+
+- Preview and customize home screen widgets. Choose Clear, Smoked, Black or Gold border, change temperature color and select the forecast detail.
+- Show or hide the weather icon, location, wind speed and temperature unit. Widget wind follows the selected units.
+- Updated location search and added a GitHub link and animated update check in Settings.
+
+## [v2.30](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.30)
+
+- Swipe between places and reorder them in Locations.
+- Switch between Metric and Imperial. Comfortaa became the default with Device available as an alternative.
+- Added daily and manual GitHub update checks, saved Foreca key reuse, a smoother launch and a gold Now marker.
+- Simplified widget location labels and added the Legitti wordmark.
+
+## [v2.29](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.29)
+
+The first GitHub release included English and Finnish forecasts, hourly charts, weekly outlooks, daylight and wind details, saved places, multiple providers and a resizable home screen widget.
+
+[Compare v2.29 with v2.35](https://github.com/Legitti/Weather-by-Legitti/compare/v2.29...v2.35)

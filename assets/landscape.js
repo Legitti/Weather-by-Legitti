@@ -15,11 +15,22 @@ function skyLight(model){
  const progress=valid(rise)&&valid(set)&&set>rise?(now-rise)/(set-rise):.5;
  return {phase:daylight?'day':'night',light:daylight?1:0,warm:0,x:daylight?680+330*Math.max(0,Math.min(progress,1)):900};
 }
+// Keep the particle clock and intensity continuous across rapid hour changes.
+const weatherFlow={time:0,rain:0,snow:0};
+let redrawSkyOnly;
 function landscape(model){
  const c=document.querySelector('canvas');
  const {phase,light,warm,x}=skyLight(model),kind=model.sky[1];
- const scene=[phase,light,warm,x,kind,model.sky[0]].join('/');
+ const amount=model.sky[2]||2;
+ const scene=[phase,light,warm,x,kind,amount,model.sky[0]].join('/');
  if(c.dataset.scene===scene)return;
+ let previousSky=null;
+ if(c.dataset.scene&&localStorage.motion!=='off'&&!reduced.matches){
+  // Exclude the moving particles from the outgoing image.
+  redrawSkyOnly?.();
+  previousSky=layer();
+  previousSky.getContext('2d').drawImage(c,0,0);
+ }
  c.dataset.scene=scene;
  c.width=1200;c.height=900;
  function layer(){
@@ -88,14 +99,19 @@ function landscape(model){
  // Bake the expensive ridges once. Only the sky layers and particles move.
  const mountains=g.canvas;
  g=c.getContext('2d');
- const drops=Array.from({length:snow?132:model.sky[0]==='Drizzle'?105:188},()=>{
+ const mixed=model.sky[0]==='Sleet';
+ const density=[0,.3,.62,1][amount];
+ const targets={rain:rain?density:mixed?.32:0,snow:snow?density:0};
+ const initial={rain:weatherFlow.rain,snow:weatherFlow.snow};
+ const startClock=weatherFlow.time;
+ const drops=Array.from({length:210},()=>{
   const depth=rand();
-  const speed=snow?44+depth*95:(model.sky[0]==='Drizzle'?280:520)*(1+depth);
-  return {x:rand()*1200,y:rand()*740,depth,speed,phase:rand()*6.28};
+  return {x:rand()*1200,y:rand()*740,depth,phase:rand()*6.28,threshold:rand()*.84};
  });
+ function ease(f){f=Math.min(1,f);return f*f*(3-2*f)}
  const shade=g.createLinearGradient(0,0,660,0);
  shade.addColorStop(0,'#0009');shade.addColorStop(1,'#0000');
- function paint(t,still=false){
+ function paintSky(t,still){
   g.clearRect(0,0,1200,900);
   g.drawImage(base,0,0);
   const wave=Math.sin(t*.38);
@@ -134,17 +150,40 @@ function landscape(model){
   if(fog)for(let i=0;i<6;i++){
    glow(665+330*Math.sin(t*.17+i*3),330+i*42+12*Math.sin(t*.31+i),780,44,ice,.17);
   }
-  if(!still&&(rain||snow)){
+  if(still)previousSky=null;
+  if(previousSky){
+   const blend=ease(t/.48);
+   if(blend===1)previousSky=null;
+   else{
+    g.globalAlpha=1-blend;
+    g.drawImage(previousSky,0,0);
+    g.globalAlpha=1;
+   }
+  }
+ }
+ let lastTime=0;
+ redrawSkyOnly=()=>paintSky(lastTime,false);
+ function paint(t,still=false){
+  lastTime=t;
+  paintSky(t,still);
+  const clock=weatherFlow.time=startClock+t;
+  for(const type of ['rain','snow']){
+   const target=targets[type],from=initial[type];
+   const level=weatherFlow[type]=still?0:from+(target-from)*ease(t/(target>from?1.65:.85));
+   if(!level||still)continue;
+   const flake=type==='snow';
    g.lineCap='round';
    for(const p of drops){
-    const y=(p.y+t*p.speed)%740-50;
-    const wind=snow?14*t+23*Math.sin(p.phase+t*.92):-.3*t*p.speed;
+    if(level<=p.threshold)continue;
+    const speed=flake?44+p.depth*95:500*(1+p.depth);
+    const y=(p.y+clock*speed)%740-50;
+    const wind=flake?14*clock+23*Math.sin(p.phase+clock*.92):-.3*clock*speed;
     const px=((p.x+wind)%1200+1200)%1200;
-    const fade=Math.min(1,Math.max(0,(670-y)/125));
+    const fade=Math.min(1,Math.max(0,(670-y)/125))*ease((level-p.threshold)/.16);
     const a=fade*(.22+.61*p.depth);
-    if(snow)dot(px,y,1.3+p.depth*3.5,a);
+    if(flake)dot(px,y,1.3+p.depth*3.5,a);
     else{
-     const length=p.speed*.045;
+     const length=speed*.045;
      g.strokeStyle=rgba(blue,a*.86);g.lineWidth=1.1+p.depth*1.7;
      g.beginPath();g.moveTo(px,y);g.lineTo(px-length*.3,y+length);g.stroke();
     }
@@ -161,7 +200,7 @@ function animateSky(paint,fps){
  stopSky();
  let frame=0,previous=0,elapsed=0,wasStill;
  function step(now){
-  if(now-previous>=1000/fps-1){
+  if(now-previous>=1000/(elapsed<1.7?30:fps)-1){
    if(previous)elapsed+=Math.min(.1,(now-previous)/1000);
    previous=now;paint(elapsed);
   }

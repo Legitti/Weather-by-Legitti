@@ -76,7 +76,7 @@ Object.assign(finnish,{
  'Location unavailable. Turn on location services or search for a city.':'Sijaintia ei saatu. Ota sijaintipalvelut käyttöön tai hae paikkakuntaa.'
 });
 Object.assign(finnish,{
- 'Settings':'Asetukset','Auto-refresh':'Automaattinen päivitys','App':'Sovellus','Widget':'Pienoisohjelma','Manual':'Manuaalinen',
+ 'Settings':'Asetukset','Refresh intervals':'Päivitysvälit','App':'Sovellus','Widget':'Pienoisohjelma','Manual':'Manuaalinen',
  'Weather animations':'Sääanimaatiot','Saved at ':'Tallennettu ',
  'Motion also follows your device’s reduced motion setting.':'Animaatiot noudattavat myös laitteen liikkeen vähentämisen asetusta.',
  'The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.':'Sovellus päivittyy ollessaan auki. Android voi viivästyttää pienoisohjelman päivityksiä akun säästämiseksi. Sovelluksen päivitys päivittää myös pienoisohjelman.',
