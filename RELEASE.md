@@ -1,6 +1,6 @@
 ![Weather by Legitti with hourly precipitation and daylight charts](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.29/docs/images/cover.png)
 
-**[Download Weather by Legitti v2.29 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.29/Weather-by-Legitti-2.29.apk)**
+**[Download Weather by Legitti v2.29 for Android](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk)**
 
 Check the next 24 hours of rain, snow, temperature and wind, then tap a day in the weekly forecast for more detail. Add the transparent 4 × 1 widget to your home screen for a quick forecast.
 
@@ -11,7 +11,7 @@ Check the next 24 hours of rain, snow, temperature and wind, then tap a day in t
 
 ### Getting started
 
-Install **Weather-by-Legitti-2.29.apk** from Assets on Android 8.0 or later with an up-to-date Android System WebView. Tap Tampere to change the city. Open-Meteo is the default and needs no API key. FMI is available in supported regions. Foreca requires a personal key.
+Use the APK link above to install **Weather-by-Legitti-2.29.apk** on Android 8.0 or later with an up-to-date Android System WebView. Tap Tampere to change the city. Open-Meteo is the default and needs no API key. FMI is available in supported regions. Foreca requires a personal key.
 
 **Suomeksi** · Valitse asetuksista **Language → Suomi**. Voit vaihtaa paikkakuntaa napauttamalla Tampereen nimeä.
 
@@ -19,11 +19,11 @@ Install **Weather-by-Legitti-2.29.apk** from Assets on Android 8.0 or later with
 
 Package `app.solis.forecast` · Build 40 · Android signatures v2 and v3
 
-APK SHA-256
+[Download the SHA-256 checksum](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/SHA256SUMS)
 ```
 6279ffd9c6acec66c2e5fb212863a1c832886dd7cb6f45dcac8a8706ca931f94
 ```
 
 The interface was checked in mobile Chromium with sample forecasts. Physical Android device testing is still pending.
 
-[Legitti](https://legitti.com/) · [Setup and source code](https://github.com/Legitti/Weather-by-Legitti/tree/v2.29)
+[Legitti](https://legitti.com/) · [Setup and source code](https://github.com/Legitti/Weather-by-Legitti/tree/main)

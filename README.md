@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.29](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.29/Weather-by-Legitti-2.29.apk)**  ·  [Release notes and checksums](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.29)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.29](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/9c7095809c352ff456e99ec06817927cbe9572f4/Weather-by-Legitti-2.29.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.29)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
