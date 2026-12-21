@@ -60,7 +60,7 @@ fn model(x: &V, f: bool) -> Option<V> {
     let mut hours = vec![];
     for (i, t) in h["time"].as_array()?.iter().enumerate() {
         let t = t.as_str()?;
-        hours.push(json!({"time":t,"daylight":h["is_day"][i],"wind":mps(&h["wind_speed_10m"][i]),"temp":temp(&h["temperature_2m"][i]),"sky":sky(&h["weather_code"][i],h["is_day"][i]==1),"rain":h["precipitation_probability"][i]}));
+        hours.push(json!({"time":t,"feels":temp(&h["apparent_temperature"][i]),"daylight":h["is_day"][i],"wind":mps(&h["wind_speed_10m"][i]),"temp":temp(&h["temperature_2m"][i]),"sky":sky(&h["weather_code"][i],h["is_day"][i]==1),"rain":h["precipitation_probability"][i]}));
     }
     let start = hours
         .iter()

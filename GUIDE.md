@@ -1,4 +1,4 @@
-# Weather by Legitti 2.31
+# Weather by Legitti 2.32
 
 The fixed mountain scene follows the selected forecast’s local time, daylight flag, sunrise, sunset and current weather. Rain and snow fall over stationary ridgelines. Clouds and fog drift, stars twinkle and thunderstorms have a soft lightning glow. The scene changes with each forecast, pauses when the location panel opens or the document is hidden, and respects reduced motion in WebView. Offline, the scene matches the cached forecast. The widget remains transparent.
 The curve uses white for snow, pale cyan for freezing precipitation and blue for rain or unspecified precipitation. It shows precipitation probability on a fixed 0–100% scale behind gold temperatures scaled to the visible forecast period. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
@@ -6,7 +6,7 @@ Created by Legitti. Open Settings and select English or Suomi under Language. Th
 
 Comfortaa is the default font and is bundled for offline use under the SIL Open Font License in assets/OFL.txt.
 
-Install Weather-by-Legitti-2.31.apk on Android 8 or later with an up-to-date Android System WebView. Tap the city to find a town and save it. The app shows a default forecast until you choose a location. Open Settings and choose Metric or Imperial under Units. Tap a daily row for all its hours. Settings → Time format defaults to 24 h. Select 12 h for AM/PM. This choice is saved independently of language. Forecast times are local to the selected city. Offline data is labeled with the time saved on your device.
+Install Weather-by-Legitti-2.32.apk on Android 8 or later with an up-to-date Android System WebView. Tap the city to find a town and save it. The app shows a default forecast until you choose a location. Open Settings and choose Metric or Imperial under Units. Tap a daily row for all its hours. Settings → Time format defaults to 24 h. Select 12 h for AM/PM. This choice is saved independently of language. Forecast times are local to the selected city. Offline data is labeled with the time saved on your device.
 
 ## Data
 
@@ -23,7 +23,7 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.31.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.32.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
 
 ## Locations, font and widget
 
@@ -71,3 +71,7 @@ Open Settings → Widget editor to preview a 4 × 1 widget using the current for
 **Apply to all widgets** saves these choices for existing and future widgets on this device. **Reset** previews the defaults. Apply to confirm them, or close the editor to discard changes. The launcher controls the final size. Narrow layouts may omit extra information, and a stale forecast can display a refresh reminder.
 
 In Settings → App updates, tap the GitHub logo or repository URL to open the project. The gold button checks for a newer stable release.
+
+## Hourly previews
+
+Tap an hour in the next 24 hours or in an expanded day to preview its weather and sky. Tap Now to return to live conditions. The widget and today’s details continue to show current information.

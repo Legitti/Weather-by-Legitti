@@ -18,7 +18,7 @@ function skyLight(model){
 function landscape(model){
  const c=document.querySelector('canvas');
  const {phase,light,warm,x}=skyLight(model),kind=model.sky[1];
- const scene=[phase,light,warm,x,kind].join('/');
+ const scene=[phase,light,warm,x,kind,model.sky[0]].join('/');
  if(c.dataset.scene===scene)return;
  c.dataset.scene=scene;
  c.width=1200;c.height=900;
@@ -95,7 +95,7 @@ function landscape(model){
  });
  const shade=g.createLinearGradient(0,0,660,0);
  shade.addColorStop(0,'#0009');shade.addColorStop(1,'#0000');
- function paint(t){
+ function paint(t,still=false){
   g.clearRect(0,0,1200,900);
   g.drawImage(base,0,0);
   const wave=Math.sin(t*.38);
@@ -109,7 +109,18 @@ function landscape(model){
    const drift=(t*(rain?24:11))%1200;
    g.drawImage(clouds,drift,0);g.drawImage(clouds,drift-1200,0);
   }
-  if(kind==='storm'){
+  // A quiet sky uses layered haze and backlit ridges instead of frozen particles.
+  if(still&&(rain||snow)){
+   const tint=snow?ice:blue;
+   const strength=model.sky[0]==='Drizzle'?.55:1;
+   glow(925,360,600,300,tint,(snow?.24:.17)*strength);
+   glow(715,510,820,85,tint,.22*strength);
+   for(let i=0;i<5;i++){
+    glow(500+i*160,430+32*Math.sin(i*2),290,95,ice,.085*strength);
+   }
+   if(kind==='storm')glow(615,300,340,185,ice,.23);
+  }
+  if(!still&&kind==='storm'){
    // An infrequent local glow, with a slow fade and no full-screen flash.
    const pulse=Math.pow((1+Math.cos(t*.69))/2,14);
    g.globalAlpha=pulse;
@@ -123,7 +134,7 @@ function landscape(model){
   if(fog)for(let i=0;i<6;i++){
    glow(665+330*Math.sin(t*.17+i*3),330+i*42+12*Math.sin(t*.31+i),780,44,ice,.17);
   }
-  if(rain||snow){
+  if(!still&&(rain||snow)){
    g.lineCap='round';
    for(const p of drops){
     const y=(p.y+t*p.speed)%740-50;
@@ -145,10 +156,10 @@ function landscape(model){
 }
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let stopSky=()=>{};
+let stopSky=()=>{},refreshSky=()=>{};
 function animateSky(paint,fps){
  stopSky();
- let frame=0,previous=0,elapsed=0;
+ let frame=0,previous=0,elapsed=0,wasStill;
  function step(now){
   if(now-previous>=1000/fps-1){
    if(previous)elapsed+=Math.min(.1,(now-previous)/1000);
@@ -158,7 +169,12 @@ function animateSky(paint,fps){
  }
  function resume(){
   cancelAnimationFrame(frame);previous=0;
-  if(localStorage.motion!=="off"&&!reduced.matches&&!document.hidden&&document.querySelector('#panel').hidden)
+  const still=localStorage.motion==="off"||reduced.matches;
+  if(still!==wasStill){
+   paint(still?0:elapsed,still);
+   wasStill=still;
+  }
+  if(!still&&!document.hidden&&document.querySelector('#panel').hidden)
    frame=requestAnimationFrame(step);
  }
  const observer=new MutationObserver(resume);
@@ -169,5 +185,5 @@ function animateSky(paint,fps){
   observer.disconnect();cancelAnimationFrame(frame);
   document.removeEventListener('visibilitychange',resume);reduced.removeListener(resume);
  };
- paint(0);resume();
+ refreshSky=resume;resume();
 }

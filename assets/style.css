@@ -118,7 +118,8 @@ main>header,section>header{
  position:sticky;top:0;z-index:3;margin:-10px -15px 0;padding:10px 15px;
 
 }
-section>header{margin-bottom:10px;background:#000e;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+section>header{margin-bottom:10px}
+#close,#exitWidget{background:none;border-radius:0;box-shadow:none}
 html,#panel{scroll-padding-top:72px}
 #panel{overscroll-behavior:contain}
 #panel.closing section{pointer-events:none}
@@ -136,7 +137,7 @@ html,#panel{scroll-padding-top:72px}
 .still .scrollThumb{transition:none}
 
 /* Fade only the glass, keeping controls sharp and the sky visible. */
-main>header::before{
+:is(main,#panel section)>header::before{
  content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;
  background:linear-gradient(#000e,#000b 50%,#0007 70%,transparent);
  -webkit-backdrop-filter:blur(17px);backdrop-filter:blur(17px);
@@ -144,13 +145,13 @@ main>header::before{
  mask-image:linear-gradient(#000 52%,transparent 100%);
  opacity:0;
 }
-main>header.scrolled::before{opacity:1}
+:is(main,#panel section)>header.scrolled::before{opacity:1}
 main>header button:not(#place){
  background:none;box-shadow:none;
 }
 main>header #place{text-shadow:0 1px 5px #000}
 @media(prefers-reduced-motion:no-preference){
- :root:not(.still) main>header::before{transition:opacity .2s ease}
+ :root:not(.still) :is(main,#panel section)>header::before{transition:opacity .2s ease}
 }
 
 
@@ -211,7 +212,16 @@ html{touch-action:pan-x pan-y}
 .grid small{display:flex;align-items:center;gap:7px;line-height:1.35}
 .grid small svg{color:var(--gold);flex:none}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;overflow-wrap:anywhere}
-.lastRefresh{display:block;margin-bottom:6px}
+.forecastTime{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:-14px}
+.lastRefresh{display:block;color:#bbb;margin:0 0 6px}
+.forecastTime time{color:var(--gold);font-size:13px;font-weight:700;margin-right:auto}
+#backNow{color:var(--gold);font-size:12px;font-weight:700;min-height:44px;margin:-14px 0;padding:0 6px}
+#backNow span{border:1px solid #f9b42088;border-radius:20px;padding:5px 9px;background:#f9b42010}
+.hour{appearance:none;flex:none}
+.hour[aria-pressed=true] .hourLabel{color:var(--gold);font-weight:700}
+.hour[aria-pressed=false] .nowBadge{background:none;color:var(--gray)}
+.hour[aria-pressed=true] .nowBadge{color:#090909}
+.hour:focus-visible{outline:2px solid white;outline-offset:-2px}
 @media(prefers-reduced-motion:no-preference){
  :root:not(.still) #refresh.updating svg{animation:noticeSpin .85s linear infinite}
 }
@@ -230,7 +240,7 @@ html{touch-action:pan-x pan-y}
 .daylight{padding:0 19px 21px;color:var(--gold)}
 .dayLength{display:flex;align-items:center;gap:7px;color:var(--gray);font-size:13px}
 .dayLength svg{color:var(--gold)}
-.dayLength b{margin-left:auto;color:var(--gold);font-size:14px;font-weight:600}
+.dayLength b{margin-left:auto;color:#fff;font-size:14px;font-weight:700}
 .daylight>svg{display:block;width:100%;margin-top:5px}
 .dayAxis{display:flex;justify-content:space-between;position:relative;color:var(--gray);font-size:11px;font-variant-numeric:tabular-nums}
 .dayAxis span:nth-child(2),.dayAxis span:nth-child(3),.dayAxis span:nth-child(4){position:absolute;transform:translateX(-50%)}
@@ -242,7 +252,7 @@ html{touch-action:pan-x pan-y}
 #credit{display:flex;align-items:center;justify-content:center;gap:10px}
 .brand{display:block;fill:#fff}
 .brand .logo-mark,.brand .logo-dot{fill:var(--gold)}
-.hour.currentHour{background:linear-gradient(#f9b42025,#f9b42008);box-shadow:inset 0 0 0 1px #f9b42077}
+.hour[aria-pressed=true]{background:linear-gradient(#f9b42025,#f9b42008);box-shadow:inset 0 0 0 1px #f9b42077}
 .nowBadge{background:var(--gold);color:#090909;font-size:12px;font-weight:700;border-radius:20px;padding:3px 9px}
 .hourWind{font-size:11px;letter-spacing:-.3px}
 #keyForm #useKey{background:none;border:none}
@@ -292,7 +302,7 @@ html{touch-action:pan-x pan-y}
 #editorError:not(:empty){padding:6px;color:var(--gold)}
 #editorTitle{font-size:clamp(15px,4.3vw,19px)}
 #sampleWallpaper{border-radius:24px;padding:14px 8px;background:linear-gradient(125deg,#141414 27%,#303030 27%,#202020 47%,#101010 47%,#191919 71%,#313131 71%);flex:none}
-#widgetSample{font:13px system-ui;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;min-height:80px;text-shadow:0 1px 5px #000;border-radius:26px}
+#widgetSample{font:13px Comfortaa,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;min-height:80px;text-shadow:0 1px 5px #000;border-radius:26px}
 #widgetSample.smoke{background:#0009}
 #widgetSample.black,#widgetSample.gold{background:black}
 #widgetSample.gold{box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -322,6 +332,14 @@ html{touch-action:pan-x pan-y}
 #widgetSample .windLine{display:block;color:white;white-space:nowrap;margin-top:3px}
 #widgetControls label{min-height:44px}
 #widgetControls .styleGroup{margin-bottom:13px}
+/* Let the controls scroll into soft edges without blurring the preview. */
+@media(min-height:501px){
+ #sampleWallpaper,.widgetActions{position:relative;z-index:1}
+ #sampleWallpaper::after,.widgetActions::before{content:"";position:absolute;left:0;right:0;height:24px;pointer-events:none}
+ #sampleWallpaper::after{top:100%;background:linear-gradient(#000,transparent)}
+ .widgetActions::before{bottom:100%;background:linear-gradient(transparent,#000)}
+ #editorList{padding:12px 0 24px;scroll-padding-block:24px}
+}
 @media(max-height:500px){
  #editor section{display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
  #editor section::-webkit-scrollbar{display:none}

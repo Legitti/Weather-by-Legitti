@@ -1,35 +1,37 @@
-**[Download Weather by Legitti v2.31 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.31/Weather-by-Legitti-2.31.apk)**
+**[Download Weather by Legitti v2.32 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.32/Weather-by-Legitti-2.32.apk)**
 
-Install the signed APK over v2.30 to keep your saved places and settings. Requires Android 8.0 or later and an up-to-date Android System WebView.
+Install the signed APK over v2.31 to keep your saved places and settings. Requires Android 8.0 or later and an up-to-date Android System WebView.
 
-### Customize your home screen
+### Preview the weather by hour
 
-Open **Settings → Widget editor** to preview your changes. Tap **Apply to all widgets** to save them.
+Tap an hour in the next 24 hours or expand a day in the weekly forecast. The selected hour turns gold. The top of the screen shows the forecast for that time, including wind, temperature and “feels like” when available. The sky follows the weather and time of day. Tap **Now** to return to current conditions.
 
-![Gold border widget with wind speed and sample weather](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.31/docs/images/widget-gold.png)
+The home screen widget and Today’s details stay on current conditions while you preview another hour.
 
-- Choose Clear, Smoked, Black or Gold border. The rounded backgrounds now sit inside the widget edges to prevent clipped outlines.
-- Choose white or gold temperature text and toggle the icon, location, wind speed and temperature unit independently.
-- Show current conditions, tomorrow’s forecast or today’s high and low. You can also hide this field.
-- Wind speed follows Metric or Imperial settings. The revised layout gives it more room and hides it when space is too tight.
+### A calmer view
 
-### Other improvements
+- With animations off, rain and snow use mist and light over the mountains. The app also follows your device’s reduced-motion preference.
+- Font changes use the same fade as language changes. The settings header fades as you scroll, and close buttons have a simpler look.
+- Day length appears in bold white. Last updated sits above the footer logo. Find the version in Settings → App updates.
+- The widget and preview use Comfortaa. The editor has softer scrolling edges and a shorter **Location** label.
 
-- Smoother opening and scrolling in the widget editor.
-- A clearer location search field and a simpler search button.
-- An animated update button and a direct GitHub link in Settings.
+| Rain with motion off | Snow with motion off |
+| --- | --- |
+| ![Rain preview](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.32/docs/images/rain-232.png) | ![Snow preview](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.32/docs/images/snow-232.png) |
 
 ### Suomeksi
 
-Avaa widgetin muokkaus asetuksista. Voit valita taustaksi esimerkiksi **Kultareunus** ja näyttää tuulen nopeuden yksikössä m/s tai mph. Muutokset koskevat kaikkia sovelluksen widgettejä.
+Napauta haluamaasi tuntia tuntiennusteessa tai avaa jokin päivä viikkoennusteesta. Näet valitun tunnin lämpötilan, tuulen ja säätilan näytön yläosassa. Myös tausta vaihtuu sään ja kellonajan mukaan. Palaa nykyhetkeen napauttamalla **Nyt**.
+
+Kun animaatiot ovat pois käytöstä, sade ja lumi näkyvät maisemassa usvana ja valona. Asetusten otsikko häivyttää vierivän sisällön, ja pienoisohjelma käyttää Comfortaa-fonttia.
 
 ### Verification
 
-Package `app.solis.forecast` · Build 47 · Same signing certificate as v2.30
+Package `app.solis.forecast` · Build 50 · Same signing certificate as v2.31
 
 APK SHA-256
 ```
-097ad049cde75b82c9dc222a6d522b5b6922bd00b520219bb86b0dcd3148c1de
+52452b80cfdf8470ec29480f98ac10c4568bbf725c46d59e60e6357f466cd5b4
 ```
 
-The preview uses sample data. Widget sizing varies by launcher and has not been tested on a physical Android device.
+Screenshots and interface tests use sample forecasts in mobile Chromium. Widget rendering has not been verified on a physical Android launcher.

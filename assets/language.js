@@ -26,7 +26,7 @@ const finnish={
  'Widget editor':'Pienoisohjelman muokkaus','Background':'Tausta','Clear':'Läpinäkyvä','Smoked':'Tumma','Black':'Musta','Gold border':'Kultareunus',
  'Temperature color':'Lämpötilan väri','Gold':'Kulta','White':'Valkoinen','Extra information':'Lisätiedot',
  'Tomorrow':'Huomenna','Conditions':'Säätila','High and low':'Ylin ja alin','Hidden':'Piilotettu',
- 'Location name':'Sijainnin nimi','Weather icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
+ 'Location':'Sijainti','Weather icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
  'Reset':'Palauta','Apply to all widgets':'Käytä kaikissa','Could not save widget settings.':'Tallennus epäonnistui.',
  '4 × 1 preview · Narrow widgets may hide extra information.':'4 × 1 -esikatselu · Kapeassa koossa lisätiedot voivat jäädä piiloon.',
  'Widget updated':'Pienoisohjelma päivitetty','Search locations':'Hae paikkakuntia','Refresh weather':'Päivitä sää','Locations':'Paikkakunnat',

@@ -114,7 +114,11 @@ function trend(list,field,min,range){
 }
 function hourly(list,current=false){
  const temps=list.map(v=>v.temp).filter(Number.isFinite),min=Math.min(...temps),range=Math.max(...temps)-min||1;
- const columns=list.map((v,i)=>`<div class="hour${current&&!i?' currentHour':''}">${current&&!i?'<span class="nowBadge">'+tr('Now')+'</span>':time(v.time,true)}${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></div>`).join('');
+ const columns=list.map((v,i)=>{
+  const now=current&&i===0;
+  const index=now?-1:data.hours.indexOf(v);
+  return `<button class="hour" data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
+ }).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
 function displayName(p){if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?(p.alias||tr('Saved location')):p.name}
@@ -126,6 +130,7 @@ function syncWidget(){
  }catch(error){console.warn('Widget update unavailable',error)}
 }
 function draw(){
+ if(!restoring)previewIndex=-1;
  const opening=!$('#opening').hidden;
  $('#opening').hidden=true;
  try{
@@ -147,7 +152,7 @@ function draw(){
   }
  }
  if(opening)transition($('#forecast'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],420);
- try{landscape(data)}catch(error){console.warn('Background unavailable',error)}
+ try{landscape(previewModel())}catch(error){console.warn('Background unavailable',error)}
  syncWidget();
 }
 function weekday(day,width){
@@ -201,20 +206,54 @@ function daylightGraph(day,model){
  ${Number.isFinite(now)?`<g transform="translate(${x(now)} ${inside?y(now):55})" fill="${inside?'currentColor':'#ddd'}"><circle r="7" opacity=".18"/><circle r="4" stroke="#080808" stroke-width="1.5"/></g>`:''}
  </svg><div class="dayAxis">${labels.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
 }
-function renderForecast(){
- const {days,hours,start,sky:condition,temp,feels,humidity,wind}=data,d=days[0];
- const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
- $('#forecast').innerHTML=`<div class="hero"><div><small class="weekday">${weekday(d.date,'long')}</small><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
+let previewIndex=-1;
+function previewModel(){
+ const hour=data.hours[previewIndex];
+ if(!hour)return data;
+ const day=data.days.find(d=>hour.time.startsWith(d.date));
+ return {...hour,day:hour.daylight===1,days:[day||data.days[0]]};
+}
+function heroContent(model){
+ const {sky:condition,temp,feels,wind}=model,d=model.days[0];
+ return `<div class="forecastTime"><small class="weekday">${weekday(d.date,'long')}</small>${previewIndex<0?'':`<time>${time(model.time)}</time><button id="backNow"><span>${icon('clock',12)} ${tr('Now')}</span></button>`}</div>
+ <div><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
  <div class="pair"><span>${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}</span>
- <span class="apparent">${tr('Feels like')} ${deg(feels)}</span>
- <span class="heroWind" aria-label="${tr('Wind')} ${speed(wind)}">${icon('wind',15)} ${speed(wind)}</span></div></div>
+ <span class="apparent" ${feels==null?'hidden':''}>${tr('Feels like')} ${deg(feels)}</span>
+ <span class="heroWind" aria-label="${tr('Wind')} ${speed(wind)}">${icon('wind',15)} ${speed(wind)}</span></div>`;
+}
+$('#forecast').addEventListener('click',event=>{
+ const target=event.target.closest('[data-hour],#backNow');
+ if(!target)return;
+ const index=Number(target.dataset.hour??-1);
+ const next=index===previewIndex?-1:index;
+ const modelChanged=previewIndex!==next;
+ previewIndex=next;
+ const model=previewModel(),hero=$('.hero');
+ if(modelChanged){
+  hero.innerHTML=heroContent(model);
+  transition(hero,[{opacity:.55},{opacity:1}],220);
+  document.querySelectorAll('[data-hour]').forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.dataset.hour)===next));
+  try{landscape(model)}catch(error){console.warn('Background unavailable',error)}
+ }
+ const strip=$('.deck .scroll');
+ if(next<0)strip.scrollLeft=0;
+ else if(!strip.contains(target)){
+  const match=strip.querySelector('[aria-pressed=true]');
+  if(match)strip.scrollLeft=match.offsetLeft-(strip.clientWidth-match.offsetWidth)/2;
+ }
+ if(scrollY>16)window.scrollTo({top:0,behavior:motionAllowed()?'smooth':'auto'});
+});
+function renderForecast(){
+ const {days,hours,start,humidity,wind}=data,d=days[0];
+ const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
+ $('#forecast').innerHTML=`<div class="hero" aria-live="polite">${heroContent(previewModel())}</div>
  <div class="deck"><article><h2>${icon('clock')}${tr('Hourly forecast')}<small>${tr('Next 24 hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
  <article><h2>${icon('calendar')}${tr('Weekly forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
  <article><h2 class="today-title">${icon('wind')}${tr("Today's details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%',Wind:speed(wind),'Peak UV index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind direction':windFrom(data.direction,wind),'Wind gusts':speed(data.gusts),
  'Air pressure':data.pressure==null?'—':f?(data.pressure/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(data.pressure)+' hPa',
  'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${tr(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
- <footer><span class="lastRefresh">${updatedLabel()}</span><div>v${appVersion}${source==='foreca'?' · <a href="https://www.foreca.com/">Powered by Foreca</a>':source==='auto'?'':' · '+sources[source][0]}</div></footer></div>`;
+ <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sources[source][0]}</div>`}</footer></div>`;
 
  document.querySelectorAll('.row').forEach((btn,i)=>btn.onclick=()=>{
  const el=btn.nextElementSibling,v=days[i];
@@ -473,6 +512,7 @@ function openPanel(settings){
  }
  document.body.style.overflow='hidden';
  panel.hidden=false;panel.scrollTop=0;
+ $('#panel header').classList.remove('scrolled');
  transition(panel,[{opacity:0},{opacity:1}],160);
  enter($('#panel section'));
 }
@@ -628,13 +668,16 @@ rateMenu.onkeydown=e=>{
 document.addEventListener('pointerdown',e=>{
  if(rateTrigger&&!rateMenu.contains(e.target)&&!rateTrigger.parentElement.contains(e.target))dismissRates(false);
 });
-$('#panel').addEventListener('scroll',()=>dismissRates(false),{passive:true});
+$('#panel').addEventListener('scroll',e=>{
+ dismissRates(false);
+ $('#panel header').classList.toggle('scrolled',e.currentTarget.scrollTop>2);
+},{passive:true});
 window.addEventListener('resize',()=>dismissRates());
 function applyMotionPreference(){
  document.documentElement.classList.toggle('still',store.motion==='off');
 }
 applyMotionPreference();
-$('#motion').onchange=e=>{store.motion=e.target.checked?'on':'off';applyMotionPreference()};
+$('#motion').onchange=e=>{store.motion=e.target.checked?'on':'off';applyMotionPreference();refreshSky()};
 $('#options').addEventListener('change',e=>{
  if(e.target.matches('select'))transition(e.target,[{backgroundColor:'#F9B42040'},{backgroundColor:'#101010'}],350);
 });
@@ -675,18 +718,22 @@ function switchLanguage(next){
 let switching=false;
 $('#english').onclick=()=>chooseLanguage('en');
 $('#finnish').onclick=()=>chooseLanguage('fi');
-async function chooseLanguage(next){
- if(switching||lang===next)return;
+function chooseLanguage(next){
+ if(lang!==next)fadePreference(()=>switchLanguage(next));
+}
+function changeFont(next){
+ if(store.font!==next)fadePreference(()=>chooseFont(next));
+}
+async function fadePreference(apply){
+ if(switching)return;
  const panel=$('#panel section');
- if(store.motion==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches||!panel.animate){
-  switchLanguage(next);return;
- }
+ if(!motionAllowed()||!panel.animate){apply();return}
  switching=true;
  try{
   const fade=panel.animate([{opacity:1},{opacity:.2}],{duration:100,easing:'ease-in',fill:'forwards'});
   try{await fade.finished}catch(e){}
   fade.cancel();
-  switchLanguage(next);
+  apply();
   const reveal=panel.animate([{opacity:.2},{opacity:1}],{duration:180,easing:'ease-out'});
   try{await reveal.finished}catch(e){}
  }finally{switching=false}
@@ -711,8 +758,8 @@ function panelLabels(){
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
 }
-$('#systemfont').onclick=()=>chooseFont('systemfont');
-$('#comfort').onclick=()=>chooseFont('comfort');
+$('#systemfont').onclick=()=>changeFont('systemfont');
+$('#comfort').onclick=()=>changeFont('comfort');
 $('#locate').onclick=()=>{
  $('#locate').disabled=true;
  $('#locinfo').textContent=tr('Finding your location…');

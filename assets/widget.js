@@ -28,7 +28,7 @@
   ['gold','Temperature color',[[false,'White'],[true,'Gold']]],
   ['detail','Extra information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['none','Hidden']]]
  ];
- const switches=[['symbol','Weather icon'],['location','Location name'],['wind','Wind speed'],['unit','Show °C or °F']];
+ const switches=[['symbol','Weather icon'],['location','Location'],['wind','Wind speed'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
