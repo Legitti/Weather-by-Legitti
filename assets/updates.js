@@ -5,9 +5,11 @@
  let message='',checking=false,lastFocus;
  const help='Checks GitHub daily when the app is open.';
  window.updateLabels=()=>{
-  $('#updates h2').innerHTML=icon('refresh')+tr('App updates')+' · v'+appVersion;
-  check.textContent=tr('Check for updates');
-  status.textContent=tr(message||help);
+  $('#updates h2').innerHTML=tr('App updates')+'<small>v'+appVersion+'</small>';
+  check.classList.toggle('checking',checking);
+  check.setAttribute('aria-busy',String(checking));
+  check.innerHTML=icon('refresh',17)+'<span>'+tr(checking?'Checking…':'Check for updates')+'</span>';
+  status.textContent=tr(checking?help:message||help);
   $('#releaseTitle').textContent=tr('Update available');
   later.textContent=tr('Later');
   link.textContent=tr('View on GitHub');
@@ -47,7 +49,7 @@
   }
   checking=true;check.disabled=true;message='Checking…';updateLabels();
   try{
-   const r=await fetch('release',{cache:'no-store'});
+   const [r]=await Promise.all([fetch('release',{cache:'no-store'}),manual&&motionAllowed()?delay(650):null]);
    if(!r.ok)throw Error();
    const tag=(await r.text()).trim(),available=newer(tag);
    message=available?'Update available':'You’re up to date.';
@@ -58,7 +60,10 @@
    message='Couldn’t check for updates.';
    // Back off for an hour on network errors. Manual checks always bypass this.
    store.releaseChecked=Date.now()-23*3600000;
-  }finally{checking=false;check.disabled=false;updateLabels()}
+  }finally{
+   checking=false;check.disabled=false;updateLabels();
+   if(manual)transition(status,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],250);
+  }
  }
  check.onclick=()=>run(true);
  updateLabels();

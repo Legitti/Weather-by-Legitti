@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.30](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.30/Weather-by-Legitti-2.30.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.30)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.31](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.31/Weather-by-Legitti-2.31.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.31)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -18,7 +18,9 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 - **Read the chart.** Gold tracks temperature. Blue shows the chance of rain, white shows snow, and pale cyan marks freezing precipitation. Probabilities below 10% stay visible as numbers while the curve fades away.
 - **Plan a day.** Tap any day to see its hours. Check wind in m/s, gusts, UV, sunrise and sunset, or follow the marker on the daylight curve.
-- **Keep a city on your home screen.** Add the transparent 4 × 1 widget and resize it to fit. Set separate refresh intervals for the app and widget. Android may delay background updates to save battery.
+- **Keep a city on your home screen.** Add the 4 × 1 widget and resize it to fit. In **Settings → Widget editor**, choose Clear, Smoked, Black or Gold border and customize wind speed, forecast details and temperature color. Set separate refresh intervals for the app and widget. Android may delay background updates to save battery.
+
+![Gold border widget preview with sample weather](docs/images/widget-gold.png)
 
 ## Install
 

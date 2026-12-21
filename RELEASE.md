@@ -1,26 +1,35 @@
-**[Download Weather by Legitti v2.30 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.30/Weather-by-Legitti-2.30.apk)**
+**[Download Weather by Legitti v2.31 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.31/Weather-by-Legitti-2.31.apk)**
 
-Install the signed APK over v2.29 to keep your saved places and settings. Android 8.0 or later and an up-to-date Android System WebView are required.
+Install the signed APK over v2.30 to keep your saved places and settings. Requires Android 8.0 or later and an up-to-date Android System WebView.
 
-### What's new
+### Customize your home screen
 
-- Swipe left or right on current conditions to switch places. Use the arrows in Locations to reorder them. Swiping the hourly chart still scrolls through the forecast.
-- Switch between Metric and Imperial for temperature, wind, gusts and pressure. The widget follows your temperature setting.
-- Comfortaa is now the default, including on first launch after upgrading. Choose **Device** or **Laite** in Settings to use your device font.
-- Enjoy a smoother launch, a gold **Now** highlight and a cleaner footer with the Legitti wordmark.
-- The widget places the location closer to the temperature and omits the provider suffix.
-- Foreca reuses your saved key. Use **Manage Foreca key** to change it and tap the checkmark to save.
-- Starting with v2.30, the app checks GitHub daily while open and prompts you when a newer stable release is available. You can also check manually in Settings. Android still asks you to confirm installation.
+Open **Settings → Widget editor** to preview your changes. Tap **Apply to all widgets** to save them.
 
-**Suomeksi** · Vaihda paikkakuntaa pyyhkäisemällä nykyisiä säätietoja sivulle. Voit muuttaa paikkakuntien järjestystä nuolilla ja tarkistaa päivitykset asetuksista.
+![Gold border widget with wind speed and sample weather](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.31/docs/images/widget-gold.png)
+
+- Choose Clear, Smoked, Black or Gold border. The rounded backgrounds now sit inside the widget edges to prevent clipped outlines.
+- Choose white or gold temperature text and toggle the icon, location, wind speed and temperature unit independently.
+- Show current conditions, tomorrow’s forecast or today’s high and low. You can also hide this field.
+- Wind speed follows Metric or Imperial settings. The revised layout gives it more room and hides it when space is too tight.
+
+### Other improvements
+
+- Smoother opening and scrolling in the widget editor.
+- A clearer location search field and a simpler search button.
+- An animated update button and a direct GitHub link in Settings.
+
+### Suomeksi
+
+Avaa widgetin muokkaus asetuksista. Voit valita taustaksi esimerkiksi **Kultareunus** ja näyttää tuulen nopeuden yksikössä m/s tai mph. Muutokset koskevat kaikkia sovelluksen widgettejä.
 
 ### Verification
 
-Package `app.solis.forecast` · Build 41 · Same signing certificate as v2.29
+Package `app.solis.forecast` · Build 47 · Same signing certificate as v2.30
 
 APK SHA-256
 ```
-b62eff50c11f7e0d10cc12335644a977e90888aae002e3368678b25ab0866341
+097ad049cde75b82c9dc222a6d522b5b6922bd00b520219bb86b0dcd3148c1de
 ```
 
-The interface was tested in mobile Chromium with sample forecasts. The widget layout has not been tested on a physical Android device.
+The preview uses sample data. Widget sizing varies by launcher and has not been tested on a physical Android device.

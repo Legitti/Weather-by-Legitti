@@ -86,10 +86,10 @@ canvas{-webkit-mask-image:linear-gradient(#0009,#000 16%,#000 85%,transparent);m
 #options #rateError{color:var(--gold)}
 #options #rateError:empty{display:none}
 .rateButton{font:inherit;color:var(--gold);background:#101010;border:1px solid #333;border-radius:12px;padding:0 8px;height:44px}
-#motion{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;background:#444;border-radius:14px;margin:0;padding:4px}
-#motion:checked{background:var(--gold)}
-#motion:before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
-#motion:checked:before{transform:translateX(20px);background:black}
+:is(#motion,#widgetControls input){appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;background:#444;border-radius:14px;margin:0;padding:4px}
+:is(#motion,#widgetControls input):checked{background:var(--gold)}
+:is(#motion,#widgetControls input):before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
+:is(#motion,#widgetControls input):checked:before{transform:translateX(20px);background:black}
 main>header{gap:4px}
 @media(max-width:395px){#place{font-size:17px;gap:3px}#place svg:last-child{display:none}}
 @media(max-width:355px){#place svg:first-child{display:none}#place{font-size:15px}#options label,.rateButton{font-size:12px}}
@@ -128,8 +128,8 @@ html,#panel{scroll-padding-top:72px}
  :root:not(.still) button{transition:transform .16s ease,opacity .16s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
  :root:not(.still) button:not(.row):active{transform:scale(.94)}
  :root:not(.still) .row>svg:last-child{transition:transform .22s ease,color .22s ease}
- :root:not(.still) #motion{transition:background-color .2s}
- :root:not(.still) #motion:before{transition:transform .21s ease,background-color .2s}
+ :root:not(.still) :is(#motion,#widgetControls input){transition:background-color .2s}
+ :root:not(.still) :is(#motion,#widgetControls input):before{transition:transform .21s ease,background-color .2s}
  :root:not(.still) #settings:active svg{transform:rotate(32deg)}
  :root:not(.still) #settings svg{transition:transform .24s ease}
 }
@@ -263,3 +263,69 @@ html{touch-action:pan-x pan-y}
  :root:not(.still) .booting #intro svg{animation:markIn .42s ease-out both}
 }
 @keyframes markIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+
+#repoLink,#editWidget,#checkUpdate,.widgetActions{display:flex;align-items:center;gap:12px}
+#repoLink{color:white;text-decoration:none;font-weight:bold;font-size:15px;margin-bottom:16px}
+#repoLink small{display:block;color:#bbb;font-size:12px;font-weight:400;overflow-wrap:anywhere;margin-top:5px}
+#repoLink>span{min-width:0}
+#updates h2 small{color:var(--gold)}
+#checkUpdate,#saveWidget{background:var(--gold);color:#090909;font-size:14px;font-weight:bold;border-radius:26px;min-height:48px;padding:0 15px}
+#checkUpdate{justify-content:center;width:100%}
+#updates #checkUpdate+p{margin:14px 0 18px;font-size:12px;text-align:center}
+#checkUpdate.checking{background:#f9b42022;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.still) #checkUpdate.checking svg{animation:noticeSpin .68s linear infinite}
+ #widgetSample{transition:background .22s}
+}
+#editWidget{width:100%;min-height:60px;font-weight:700}
+#editWidget svg{color:var(--gold)}
+#editWidget svg:last-child{margin-left:auto;transform:rotate(-90deg)}
+/* Keep the preview and actions outside the scrolling surface. */
+#editor{z-index:12;background:black;overflow:hidden}
+#editor,#editor header,#widgetControls{-webkit-backdrop-filter:none;backdrop-filter:none}
+#editor section{display:flex;flex-direction:column;height:100%;padding-block:0;box-sizing:border-box}
+#editor header{position:static;background:#000;margin:0;padding:8px 0;flex:none}
+#editorList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;contain:layout paint}
+#editorList::-webkit-scrollbar{display:none}
+#editorList #widgetControls{background:#050505;margin-bottom:1px}
+#panel.editorBehind{visibility:hidden}
+#editorError:not(:empty){padding:6px;color:var(--gold)}
+#editorTitle{font-size:clamp(15px,4.3vw,19px)}
+#sampleWallpaper{border-radius:24px;padding:14px 8px;background:linear-gradient(125deg,#141414 27%,#303030 27%,#202020 47%,#101010 47%,#191919 71%,#313131 71%);flex:none}
+#widgetSample{font:13px system-ui;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;min-height:80px;text-shadow:0 1px 5px #000;border-radius:26px}
+#widgetSample.smoke{background:#0009}
+#widgetSample.black,#widgetSample.gold{background:black}
+#widgetSample.gold{box-shadow:inset 0 0 0 1.5px var(--gold)}
+#widgetSample>svg{width:22%;height:auto;max-width:76px;fill:white}
+#widgetSample>div{min-width:0}
+#widgetSample b{font-size:30px;font-weight:400;line-height:1}
+#widgetSample small{display:flex;gap:4px;align-items:center;color:#eee;margin-top:3px;font-size:12px}
+#widgetSample small svg{color:var(--gold)}
+#widgetSample span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#widgetSample .extra{margin-left:auto;text-align:right;max-width:38%;font-size:13px}
+#sampleNote,#editorError{font-size:12px;line-height:1.55;color:#bbb;padding:0 6px}
+#editorError{color:var(--gold)}
+#widgetControls{padding:16px;font-size:14px}
+#widgetControls label{display:flex;align-items:center;justify-content:space-between;min-height:49px}
+.styleGroup{margin-bottom:18px}
+.styleGroup strong{font-size:14px}
+.styleGroup div{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px}
+.styleGroup button,#resetWidget{border:1px solid #333;border-radius:22px;font-size:13px}
+.styleGroup button[aria-pressed=true]{color:var(--gold);background:#f9b42012;border-color:var(--gold)}
+.widgetActions{flex:none;background:#000;padding:10px 0}
+#resetWidget{padding:0 14px}
+#saveWidget{flex:1}
+@media(max-width:375px){.styleGroup button,#saveWidget,#resetWidget{font-size:11px}#widgetSample{gap:5px;padding:8px}#widgetSample .extra{font-size:11px}}
+#locationsBody>form{border-color:#F9B420C9}
+#locationsBody>form:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px #F9B42020}
+#locationsBody #find{background:none;border-radius:0}
+#widgetSample .windLine{display:block;color:white;white-space:nowrap;margin-top:3px}
+#widgetControls label{min-height:44px}
+#widgetControls .styleGroup{margin-bottom:13px}
+@media(max-height:500px){
+ #editor section{display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+ #editor section::-webkit-scrollbar{display:none}
+ #editorList{overflow:visible;contain:none}
+ #editor header{position:sticky;top:0}
+ .widgetActions{position:sticky;bottom:0;z-index:2}
+}

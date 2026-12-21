@@ -98,7 +98,32 @@ public class WeatherWidget extends AppWidgetProvider {
         boolean fi=p.getBoolean("fi",java.util.Locale.getDefault().getLanguage().equals("fi")),f=p.getBoolean("f",false);
         boolean narrow=width<220,tall=narrow&&height>=195;
         RemoteViews v=new RemoteViews(c.getPackageName(),tall?R.layout.tall:height>=85&&!narrow?R.layout.widget:R.layout.compact);
-        if(!tall&&narrow)v.setViewVisibility(R.id.next,android.view.View.GONE);
+        JSONObject style;
+        try{style=new JSONObject(p.getString("style","{}"));}
+        catch(JSONException invalid){style=new JSONObject();}
+        String bg=style.optString("background","clear");
+        String detail=style.optString("detail","tomorrow");
+        int show=android.view.View.VISIBLE,hide=android.view.View.GONE;
+        int surface=android.R.color.transparent;
+        if("gold".equals(bg))surface=R.drawable.widget_gold;
+        else if("black".equals(bg))surface=R.drawable.widget_bg;
+        else if("smoke".equals(bg))surface=R.drawable.widget_smoke;
+        v.setInt(android.R.id.background,"setBackgroundResource",surface);
+        // Keep the content clear of the border without shrinking transparent widgets.
+        int inset=Math.round(c.getResources().getDisplayMetrics().density*(tall?8:12));
+        if(surface==android.R.color.transparent)inset=Math.round(c.getResources().getDisplayMetrics().density*(tall?4:5));
+        int vertical=tall?Math.round(c.getResources().getDisplayMetrics().density*5):0;
+        v.setViewPadding(R.id.widgetContent,inset,vertical,inset,vertical);
+        v.setTextColor(R.id.temp,style.optBoolean("gold",false)?0xfff9b420:0xffffffff);
+        v.setViewVisibility(tall?R.id.city:R.id.placeLine,style.optBoolean("location",true)?show:hide);
+        v.setViewVisibility(R.id.condition,style.optBoolean("symbol",true)?show:hide);
+        boolean room=tall||!narrow;
+        boolean extra=room&&!"none".equals(detail);
+        boolean wind=room&&style.optBoolean("wind",false);
+        if(!tall)v.setViewVisibility(R.id.infoBlock,extra||wind?show:hide);
+        v.setViewVisibility(R.id.next,extra?show:hide);
+        v.setViewVisibility(R.id.widgetWind,wind?show:hide);
+        v.setTextViewText(R.id.widgetWind,"—");
         v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
         try {
             JSONObject data=new JSONObject(p.getString("raw",""));
@@ -111,8 +136,26 @@ public class WeatherWidget extends AppWidgetProvider {
 
             int code=daily.getJSONArray("weather_code").optInt(1,-1);
             int chance=daily.getJSONArray("precipitation_probability_max").optInt(1,-1);
-            v.setTextViewText(R.id.temp,degree(now.getDouble("temperature_2m"),f));
+            v.setTextViewText(R.id.temp,degree(now.getDouble("temperature_2m"),f)+(style.optBoolean("unit",false)?(f?"F":"C"):""));
             String message=old?(fi?"Päivitä sää":"Refresh forecast"):Outlook.tomorrow(code,chance,fi);
+            if(!old&&"current".equals(detail))message=sky;
+            if(!old&&"range".equals(detail)){
+                double high=daily.getJSONArray("temperature_2m_max").optDouble(0);
+                double low=daily.getJSONArray("temperature_2m_min").optDouble(0);
+                message=Double.isNaN(high)||Double.isNaN(low)?"—":"↑ "+degree(high,f)+"   ↓ "+degree(low,f);
+            }
+            if(wind){
+                double kmh=now.optDouble("wind_speed_10m");
+                String speed="—";
+                if(!old&&Double.isFinite(kmh)&&kmh>=0){
+                    java.text.NumberFormat fmt=java.text.NumberFormat.getNumberInstance(
+                            fi?new java.util.Locale("fi","FI"):java.util.Locale.US);
+                    fmt.setMaximumFractionDigits(1);
+                    fmt.setRoundingMode(java.math.RoundingMode.HALF_UP);
+                    speed=fmt.format(kmh/(f?1.609344:3.6))+(f?" mph":" m/s");
+                }
+                v.setTextViewText(R.id.widgetWind,(fi?"Tuuli ":"Wind ")+speed);
+            }
             v.setTextViewText(R.id.next,message);
         }catch(JSONException e){v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");}
         return v;

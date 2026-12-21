@@ -1,0 +1,133 @@
+'use strict';
+(()=>{
+ const editor=$('#editor'),sample=$('#widgetSample'),controls=$('#widgetControls');
+ const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,wind:false};
+ let draft,confirmation,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow;
+ // Read native preferences and compute the outlook once, outside the normal tap path.
+ function prepare(){
+  if(!savedStyle){
+   savedStyle={...defaults};
+   try{Object.assign(savedStyle,JSON.parse(window.Solis.widgetStyle()))}catch(e){}
+  }
+  if(controlsLanguage!==lang)buildControls();
+  if(data&&(preparedData!==data||preparedLang!==lang)){
+   const daily=JSON.parse(raw).daily;
+   tomorrow=window.Solis?.tomorrowText?.(daily.weather_code[1]??-1,daily.precipitation_probability_max?.[1]??-1,lang==='fi')||tr('Tomorrow');
+   preparedData=data;preparedLang=lang;
+  }
+ }
+ let warmup;
+ window.prepareWidgetEditor=()=>{
+  clearTimeout(warmup);
+  warmup=setTimeout(()=>{
+   if(!$('#panel').hidden&&!$('#options').hidden&&editor.hidden)prepare();
+  },260);
+ };
+ const choices=[
+  ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold border']]],
+  ['gold','Temperature color',[[false,'White'],[true,'Gold']]],
+  ['detail','Extra information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['none','Hidden']]]
+ ];
+ const switches=[['symbol','Weather icon'],['location','Location name'],['wind','Wind speed'],['unit','Show °C or °F']];
+ function detail(){
+  if(!data)return '—';
+  if(draft.detail==='current')return tr(data.sky[0]);
+  if(draft.detail==='range')return '↑ '+deg(data.days[0].max)+'  ↓ '+deg(data.days[0].min);
+  return tomorrow;
+ }
+ function preview(){
+  sample.className=draft.background;
+  sample.innerHTML=(draft.symbol?sky(data?.sky||['Overcast','cloud'],62):'')+
+   '<div><b></b>'+(draft.location?'<small>'+icon('pin',11)+'<span></span></small>':'')+'</div>'+
+   (draft.detail!=='none'||draft.wind?'<div class="extra"></div>':'');
+  const temp=sample.querySelector('b');
+  temp.textContent=deg(data?.temp)+(draft.unit&&data?(f?'F':'C'):'');
+  temp.style.color=draft.gold?'var(--gold)':'white';
+  if(draft.location)sample.querySelector('span').textContent=shortName(place);
+  if(draft.detail!=='none')sample.querySelector('.extra').textContent=detail();
+  if(draft.wind){
+   const line=document.createElement('div');
+   line.className='windLine';
+   line.textContent=tr('Wind')+' '+speed(data?.wind);
+   sample.querySelector('.extra').append(line);
+  }
+  $('#editorError').textContent='';
+ }
+ function drawControls(){
+  for(const [key,,values] of choices){
+   for(const [value] of values){
+    const button=controls.querySelector('[data-option="'+key+'-'+value+'"]');
+    button.setAttribute('aria-pressed',draft[key]===value);
+   }
+  }
+  for(const [key] of switches)$('#show-'+key).checked=draft[key];
+  preview();
+ }
+ function buildControls(){
+  controlsLanguage=lang;
+  controls.replaceChildren();
+  for(const [key,title,values] of choices){
+   const group=document.createElement('div');
+   group.className='styleGroup';
+   group.setAttribute('role','group');
+   group.setAttribute('aria-label',tr(title));
+   group.innerHTML='<strong>'+tr(title)+'</strong><div></div>';
+   const row=group.lastChild;
+   for(const [value,name] of values){
+    const button=document.createElement('button');
+    button.dataset.option=key+'-'+value;
+    button.textContent=tr(name);
+    button.onclick=()=>{
+     draft[key]=value;
+     for(const other of row.children)other.setAttribute('aria-pressed',other===button);
+     preview();
+    };
+    row.append(button);
+   }
+   controls.append(group);
+  }
+  for(const [key,title] of switches){
+   const label=document.createElement('label');
+   label.textContent=tr(title);
+   const input=document.createElement('input');
+   input.type='checkbox';input.setAttribute('role','switch');input.id='show-'+key;
+   input.onchange=()=>{draft[key]=input.checked;preview()};
+   label.append(input);controls.append(label);
+  }
+ }
+ function close(){
+  editor.hidden=true;$('#panel').classList.remove('editorBehind');$('#panel').inert=false;
+  $('#editWidget').focus({preventScroll:true});
+ }
+ $('#exitWidget').onclick=close;
+ $('#resetWidget').onclick=()=>{draft={...defaults};drawControls()};
+ $('#saveWidget').onclick=()=>{
+  try{
+   if(!window.Solis?.saveWidgetStyle?.(JSON.stringify(draft)))throw Error();
+  }catch(e){$('#editorError').textContent=tr('Could not save widget settings.');return}
+  savedStyle={...draft};
+  close();
+  const button=$('#editWidget');
+  clearTimeout(confirmation);
+  button.textContent=tr('Widget updated');
+  confirmation=setTimeout(labelWidgetButton,1500);
+ };
+ $('#editWidget').onclick=()=>{
+  clearTimeout(warmup);
+  prepare();
+  draft={...savedStyle};
+  $('#editorTitle').textContent=tr('Widget editor');
+  $('#sampleNote').textContent=tr('4 × 1 preview · Narrow widgets may hide extra information.');
+  $('#resetWidget').textContent=tr('Reset');
+  $('#saveWidget').textContent=tr('Apply to all widgets');
+  $('#exitWidget').innerHTML=icon('close');
+  $('#exitWidget').setAttribute('aria-label',tr('Close'));
+  drawControls();
+  $('#panel').inert=true;$('#panel').classList.add('editorBehind');
+  editor.hidden=false;
+  $('#editorList').scrollTop=0;
+  $('#editor section').scrollTop=0;
+  $('#exitWidget').focus({preventScroll:true});
+  transition(sample,[{opacity:.55},{opacity:1}],120);
+ };
+})();

@@ -1,5 +1,13 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
- android:id="@+id/card" android:orientation="horizontal" android:gravity="center_vertical"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/card" android:layout_width="match_parent" android:layout_height="match_parent">
+ <!-- Let launchers identify the actual rounded surface. Keep its stroke
+      inside the host bounds without taking height from the text. -->
+ <FrameLayout android:id="@android:id/background" android:clipToOutline="true"
+  android:layout_width="match_parent" android:layout_height="match_parent"
+  android:layout_margin="3dp" android:importantForAccessibility="no"
+  android:background="@android:color/transparent"/>
+<LinearLayout
+ android:id="@+id/widgetContent" android:orientation="horizontal" android:gravity="center_vertical"
  android:paddingHorizontal="5dp" android:background="@android:color/transparent"
  android:layout_width="match_parent" android:layout_height="match_parent">
  <ImageView android:id="@+id/condition" android:layout_width="0dp" android:layout_weight="26"
@@ -11,7 +19,7 @@
    android:layout_height="wrap_content" android:gravity="bottom"
    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="32sp" android:autoSizeStepGranularity="1sp"
    android:layout_width="match_parent"/>
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  <LinearLayout android:id="@+id/placeLine" android:layout_width="match_parent" android:layout_height="wrap_content"
    android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
    <ImageView android:src="@drawable/fa_pin" android:layout_width="9dp" android:layout_height="12dp"
     android:layout_marginEnd="4dp" android:importantForAccessibility="no"/>
@@ -21,9 +29,19 @@
    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
   </LinearLayout>
  </LinearLayout>
+ <!-- Center both lines together. Only the forecast shrinks if space is tight. -->
+ <LinearLayout android:id="@+id/infoBlock" android:orientation="vertical" android:gravity="center_vertical"
+  android:layout_width="0dp" android:layout_weight="39" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:paddingEnd="3dp" android:layout_marginStart="5dp">
  <TextView android:id="@+id/next" android:textColor="#FFFFFF" android:textSize="13sp"
-  android:layout_width="0dp" android:layout_weight="39" android:layout_height="match_parent"
-  android:layout_marginStart="5dp" android:gravity="center_vertical|end" android:maxLines="2" android:ellipsize="end"
+  android:layout_width="match_parent" android:layout_weight="1" android:layout_height="wrap_content"
+  android:gravity="center_vertical|end" android:maxLines="2" android:ellipsize="end"
   android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp"
   android:includeFontPadding="false" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="4"/>
+  <TextView android:id="@+id/widgetWind" android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:gravity="center_vertical|end" android:visibility="gone" android:textSize="12sp" android:textColor="#FFFFFF"
+   android:maxLines="1" android:scrollHorizontally="false" android:includeFontPadding="true" android:layout_marginTop="2dp"
+   android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="13sp" android:autoSizeStepGranularity="1sp"
+   android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="4"/>
+ </LinearLayout>
 </LinearLayout>
+</FrameLayout>

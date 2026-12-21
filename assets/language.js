@@ -20,10 +20,16 @@ const finnish={
  'Fog':'Sumua','Drizzle':'Tihkusadetta','Rain':'Vesisadetta','Snow':'Lumisadetta','Showers':'Sadekuuroja',
  'Thunderstorms':'Ukkosta','Unavailable':'Ei tietoja','Now':'Nyt','Today':'Tänään','Feels like':'Tuntuu kuin',
  'Hourly forecast':'Tuntiennuste','Next 24 hours':'Seuraavat 24 h','Weekly forecast':'Viikkoennuste',
- 'Low / High':'Alin / Ylin',"Today's details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli',
+ 'Low / High':'Alin / Ylin',"Today's details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli','Wind speed':'Tuulen nopeus',
  'Peak UV index':'Suurin UV-indeksi','Chance of rain':'Sateen todennäköisyys','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
  'Forecast at':'Ennuste klo','Local time in':'Paikallisaika ·','Weather by':'Säätiedot','Locations by':'Paikkatiedot',
- 'Created by':'Tekijä','Search locations':'Hae paikkakuntia','Refresh weather':'Päivitä sää','Locations':'Paikkakunnat',
+ 'Widget editor':'Pienoisohjelman muokkaus','Background':'Tausta','Clear':'Läpinäkyvä','Smoked':'Tumma','Black':'Musta','Gold border':'Kultareunus',
+ 'Temperature color':'Lämpötilan väri','Gold':'Kulta','White':'Valkoinen','Extra information':'Lisätiedot',
+ 'Tomorrow':'Huomenna','Conditions':'Säätila','High and low':'Ylin ja alin','Hidden':'Piilotettu',
+ 'Location name':'Sijainnin nimi','Weather icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
+ 'Reset':'Palauta','Apply to all widgets':'Käytä kaikissa','Could not save widget settings.':'Tallennus epäonnistui.',
+ '4 × 1 preview · Narrow widgets may hide extra information.':'4 × 1 -esikatselu · Kapeassa koossa lisätiedot voivat jäädä piiloon.',
+ 'Widget updated':'Pienoisohjelma päivitetty','Search locations':'Hae paikkakuntia','Refresh weather':'Päivitä sää','Locations':'Paikkakunnat',
  'Close':'Sulje','Search city or town':'Hae paikkakuntaa','Search':'Hae','Saved locations':'Tallennetut paikkakunnat',
  'Forget ':'Poista ','Enter at least two characters.':'Kirjoita vähintään kaksi merkkiä.','Searching…':'Haetaan…',
  'No matches. Try another spelling.':'Ei tuloksia. Kokeile toista kirjoitusasua.',
@@ -53,7 +59,7 @@ function localize(){
  $('#panel strong').textContent=tr($('#options').hidden?'Locations':'Settings');
  $('#weather').textContent=tr('Weather by');
  $('#locations').textContent=tr('Locations by');
- $('#credit span').textContent=tr('Created by');
+
  $('#status').textContent=statusText();
 }
 Object.assign(finnish,{

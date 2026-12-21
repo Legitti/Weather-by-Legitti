@@ -466,7 +466,7 @@ function openPanel(settings){
  $('#options').hidden=!settings;$('#locationsBody').hidden=settings;
  $('#panel strong').textContent=tr(settings?'Settings':'Locations');
  panelLabels();
- if(settings){$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls()}
+ if(settings){$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
  else{
   $('#query').value='';$('#results').textContent='';
   rows($('#saved'),saved,true);
@@ -477,6 +477,7 @@ function openPanel(settings){
  enter($('#panel section'));
 }
 function closePanel(){
+ if(!$('#editor').hidden){$('#exitWidget').click();return true}
  if(!$('#releasePrompt').hidden){$('#releasePrompt button').click();return true}
  if(rateTrigger){dismissRates();return true}
  const panel=$('#panel');
@@ -695,6 +696,9 @@ function chooseFont(value){
  document.documentElement.classList.toggle('comfort',value==='comfort');
  for(const id of ['systemfont','comfort'])$('#'+id).setAttribute('aria-pressed',id===value);
 }
+function labelWidgetButton(){
+ $('#editWidget').innerHTML=icon('edit',17)+tr('Widget editor')+icon('down',15);
+}
 function panelLabels(){
  $('#clockLabel').textContent=tr('Time format');
  $('#fontlabel').textContent=tr('Font');
@@ -702,6 +706,7 @@ function panelLabels(){
  $('#celsius').textContent=tr('Metric')+' · °C';
  $('#fahrenheit').textContent=tr('Imperial')+' · °F';
  window.updateLabels?.();
+ labelWidgetButton();
  $('#systemfont').textContent=tr('Device');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
@@ -743,6 +748,7 @@ boot().catch(()=>document.body.classList.remove('booting'));
 
 // Keep native touch scrolling. Only paint the indicator while scrolling.
 document.addEventListener('scroll',event=>{
+ if(event.target.id==='editorList')return;
  const area=event.target===document?document.scrollingElement:event.target;
  const horizontal=area.classList.contains('scroll');
  if(!horizontal&&(area!==$('#panel')||!$('#options').hidden))return;

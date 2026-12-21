@@ -34,7 +34,7 @@ public class Main extends Activity {
         web.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
-                if(link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
+                if(link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
                    link.equals("https://business.foreca.com/weather-api/free-weather-api")||
                    link.equals("https://www.foreca.com/")||link.equals("https://en.ilmatieteenlaitos.fi/open-data")){
                     try {startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
@@ -109,6 +109,26 @@ public class Main extends Activity {
             if(value.isEmpty())return edit.remove("forecaKey").commit();
             if(!value.matches("[!-~]{1,4096}"))return false;
             return edit.putString("forecaKey",value).commit();
+        }
+        @JavascriptInterface public String widgetStyle(){
+            return WeatherWidget.prefs(Main.this).getString("style","{}");
+        }
+        @JavascriptInterface public String tomorrowText(int code,int chance,boolean fi){
+            return Outlook.tomorrow(code,chance,fi);
+        }
+        @JavascriptInterface public boolean saveWidgetStyle(String style){
+            if(style==null||style.length()>512)return false;
+            try{
+                org.json.JSONObject o=new org.json.JSONObject(style);
+                if(!o.getString("background").matches("clear|smoke|black|gold")||
+                   !o.getString("detail").matches("tomorrow|current|range|none"))return false;
+                for(String k:new String[]{"gold","unit","location","symbol","wind"})o.getBoolean(k);
+                if(!WeatherWidget.prefs(Main.this).edit().putString("style",o.toString()).commit())return false;
+            }catch(org.json.JSONException e){return false;}
+            handler.post(new Runnable(){
+                public void run(){WeatherWidget.render(Main.this);}
+            });
+            return true;
         }
         @JavascriptInterface public int widgetMinutes(){
             return WeatherWidget.prefs(Main.this).getInt("interval",60);
