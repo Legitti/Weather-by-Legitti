@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Weather by Legitti</title><link rel="stylesheet" href="style.css"></head>
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Weather by Legitti</title><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="map.css"></head>
 <body class="booting"><div id="intro" aria-hidden="true"><svg width="66" viewBox="0 0 86 100" fill="#F9B420"><path transform="translate(1 1) scale(0.73596)" d="M85.944,89.723c-12.28-2.17-20.91,4.77-21.39,16.28c-0.49,11.51,11.89,11.83,14.48,5.52c2.56-6.23-1.99-11.67-8.43-10.55c2.24-4.61,12.57-4.25,15.18,4.7c2.5,8.55-3.3,17.06-17.64,15.73c-15.19-1.42-30.99-8.76-30.99-8.76s1.64-5.22,2.43-9.07c17.67-1.95,30.379-14.393,28.37-29.02c-1.547-11.262-9.26-15.08-18.46-15.9c0,0,1.99-11,2.73-14.49c-9.71,3.49-13.22,6.98-13.56,8.31c-0.33,1.32-1.54,7.61-1.54,7.61c0.05-0.01,0.1-0.03,0.15-0.04c-11.37,3.97-16.93,16.16-8.82,20.23c1.24-8.09,4.96-16,15.78-15.84c10.82,0.16,12.925,8.249,12.44,16.15c-0.484,7.885-5.17,15.67-15.99,17.29c1.93-10.34,6.3-29.73,6.3-29.73s-11.56-0.57-13.18,6.53c-1.61,7.11-4.76,23.2-4.76,23.2c-11.95-2.75-21.45-15.09-13.59-30.68c8.69-17.23,27.81-22.67,44.71-30.37c16.89-7.7,22.24-21.61,16.68-29.95c-5.56-8.34-18.82-7.06-26.1,3c-7.27,10.05-9.37,29.5-9.37,29.5c-36.89,14.29-44.16,35.73-37.58,49.71c6.62,14.06,24.34,13.89,24.34,13.89s-1.02,3.71-1.71,5.84c-7.78-2.1-17.3-0.05-19.1,7.89c-1.68,7.46,4.54,13.45,14.27,12.19c9.73-1.26,13.62-11.38,13.62-11.38s5.76,3.1,24.31,8.59c21.14,6.26,34.37,0.16,39.88-10.05C104.914,105.843,98.264,91.893,85.944,89.723zM66.044,11.533c6.39-0.17,8.35,5.73,3.28,11.13c-5.08,5.41-11.31,9.01-15.07,10.49C55.564,23.813,59.654,11.693,66.044,11.533zM15.694,121.563c-4.74-0.96-4.47-11.01,9.1-7.28C23.724,118.163,20.304,122.493,15.694,121.563z"/></svg><span class="weatherBrand"><span>Weather</span> by Legitti</span></div><div id="verticalThumb" class="scrollThumb" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="sun" x2=".4" y2="1"><stop stop-color="#F9B420"/><stop offset="1" stop-color="#F9B420"/></linearGradient>
@@ -80,9 +80,11 @@
 <div id="shareDays" role="group" aria-labelledby="shareDaysTitle"></div>
 <label><span id="shareWeeklyDatesTitle"></span><input id="includeWeeklyDates" type="checkbox" role="switch" checked></label>
 </article>
+<div id="shareAction"><p role="status"></p><div class="cardActions">
+<button id="saveCard" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></svg><span aria-live="polite"></span></button>
+<button id="sendCard" disabled></button></div></div>
 </div>
 </div>
-<div id="shareAction"><p role="status"></p><button id="sendCard"></button></div>
 </div>
 <div id="options" hidden>
 <article class="preferences">
@@ -122,9 +124,24 @@
 <div id="providers"><span id="weather">Weather by</span> <a href="https://open-meteo.com/">Open-Meteo</a> · <span id="locations">Locations by</span> GeoNames</div>
 </div>
 <div id="locationsBody"><form><input id="query" placeholder="Search city or town" aria-label="City or town" type="search" maxlength="90" autocomplete="off"><button id="find" aria-label="Search"></button></form>
+<button id="pickMap" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg><span></span></button>
 <button id="locate"></button><div id="locinfo" role="status"></div>
 <div id="results" aria-live="polite"></div><div id="saved"></div></div>
 </section></aside>
+<dialog id="mapPicker" aria-labelledby="mapTitle">
+<div class="mapShell">
+<div class="mapHeader"><strong id="mapTitle"></strong><button id="mapClose" autofocus></button></div>
+<div class="mapFrame">
+<div id="mapView" tabindex="0"></div>
+<div id="mapPin" aria-hidden="true"></div>
+<div class="mapTools"><button id="mapReset">◎</button><button id="mapPlus">+</button><button id="mapMinus">−</button></div>
+<a id="mapCredit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<div id="mapError" hidden><span role="status"></span><button id="mapRetry"></button></div>
+</div>
+<div class="mapInfo"><output id="mapCoords"></output><small id="mapHint"></small></div>
+<form id="mapForm"><input id="mapName" maxlength="32" autocomplete="off" enterkeyhint="done"><button id="mapSave" type="submit"></button></form>
+</div>
+</dialog>
 <div id="rateMenu" role="menu" hidden></div>
 <aside id="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle" hidden><section>
 <header><strong id="editorTitle"></strong><button id="exitWidget"></button></header>
@@ -135,4 +152,4 @@
 <div class="widgetActions"><button id="resetWidget"></button><button id="saveWidget"></button></div>
 </section></aside>
 <div id="releasePrompt" hidden role="dialog" aria-modal="true" aria-labelledby="releaseTitle"><article><h2 id="releaseTitle"></h2><p></p><a id="downloadApk" hidden></a><p class="installState" role="status"></p><div><button></button><a id="releasePage"></a></div></article></div>
-<script src="language.js"></script><script src="landscape.js"></script><script src="app.js"></script><script src="widget.js"></script><script src="updates.js"></script><script src="share.js"></script></body></html>
+<script src="language.js"></script><script src="landscape.js"></script><script src="app.js"></script><script src="widget.js"></script><script src="updates.js"></script><script src="share.js"></script><script src="map.js"></script></body></html>

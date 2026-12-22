@@ -1,6 +1,6 @@
-# Weather by Legitti 2.52
+# Weather by Legitti 2.67
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.52/Weather-by-Legitti-2.52.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.67/Weather-by-Legitti-2.67.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -9,6 +9,8 @@ Install the APK on Android 8.0 or later with an up-to-date Android System WebVie
 While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Settings → Check Updates lets you check manually. When a newer stable release includes a matching APK, tap **Install Update** to download it inside the app. Weather by Legitti checks the package name, release version, build number and signing certificate. Android may ask you to allow installs from this app before you confirm installation. **View on GitHub** opens the release notes and asset list. The app never installs updates automatically.
 
 ## Locations
+
+Tap **Choose on Map** in Locations to start at the active forecast, or use the map icon beside a search result. Tap a point or drag the map under the gold pin. Pinch or use + and − to zoom. The target button returns to the starting point. Give the point a name and tap **Save Location**. Back cancels the selection. This does not request GPS access.
 
 Tap the location in the header to search. Choose a result to load and save its forecast. The app remembers up to twelve places. Tap the pencil to rename a saved result or a GPS location. Clear the name and save to restore the original label. Renaming changes the local label and widget, leaving the coordinates intact.
 
@@ -44,9 +46,11 @@ Choose a **Card Background** to preview Classic, Black, Eclipse or Alpine. The a
 
 Tap the share icon beside Refresh to preview a PNG. Tap the preview to enlarge it. Pinch or use the plus and minus buttons to zoom, drag to pan, and tap the percentage to fit the full card. Close the viewer or press Back to resume editing. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Weather Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Gold Detail Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
 
-Select an hour before sharing to show its local forecast time beside the weekday, even on a weekly-only card. Choose **Now** to omit that time. **Current Date** controls the header badge. **Weekly Dates** controls dates under weekdays. Turn off **Show Clock Times** to use offsets in the hourly rows. Turn off **Weather Provider** to hide the provider and center the Weather by Legitti credit.
+Select an hour before sharing to show its local forecast time beside the weekday, even on a weekly-only card. Choose **Now** to omit that time. **Today's Date** controls the header badge. Turn off **Show Location** to hide the place name. **Weekly Dates** controls dates under weekdays. Turn off **Show Clock Times** to use offsets in the hourly rows. Turn off **Weather Provider** to hide the provider and center the Weather by Legitti credit.
 
-Tap **Share Image** to choose an Android app. The picture is rendered locally and includes the place label only if enabled. No coordinates or API keys are attached. A temporary copy stays in the app cache. Sharing again clears copies older than a day.
+Tap **Save Image** to keep a full-resolution copy of the card. On Android 10 and newer, look in **Pictures → Weather by Legitti**. On Android 8 and 9, choose a local destination in the system file picker. Saving and sharing use the same PNG, regardless of preview zoom.
+
+Tap **Share** to choose an Android app. The picture is rendered locally and includes the place label only if enabled. No coordinates or API keys are attached. A temporary copy stays in the app cache. Sharing again clears copies older than a day.
 
 ## Settings
 
@@ -84,7 +88,7 @@ Foreca is an optional direct API integration. For noncommercial use, request a p
 
 ## Data
 
-Weather by Legitti uses the Internet and optional approximate location access. The app sends searches to Open-Meteo geocoding and selected coordinates to the chosen forecast services via HTTPS. It keeps up to twelve recent locations and forecast snapshots in local WebView storage. Removing a saved place doesn't change the active forecast. Clear app storage to reset everything. No background location tracking, ads or analytics.
+Weather by Legitti uses the Internet and optional approximate location access. Opening the map requests tiles for the visible area from [OpenStreetMap](https://www.openstreetmap.org/copyright). The tile server receives the requested area and your IP address. Map names stay on your device. The map uses the bundled [Leaflet](assets/Leaflet-LICENSE.txt) library. The app sends searches to Open-Meteo geocoding and selected coordinates to the chosen forecast services via HTTPS. It keeps up to twelve recent locations and forecast snapshots in local WebView storage. Removing a saved place doesn't change the active forecast. Clear app storage to reset everything. No background location tracking, ads or analytics.
 
 [Open-Meteo](https://open-meteo.com/) provides forecasts and geocoding using GeoNames. Data is adapted for display with unit conversion and weather symbols under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The free endpoint is for noncommercial use. Review [terms](https://open-meteo.com/en/terms) before distribution.
 
@@ -103,4 +107,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.52.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.67.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

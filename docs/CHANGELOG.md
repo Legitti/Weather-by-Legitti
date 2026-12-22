@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.67](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.67)
+
+- In **Share Forecast**, use **Today's Date** to control the date badge and **Show Location** to include or hide the place name. Your existing choices carry over.
+- Scroll to the bottom of the options and tap **Save Image** for a full-resolution PNG or **Share** to send the same image to another app. On Android 10 and newer, saved images appear in **Pictures → Weather by Legitti**. Android 8 and 9 open a file picker.
+- Open **Locations → Choose on Map** to select a point without GPS access. Tap the map or drag it under the gold pin, name the location and save it.
+
 ## [v2.52](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.52)
 
 - **Cloudy** replaces Overcast in English across the app, shared forecasts and the widget. Partly cloudy and the Finnish forecast labels stay the same.

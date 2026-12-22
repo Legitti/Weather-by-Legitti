@@ -187,7 +187,7 @@ main>header #place{text-shadow:0 1px 5px #000}
 #sourceList button{width:100%;display:grid;grid-template-columns:1fr 22px;gap:4px 8px;padding:12px 14px;text-align:left;border-radius:16px;border:1px solid transparent}
 #sourceList b{font-size:calc(15px * var(--text,1))}
 #sourceList small{font-size:calc(12px * var(--text,1));line-height:1.4;color:#bbb;white-space:normal}
-#sourceList i{grid-column:2;grid-row:1/3;align-self:center;border:1px solid #666;border-radius:50%;width:18px;height:18px}
+#sourceList i{grid-column:2;grid-row:1;align-self:center;border:1px solid #666;border-radius:50%;width:18px;height:18px}
 #sourceList [aria-pressed=true]{color:var(--gold);background:#F9B4200e;border-color:#F9B42055}
 #sourceList [aria-pressed=true] i{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 4px #100d06}
 #options #sourceStatus{color:var(--gold);margin-top:12px}
@@ -489,7 +489,16 @@ html{touch-action:pan-x pan-y}
 #shareAction p{font-size:calc(13px * var(--text,1));text-align:center;margin:0 0 8px}
 #shareAction p:empty{display:none}
 #sendCard{width:100%;background:var(--gold);color:black;border-radius:24px;font-weight:bold;min-height:48px}
-#sendCard:disabled{opacity:.5}
+.cardActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cardActions button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:calc(14px * var(--text,1));border-radius:24px;min-height:48px;font-weight:700}
+.cardActions button:disabled{opacity:.5}
+#saveCard{border:1px solid var(--gold);color:var(--gold);background:#000}
+#saveCard.saved{color:white}
+#saveCard.saved:disabled{opacity:1}
+@media(max-width:365px),(max-height:500px){
+ .cardActions button{gap:5px;font-size:calc(12px * var(--text,1))}
+ .largeText .cardActions{grid-template-columns:1fr}
+}
 
 
 
@@ -520,9 +529,9 @@ html{touch-action:pan-x pan-y}
 }
 @media(max-height:500px) and (min-width:560px){
  #panel.sharing>section{max-width:880px}
- #shareBody:not([hidden]){display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px}
- #cardSpace,#cardPreview{grid-row:1/3;align-self:center;max-height:calc(100% - 16px)}
- #shareList,#shareAction{grid-column:2}
+ #shareBody:not([hidden]){display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:16px}
+ #cardSpace,#cardPreview{grid-row:1;align-self:center;max-height:calc(100% - 16px)}
+ #shareList{grid-column:2}
 }
 
 #shareList.hasAbove{--topEdge:transparent}

@@ -675,7 +675,7 @@ function refreshNotice(message,done=false){
  notice.classList.toggle('done',done);
  if(done)noticeTimer=setTimeout(()=>refreshNotice(''),1400);
 }
-async function load(p,save=false,manual=false,requested=source){
+async function load(p,save=false,manual=false,requested=source,replaceAlias=false){
  lastAttempt=Date.now();
  const id=++seq;if(!await engine){statusMessage(()=>tr('Update Android System WebView and reopen Weather by Legitti to load forecasts.'));return}
  if(id!==seq)return;
@@ -701,7 +701,7 @@ async function load(p,save=false,manual=false,requested=source){
  statusMessage(()=>tr('Couldn’t update ')+displayName(p)+tr('. Check your connection and tap refresh or choose a city.'));return
  }}
  if(id!==seq)return;
- p.alias=saved.find(item=>key(item)===key(p))?.alias??p.alias??'';
+ if(!replaceAlias)p.alias=saved.find(item=>key(item)===key(p))?.alias??p.alias??'';
  source=requested;store.source=source;
  place=p;raw=entry.raw;data=model;last=entry.last;
  if(save){
@@ -839,6 +839,14 @@ function rows(container,items,removable){
  if(key(p)===key(place))b.className='selected';
  b.classList.add('placeName');
  b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
+ if(!removable){
+  const pick=document.createElement('button');
+  pick.className='mapResult';
+  pick.setAttribute('aria-label',tr('Choose on Map')+' · '+displayName(p));
+  pick.innerHTML=$('#pickMap svg').outerHTML;
+  pick.onclick=()=>window.openWeatherMap(p);
+  row.append(pick);
+ }
  if(removable){
  if(items.length>1){
   const at=items.indexOf(p);
@@ -941,6 +949,7 @@ function openPanel(settings,sharing=false){
  enter($('#panel section'));
 }
 function closePanel(){
+ if($('#mapPicker').open){$('#mapPicker').close();return true}
  if($('#cardViewer').open){$('#zoomClose').click();return true}
  if(finishHold(false))return true;
  if(!$('#editor').hidden){window.closeWidgetEditor();return true}
@@ -1252,6 +1261,7 @@ function panelLabels(){
  window.updateLabels?.();
  labelWidgetButton();
  $('#systemfont').textContent=tr('Device');
+ $('#pickMap span').textContent=tr('Choose on Map');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
 }

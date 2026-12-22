@@ -4,21 +4,19 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.52](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.52/Weather-by-Legitti-2.52.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.52)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.67](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.67/Weather-by-Legitti-2.67.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.67)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.52
+## New in v2.67
 
-- **Cloudy** replaces Overcast in English across the app, shared forecasts and the widget. Partly cloudy and the Finnish forecast labels stay the same.
-- **Share Forecast** opens with the background choices below the preview. Tall cards reserve their space as they load. Weather Details fits up to four readings per row when there’s room.
-- **Current Date** and **Weekly Dates** work independently. The weekday stays in place when you hide the calendar badge. A selected hour stays visible even on a weekly-only card.
-- Turn on **Show °C or °F** in Home Screen Details to show the unit beside the temperature.
-- In **Widget Settings**, Accent Icons adds gold symbols to Extra Information and Wind Speed while keeping the main weather icon’s original colors.
+- In **Share Forecast**, use **Today's Date** to control the date badge and **Show Location** to include or hide the place name. Your existing choices carry over.
+- Scroll to the bottom of the options and tap **Save Image** for a full-resolution PNG or **Share** to send the same image to another app. On Android 10 and newer, saved images appear in **Pictures → Weather by Legitti**. Android 8 and 9 open a file picker.
+- Open **Locations → Choose on Map** to select a point without GPS access. Tap the map or drag it under the gold pin, name the location and save it.
 
-<img src="docs/images/cloudy-252.png" width="320" alt="Cloudy forecast with a calendar badge, four readings and weekly temperature ranges">
+<img src="docs/images/share-267.png" width="270" alt="Date and location controls in Share Forecast"> <img src="docs/images/save-267.png" width="270" alt="Save Image and Share at the end of forecast options">
 
 ## Features
 
@@ -68,11 +66,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Open-Meteo works without a key. Choose Best Match, ECMWF, ICON or GFS, or try the Finnish Meteorological Institute (FMI) in its coverage area. Foreca requires your own API key. Provider terms and usage limits apply.
 
-City searches go to Open-Meteo. Forecast providers receive the selected coordinates over HTTPS. FMI forecasts also use Open-Meteo for supplemental data. Approximate location is optional and requested only when you tap the location action. The app saves places and forecasts locally and never tracks your location in the background.
+Opening the map requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). City searches go to Open-Meteo. Forecast providers receive the selected coordinates over HTTPS. FMI forecasts also use Open-Meteo for supplemental data. Approximate location is optional and requested only when you tap the location action. The app saves places and forecasts locally and never tracks your location in the background.
 
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän päivämäärä** ja **Näytä sijainti**. Valitse alareunasta **Tallenna kuva** tai **Jaa**. Voit myös valita ennustepaikan kartalta ilman GPS-paikannusta.
 
 Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
 

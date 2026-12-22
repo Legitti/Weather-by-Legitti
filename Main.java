@@ -19,12 +19,20 @@ public class Main extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==SAVE_PNG){
+            finishDocument(result==RESULT_OK&&intent!=null?intent.getData():null);
+            return;
+        }
         updater.result(request,result);
     }
     static final String APK_URL="https://github[.]com/Legitti/Weather-by-Legitti/releases/download/v[0-9]{1,6}([.][0-9]{1,6}){1,2}/[A-Za-z0-9][A-Za-z0-9._-]*[.]apk";
     static final String HOME="https://appassets.androidplatform.net/";
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
+        if(state!=null){
+            pendingCard=state.getString("pendingCard");
+            savingCard.set(pendingCard!=null);
+        }
         getWindow().setStatusBarColor(0xff000000);
         getWindow().setNavigationBarColor(0xff000000);
         web=new WebView(this);
@@ -32,6 +40,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.67 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -43,7 +52,7 @@ public class Main extends Activity {
         web.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
-                if(link.matches(APK_URL)||link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
+                if(link.equals("https://www.openstreetmap.org/copyright")||link.matches(APK_URL)||link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
                    link.equals("https://business.foreca.com/weather-api/free-weather-api")||
                    link.equals("https://www.foreca.com/")||link.equals("https://en.ilmatieteenlaitos.fi/open-data")){
                     try {startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
@@ -54,6 +63,9 @@ public class Main extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                 Uri u=r.getUrl();
                 try {
+                    // Let WebView honor HTTP cache headers for visible map images only.
+                    if(!r.isForMainFrame() && "GET".equals(r.getMethod()) &&
+                       u.toString().matches("https://tile[.]openstreetmap[.]org/[0-9]{1,2}/[0-9]{1,6}/[0-9]{1,6}[.]png"))return null;
                     if(u.toString().startsWith(HOME)){
                         String path=u.getPath().substring(1);
                         if(path.equals("release")){
@@ -165,8 +177,99 @@ public class Main extends Activity {
             if(file.getName().matches("weather-[a-f0-9-]{36}[.]png") && file.lastModified()<System.currentTimeMillis()-86400000L)file.delete();
         }
     }
+    private static final int SAVE_PNG=706;
+    private final java.util.concurrent.atomic.AtomicBoolean savingCard=new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile String pendingCard;
+
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(pendingCard!=null)state.putString("pendingCard",pendingCard);
+    }
+    private void saveResult(final String status){
+        savingCard.set(false);
+        handler.post(new Runnable(){public void run(){
+            if(!isFinishing()&&!isDestroyed())
+                web.evaluateJavascript("window.cardSaved && window.cardSaved('"+status+"')",null);
+        }});
+    }
+    private void saveToPictures(String name,byte[] image)throws IOException{
+        android.content.ContentResolver resolver=getContentResolver();
+        android.content.ContentValues values=new android.content.ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,name);
+        values.put(android.provider.MediaStore.MediaColumns.MIME_TYPE,"image/png");
+        values.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,Environment.DIRECTORY_PICTURES+"/Weather by Legitti");
+        values.put(android.provider.MediaStore.MediaColumns.IS_PENDING,1);
+        Uri uri=resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);
+        if(uri==null)throw new IOException();
+        boolean published=false;
+        try{
+            try(OutputStream out=resolver.openOutputStream(uri,"w")){
+                if(out==null)throw new IOException();
+                out.write(image);
+            }
+            values.clear();
+            values.put(android.provider.MediaStore.MediaColumns.IS_PENDING,0);
+            published=resolver.update(uri,values,null,null)>0;
+            if(!published)throw new IOException();
+        }finally{
+            if(!published)resolver.delete(uri,null,null);
+        }
+    }
+    // On Android 8 and 9 the user grants access to one file through the system picker.
+    private void chooseDestination(final String name,byte[] image)throws IOException{
+        final File file=File.createTempFile("save-card-",".png",getCacheDir());
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(image);}
+        catch(IOException e){file.delete();throw e;}
+        handler.post(new Runnable(){public void run(){
+            try{
+                if(isDestroyed()||isFinishing())throw new IllegalStateException();
+                android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("image/png")
+                    .putExtra(android.content.Intent.EXTRA_LOCAL_ONLY,true)
+                    .putExtra(android.content.Intent.EXTRA_TITLE,name);
+                pendingCard=file.getName();
+                startActivityForResult(intent,SAVE_PNG);
+            }catch(RuntimeException e){pendingCard=null;file.delete();saveResult("error");}
+        }});
+    }
+    private void finishDocument(final Uri uri){
+        String pending=pendingCard;
+        pendingCard=null;
+        if(pending==null){saveResult("error");return;}
+        final File file=new File(getCacheDir(),pending);
+        new Thread(new Runnable(){public void run(){
+            String status="cancel";
+            try{
+                if(uri!=null){
+                    if(!"content".equals(uri.getScheme()))throw new IOException();
+                    try(InputStream in=new FileInputStream(file);OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                        if(out==null)throw new IOException();
+                        byte[] buffer=new byte[16384];
+                        int n;
+                        while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+                    }
+                    status="saved";
+                }
+            }catch(Exception e){status="error";}
+            finally{file.delete();saveResult(status);}
+        }}).start();
+    }
     public final class Bridge {
         @JavascriptInterface public boolean installUpdate(String url){return updater.start(url);}
+        @JavascriptInterface public boolean saveCard(final String png){
+            if(png==null||png.length()>12000000||!png.startsWith("iVBORw0KGgo")||!savingCard.compareAndSet(false,true))return false;
+            new Thread(new Runnable(){public void run(){
+                try{
+                    byte[] image=android.util.Base64.decode(png,android.util.Base64.NO_WRAP);
+                    String name="Weather-"+new java.text.SimpleDateFormat("yyyyMMdd-HHmmss-SSS",java.util.Locale.US).format(new java.util.Date())+".png";
+                    if(Build.VERSION.SDK_INT>=29){
+                        saveToPictures(name,image);
+                        saveResult("pictures");
+                    }else chooseDestination(name,image);
+                }catch(Exception e){saveResult("error");}
+            }}).start();
+            return true;
+        }
         @JavascriptInterface public boolean shareCard(String png){
             if(png==null||png.length()>12000000||!png.startsWith("iVBORw0KGgo"))return false;
             try{

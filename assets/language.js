@@ -1,7 +1,14 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
- 'Current Date':'Päivämäärä','Weekly Dates':'Näytä päivämäärät',
+ 'Save Image':'Tallenna kuva','Saving…':'Tallennetaan…','Saved':'Tallennettu',
+ 'Could not save the image. Check available storage and try again.':'Kuvan tallennus epäonnistui. Tarkista vapaa tila ja yritä uudelleen.',
+ 'Choose on Map':'Valitse kartalta','Map location':'Karttasijainti','Save Location':'Tallenna sijainti',
+ 'Tap or drag the map to position the pin.':'Siirrä merkkiä napauttamalla tai vetämällä karttaa.',
+ 'Return to starting point':'Palaa lähtöpisteeseen','Name this location':'Anna sijainnille nimi',
+ 'Map unavailable. Check your connection.':'Karttaa ei voi ladata. Tarkista verkkoyhteys.',
+ 'Retry Map':'Yritä uudelleen',
+ "Today's Date":'Tämän päivän päivämäärä','Show Location':'Näytä sijainti','Weekly Dates':'Näytä päivämäärät',
  'Show Clock Times':'Näytä kellonajat','Gold Detail Icons':'Kultaiset kuvakkeet',
  'Weather Details':'Sään tiedot','Card Background':'Kortin tausta','Weather Provider':'Säätietojen lähde',
  'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Classic':'Klassinen','Eclipse':'Pimennys','Alpine':'Vuoret',
@@ -21,7 +28,7 @@ const finnish={
  'Accent Icons':'Korostusväriset kuvakkeet','High':'Ylin','Low':'Alin',
  'Use Home Screen Details':'Käytä etusivun tietoja',
  'Date':'Päiväys','Time':'Aika',
- 'Share Forecast':'Jaa ennuste','Share Image':'Jaa kuva','Main Forecast':'Pääennuste',
+ 'Share Forecast':'Jaa ennuste','Share':'Jaa','Main Forecast':'Pääennuste',
  'Location Name':'Paikan nimi','Choose Days':'Valitse päivät','All Days':'Kaikki päivät','Clear Days':'Poista valinnat',
  '6 Hours':'6 tuntia','12 Hours':'12 tuntia','Off':'Pois','Forecast image':'Ennustekuva',
  'Select a forecast or a day.':'Valitse ennuste tai päivä.','Unable to share the image.':'Kuvan jakaminen epäonnistui.',

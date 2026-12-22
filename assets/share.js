@@ -2,7 +2,35 @@
 (()=>{
  const preview=$('#cardPreview'),send=$('#sendCard'),message=$('#shareAction p');
  const gold='#F9B420',muted='#c4c4ca',white='#fafafa';
- let session,revision=0;
+ const save=$('#saveCard'),saveText=$('#saveCard span');
+ let session,revision=0,saving=false,saveTimer,saveRevision;
+ function saveLabel(){
+  clearTimeout(saveTimer);
+  save.classList.remove('saved');
+  save.disabled=send.disabled||saving;
+  saveText.textContent=tr(saving?'Saving…':'Save Image');
+ }
+ window.cardSaved=status=>{
+  saving=false;
+  saveLabel();
+  if(!session||revision!==saveRevision||status==='cancel')return;
+  if(status==='error'){
+   message.textContent=tr('Could not save the image. Check available storage and try again.');
+   return;
+  }
+  save.classList.add('saved');
+  saveText.textContent=tr('Saved');
+  save.disabled=true;
+  saveTimer=setTimeout(saveLabel,1800);
+ };
+ save.onclick=()=>{
+  if(save.disabled||send.disabled||saving)return;
+  message.textContent='';
+  saving=true;saveRevision=revision;saveLabel();
+  try{
+   if(!window.Solis?.saveCard(preview.src.split(',')[1]))window.cardSaved('error');
+  }catch{window.cardSaved('error')}
+ };
  const artwork=new Map();
  // Reuse the bundled weather symbols and gradients without loading remote images.
  function weatherIcon(condition){
@@ -469,7 +497,7 @@
   store.shareLayout=JSON.stringify({name,main,style:s.style,localTime:$("#includeLocalTime").checked,hours:s.hours,days:[...s.days],fields:[...s.selected]});
   const days=s.data.days.filter((_,i)=>s.days.has(i));
   const hours=s.data.hours.slice(s.start,s.start+s.hours);
-  send.disabled=true;message.textContent='';
+  send.disabled=true;saveLabel();message.textContent='';
   $('#allDays').textContent=tr(days.length?'Clear Days':'All Days');
   if(!main&&!days.length&&!hours.length){
    clearPreviewMotion();space.hidden=true;preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
@@ -492,7 +520,7 @@
    ready.src=uri;
    if(ready.decode)await ready.decode();
    if(token!==revision)return;
-   displayCard(uri);send.disabled=false;
+   displayCard(uri);send.disabled=false;saveLabel();
   }catch(error){if(token===revision){space.hidden=true;preview.hidden=true;shareFailed();console.error(error)}}
  }
  function chip(label,active,select){
@@ -539,7 +567,7 @@
   }
  };
  const shareLabels={
-  Date:'Current Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
+  Date:"Today's Date",WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
   Source:'Weather Provider',Icons:'Gold Detail Icons'
  };
  const shareOptions=Object.keys(shareLabels);
@@ -623,7 +651,7 @@
   const sample=document.createElement('small');
   sample.textContent=fullDate(data.days[0].date).slice(0,5);
   $('#shareWeeklyDatesTitle').append(sample);
-  $('#shareNameTitle').textContent=tr('Location');
+  $('#shareNameTitle').textContent=tr('Show Location');
   $('#shareMainTitle').textContent=tr('Main Forecast');
   $('#shareHoursTitle').textContent=tr('Hourly Forecast');
   $('#shareDaysTitle').textContent=tr('Choose Days');
@@ -633,7 +661,7 @@
   })));
   updateDays();
   setupDetails();preview.alt=tr('Forecast image');preview.hidden=true;
-  send.textContent=tr('Share Image');
+  send.replaceChildren($('#share svg').cloneNode(true),tr('Share'));
   openPanel(false,true);refresh();
  };
  window.syncShareClock=()=>{
