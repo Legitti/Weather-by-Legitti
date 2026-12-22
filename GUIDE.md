@@ -1,6 +1,6 @@
-# Weather by Legitti 2.5
+# Weather by Legitti 2.52
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.52/Weather-by-Legitti-2.52.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -40,17 +40,17 @@ When a place is in another time zone, switch on **Local Time** in **Settings →
 
 ## Share a forecast
 
-Choose a **Card Style** to preview Classic, Black, Eclipse or Alpine. The app remembers your choice.
+Choose a **Card Background** to preview Classic, Black, Eclipse or Alpine. The app remembers your choice.
 
-Tap the share icon beside Refresh to preview a PNG. Tap the preview to enlarge it. Pinch or use the plus and minus buttons to zoom, drag to pan, and tap the percentage to fit the full card. Close the viewer or press Back to resume editing. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
+Tap the share icon beside Refresh to preview a PNG. Tap the preview to enlarge it. Pinch or use the plus and minus buttons to zoom, drag to pan, and tap the percentage to fit the full card. Close the viewer or press Back to resume editing. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Weather Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Gold Detail Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
 
-Select an hour before sharing to show its local forecast time beside the weekday on main or hourly cards. **Now** and weekly-only cards omit the time. **Hourly Times** controls the hourly row labels independently. Turn off **Date** to hide calendar dates. Turn off **Hourly Times** to replace hourly clock times with offsets. You can select **Sunrise** and **Sunset** independently in **Forecast Details**. Turn off **Weather Source** to hide the provider and center the Weather by Legitti credit.
+Select an hour before sharing to show its local forecast time beside the weekday, even on a weekly-only card. Choose **Now** to omit that time. **Current Date** controls the header badge. **Weekly Dates** controls dates under weekdays. Turn off **Show Clock Times** to use offsets in the hourly rows. Turn off **Weather Provider** to hide the provider and center the Weather by Legitti credit.
 
 Tap **Share Image** to choose an Android app. The picture is rendered locally and includes the place label only if enabled. No coordinates or API keys are attached. A temporary copy stays in the app cache. Sharing again clears copies older than a day.
 
 ## Settings
 
-The menu below the general preferences keeps one section expanded at a time. Open **Home Screen Details** below **Widget Settings** to choose which readings appear below the current conditions. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide their icons, including in hourly previews. This setting is independent of **Accent Icons** in Share Forecast. With two or more selected, tap **Reorder** to see just those readings. Drag a handle or tap it for arrows, then tap **Done**. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
+The menu below the general preferences keeps one section expanded at a time. Open **Home Screen Details** below **Widget Settings** to choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide their icons, including in hourly previews. This setting is independent of **Gold Detail Icons** in Share Forecast. With two or more selected, tap **Reorder** to see just those readings. Drag a handle or tap it for arrows, then tap **Done**. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
 - **Language** switches between English and Suomi. Finnish day length uses Finnish hour and minute forms.
 - **Font** defaults to bundled Comfortaa. Select Device to use your system font in the app.
@@ -69,6 +69,8 @@ The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-const
 Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
 
 Open Settings → Widget Settings to preview a 4 × 1 widget using the current forecast over a sample wallpaper. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Temperature text can be white or gold independently. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, sunrise, sunset, both solar times, feels-like temperature or humidity. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+
+**Accent Icons** highlights the location pin and adds gold icons to Extra Information and Wind Speed. The main weather symbol keeps its original colors.
 
 **Apply to all widgets** saves these choices for existing and future widgets on this device. **Reset** previews the defaults. Apply to confirm them, or close the editor to discard changes. The launcher controls the final size. Narrow layouts may omit extra information, and a stale forecast can display a refresh reminder.
 
@@ -101,4 +103,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.5.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.52.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

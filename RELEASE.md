@@ -1,24 +1,25 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk)** · Android 8.0 or later
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.52/Weather-by-Legitti-2.52.apk)** · Android 8.0 or later
 
-**Upgrading from v2.47?** Download the APK here and open it to update in place. The older update checker reads v2.5 as an earlier version. Keep the existing app installed to preserve your settings and saved locations.
+If you use v2.53–v2.58 BETA, download and install this APK over your existing app. Those betas may skip the update prompt. Android recognizes this release as a newer build and keeps your saved locations and settings.
 
-## What's new since v2.47
+## What's new since v2.5
 
-- **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
-- Choose **Classic**, **Black**, **Eclipse** or **Alpine** in Share Forecast. Eclipse places the weather icon above a gold horizon.
-- In **Widget Settings → Extra Information**, choose sunrise, sunset, both times, humidity or feels-like temperature. Settings sections close when you leave, and the back gesture returns to Settings from the widget editor.
-- Saved locations show only the moves you can make. The first location can move down and the last can move up.
+- **Cloudy** replaces Overcast in English across the app, shared forecasts and the widget. Partly cloudy and the Finnish forecast labels stay the same.
+- **Share Forecast** opens with the background choices below the preview. Tall cards reserve their space as they load. Weather Details fits up to four readings per row when there’s room.
+- **Current Date** and **Weekly Dates** work independently. The weekday stays in place when you hide the calendar badge. A selected hour stays visible even on a weekly-only card.
+- Turn on **Show °C or °F** in Home Screen Details to show the unit beside the temperature.
+- In **Widget Settings**, Accent Icons adds gold symbols to Extra Information and Wind Speed while keeping the main weather icon’s original colors.
 
-<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.5/docs/images/eclipse-25.png" width="300" alt="Eclipse forecast with a gold horizon behind the cloud and a local clock">
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.52/docs/images/cloudy-252.png" width="320" alt="Cloudy forecast with a calendar badge, four readings and weekly temperature ranges">
 
 ## Suomeksi
 
-Paikallisaika näkyy aloitusnäytön ja ennustekuvan asetuksissa vain, kun sijainti on eri aikavyöhykkeellä. Valitse ennustekuvalle yksi neljästä tyylistä. Pienoissovelluksessa voit näyttää esimerkiksi auringonnousun ja -laskun. Tallennettujen sijaintien järjestämisessä näkyvät vain käytettävissä olevat nuolet.
+Englanninkielinen säätila on nyt Cloudy. Suomenkielinen nimi on edelleen Pilvistä. Ennustekuvan otsikon ja viikkoennusteen päivämäärät voi näyttää erikseen. Valittu kellonaika pysyy näkyvissä. Aloitusnäytöllä voi näyttää lämpötilan yksikön. Pienoissovelluksen lisätiedoissa ja tuulen nopeuden vieressä voi käyttää kultaisia kuvakkeita.
 
-Jos käytät versiota 2.47, lataa APK tästä ja asenna se nykyisen sovelluksen päälle. Vanha päivitystarkistus ei tunnista versiota 2.5 uudemmaksi.
+Jos käytät beetaversiota 2.53–2.58, asenna APK nykyisen sovelluksen päälle.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.5/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.5/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.52/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.52/docs/CHANGELOG.md)
 
 **APK SHA-256**
 
-`311964f8ccae8dc03ba950db06972a6cdce61b391d01cddc9063501448d3f0df`
+`93d73ea8f2eba3a633865dd68e5b54f7d109fc46402390b9d527b9f2229afea7`

@@ -30,7 +30,7 @@ fn sky(code: &V, day: bool) -> V {
             }
         }
         Some(1 | 2) => ("Partly cloudy", if day { "part" } else { "night" }),
-        Some(3) => ("Overcast", "cloud"),
+        Some(3) => ("Cloudy", "cloud"),
         Some(45 | 48) => ("Fog", "fog"),
         Some(56 | 57) => ("Freezing drizzle", "rain"),
         Some(66 | 67) => ("Freezing rain", "rain"),

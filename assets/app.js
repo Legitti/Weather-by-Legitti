@@ -322,6 +322,14 @@ function fieldTitle(id){
 function mainControls(){
  const list=$('#mainChoices'),order=$('#orderMain');
  $('#mainTitle').textContent=tr('Home Screen Details');
+ $('#homeUnitRow span').textContent=tr('Show °C or °F');
+ $('#homeUnitRow').hidden=ordering;
+ const unit=$('#homeUnit');
+ unit.checked=store.homeUnit==='on';
+ unit.onchange=()=>{
+  store.homeUnit=unit.checked?'on':'off';
+  saveMain();
+ };
  $('#homeIconsRow span').textContent=tr('Show Icons');
  $('#homeIconsRow').hidden=ordering;
  const icons=$('#homeIcons');
@@ -378,7 +386,7 @@ function mainControls(){
  reset.textContent=tr('Restore Defaults');
  reset.onclick=()=>{
   ordering=false;fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
-  delete store.homeIcons;selectedFields=new Set(defaults);saveMain();redraw();
+  delete store.homeUnit;delete store.homeIcons;selectedFields=new Set(defaults);saveMain();redraw();
  };
 }
 function pressureText(value){
@@ -457,10 +465,14 @@ function mainReadings(model){
   return `<span class="${cls}" data-field="${id}" title="${tr(label)}">${prefix}${value}</span>`;
  }).join('');
 }
+function heroTemperature(temp){
+ if(store.homeUnit!=='on'||temp==null)return deg(temp);
+ return temp+'<span class="heroUnit">°'+(f?'F':'C')+'</span>';
+}
 function heroContent(model){
  const {sky:condition,temp}=model,d=model.days[0];
  return `<div class="forecastTime"><small class="weekday">${weekday(d.date,'long')}</small>${previewIndex<0?'':`<time>${time(model.time)}</time><button class="returnNow" id="backNow"><span>${icon('clock',12)} ${tr('Now')}</span></button>`}</div>
- <div><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
+ <div><div class="big${store.homeUnit==='on'&&String(temp).length>=3?' longTemp':''}">${heroTemperature(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
  <div class="pair">${mainReadings(model)}</div>`;
 }
 function crossfadeHour(hero,model){

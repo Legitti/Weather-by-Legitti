@@ -211,7 +211,7 @@ public class Main extends Activity {
                 org.json.JSONObject o=new org.json.JSONObject(style);
                 if(!o.getString("background").matches("clear|smoke|black|gold")||
                    !o.getString("detail").matches("tomorrow|current|range|sunrise|sunset|solar|feels|humidity|none"))return false;
-                for(String k:new String[]{"gold","unit","location","symbol","wind"})o.getBoolean(k);
+                for(String k:new String[]{"gold","unit","location","symbol","wind","accentIcons"})o.getBoolean(k);
                 if(!WeatherWidget.prefs(Main.this).edit().putString("style",o.toString()).commit())return false;
             }catch(org.json.JSONException e){return false;}
             handler.post(new Runnable(){

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const editor=$('#editor'),sample=$('#widgetSample'),controls=$('#widgetControls');
- const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,wind:false};
+ const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,accentIcons:false,wind:false};
  let draft,confirmation,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow;
  // Read native preferences and compute the outlook once, outside the normal tap path.
  function prepare(){
@@ -29,37 +29,43 @@
   ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['sunrise','Sunrise'],['sunset','Sunset'],
    ['solar','Sunrise & Sunset'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
  ];
- const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['unit','Show °C or °F']];
+ const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['accentIcons','Accent Icons'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
   if(draft.detail==='range')return '↑ '+deg(data.days[0].max)+'  ↓ '+deg(data.days[0].min);
   const day=data.days[0];
   switch(draft.detail){
-   case 'sunrise':return tr('Sunrise')+' '+time(day.rise);
-   case 'sunset':return tr('Sunset')+' '+time(day.set);
+   case 'sunrise':return (draft.accentIcons?'↑ ':tr('Sunrise')+' ')+time(day.rise);
+   case 'sunset':return (draft.accentIcons?'↓ ':tr('Sunset')+' ')+time(day.set);
    case 'solar':return '↑ '+time(day.rise)+'\n↓ '+time(day.set);
    case 'feels':return tr('Feels Like')+' '+deg(data.feels);
-   case 'humidity':return tr('Humidity')+' '+(data.humidity==null?'—':data.humidity+'%');
+   case 'humidity':return (draft.accentIcons?'':tr('Humidity')+' ')+(data.humidity==null?'—':data.humidity+'%');
   }
   return tomorrow;
  }
+ const detailSymbols={tomorrow:'calendar',current:'cloud',range:'thermometer',feels:'thermometer',
+  sunrise:'sun',sunset:'sun',solar:'sun',humidity:'drop'};
+ function addLine(text,symbol,cls=''){
+  const line=document.createElement('div'),label=document.createElement('span');
+  line.className=cls;
+  if(draft.accentIcons&&symbol)line.innerHTML=icon(symbol,13);
+  label.textContent=text;
+  line.append(label);
+  sample.querySelector('.extra').append(line);
+ }
  function preview(){
   sample.className=draft.background;
-  sample.innerHTML=(draft.symbol?sky(data?.sky||['Overcast','cloud'],62):'')+
+  sample.classList.toggle('accentIcons',draft.accentIcons);
+  sample.innerHTML=(draft.symbol?sky(data?.sky||['Cloudy','cloud'],62):'')+
    '<div><b></b>'+(draft.location?'<small>'+icon('pin',11)+'<span></span></small>':'')+'</div>'+
    (draft.detail!=='none'||draft.wind?'<div class="extra"></div>':'');
   const temp=sample.querySelector('b');
   temp.textContent=deg(data?.temp)+(draft.unit&&data?(f?'F':'C'):'');
   temp.style.color=draft.gold?'var(--gold)':'white';
   if(draft.location)sample.querySelector('span').textContent=shortName(place);
-  if(draft.detail!=='none')sample.querySelector('.extra').textContent=detail();
-  if(draft.wind){
-   const line=document.createElement('div');
-   line.className='windLine';
-   line.textContent=tr('Wind')+' '+speed(data?.wind);
-   sample.querySelector('.extra').append(line);
-  }
+  if(draft.detail!=='none')addLine(detail(),detailSymbols[draft.detail]);
+  if(draft.wind)addLine((draft.accentIcons?'':tr('Wind')+' ')+speed(data?.wind),'wind','windLine');
   $('#editorError').textContent='';
  }
  function updateDropdown(){

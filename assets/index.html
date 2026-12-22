@@ -58,8 +58,15 @@
 <div id="shareBody" hidden>
 <img id="cardPreview" alt="" role="button" tabindex="0" aria-haspopup="dialog" draggable="false">
 <div id="shareList"><div class="shareSheet">
+<article id="styleOptions">
+<b id="styleTitle"></b><div id="cardStyles" role="group" aria-labelledby="styleTitle"></div>
+</article>
 <article id="cardOptions">
 <label><b id="shareMainTitle"></b><input id="includeMain" type="checkbox" role="switch" checked></label>
+<label><span id="shareDateTitle"></span><input id="includeDate" type="checkbox" role="switch" checked></label>
+<label><span id="shareNameTitle"></span><input id="includeName" type="checkbox" role="switch" checked></label>
+<label><span id="shareSourceTitle"></span><input id="includeSource" type="checkbox" role="switch" checked></label>
+<label id="localTimeRow"><span id="localTimeTitle"></span><input id="includeLocalTime" type="checkbox" role="switch"></label>
 <details id="shareDetails">
 <summary><b></b><small></small></summary>
 <label><span id="shareIconsTitle"></span><input id="includeIcons" type="checkbox" role="switch" checked></label>
@@ -67,18 +74,11 @@
 <button id="resetShareFields"></button>
 </details>
 </article>
-<article id="styleOptions">
-<b id="styleTitle"></b><div id="cardStyles" role="group" aria-labelledby="styleTitle"></div>
-</article>
-<article id="stampOptions">
-<label id="localTimeRow"><span id="localTimeTitle"></span><input id="includeLocalTime" type="checkbox" role="switch"></label>
-<label><span id="shareNameTitle"></span><input id="includeName" type="checkbox" role="switch" checked></label>
-<label><span id="shareDateTitle"></span><input id="includeDate" type="checkbox" role="switch" checked></label>
+<article id="forecastOptions"><b id="shareHoursTitle"></b><div id="shareHours" role="group" aria-labelledby="shareHoursTitle"></div>
 <label><span id="shareTimeTitle"></span><input id="includeTime" type="checkbox" role="switch" checked></label>
-<label><span id="shareSourceTitle"></span><input id="includeSource" type="checkbox" role="switch" checked></label>
-</article><article id="forecastOptions"><b id="shareHoursTitle"></b><div id="shareHours" role="group" aria-labelledby="shareHoursTitle"></div>
 <div class="daysHeading"><b id="shareDaysTitle"></b><button id="allDays"></button></div>
 <div id="shareDays" role="group" aria-labelledby="shareDaysTitle"></div>
+<label><span id="shareWeeklyDatesTitle"></span><input id="includeWeeklyDates" type="checkbox" role="switch" checked></label>
 </article>
 </div>
 </div>
@@ -96,7 +96,7 @@
 <button id="editWidget" aria-haspopup="dialog"></button>
 <div class="fold" id="mainCard"><details>
 <summary><span><b id="mainTitle"></b><small></small></span></summary>
-<div class="foldBody"><p id="detailsHelp"></p><label id="homeIconsRow"><span></span><input id="homeIcons" type="checkbox" role="switch" checked></label><div id="mainChoices"></div><div id="readingActions"><button id="orderMain"></button><button id="resetMain"></button></div></div>
+<div class="foldBody"><p id="detailsHelp"></p><label id="homeUnitRow"><span></span><input id="homeUnit" type="checkbox" role="switch"></label><label id="homeIconsRow"><span></span><input id="homeIcons" type="checkbox" role="switch" checked></label><div id="mainChoices"></div><div id="readingActions"><button id="orderMain"></button><button id="resetMain"></button></div></div>
 </details></div>
 <div class="fold" id="accessCard"><details>
 <summary><span><b id="accessTitle"></b><small></small></span></summary>

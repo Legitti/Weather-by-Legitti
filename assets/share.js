@@ -93,7 +93,7 @@
   ctx.strokeStyle='#F9B42088';ctx.lineWidth=1.5;ctx.stroke();
  }
  function styleChoices(){
-  $('#styleTitle').textContent=tr('Card Style');
+  $('#styleTitle').textContent=tr('Card Background');
   $('#cardStyles').replaceChildren(...styles.map(style=>{
    const button=chip(tr(style),style===session.style,()=>{
     session.style=style;
@@ -109,10 +109,61 @@
    return button;
   }));
  }
- function picture(s,hours,days,main,name,showSource){
+ const measure=document.createElement('canvas').getContext('2d');
+ function detailRows(s,fields){
+  const icons=$('#includeIcons').checked;
+  const items=fields.map(([label,value,id])=>{
+   const symbols=[];
+   function add(key,size,left=0){
+    const symbol=$('#fa-'+key),box=symbol.viewBox.baseVal;
+    const scale=size/Math.max(box.width,box.height);
+    symbols.push({symbol,box,scale,left});
+    return left+box.width*scale+5;
+   }
+   let offset=0;
+   if(icons){
+    if(id==='rise'||id==='set'){
+     add('sun',13);
+     offset=add(id==='rise'?'high':'low',10,14);
+    }else{
+     const key=id==='high'||id==='low'?id:id==='rain'?
+      precipitation(s.model===s.data?s.data.hours[s.data.start]:s.model).symbol:mainFields[id][1];
+     offset=add(key,14);
+    }
+   }
+   measure.font='500 10px Comfortaa, sans-serif';
+   const title=measure.measureText(label).width;
+   measure.font='700 13px Comfortaa, sans-serif';
+   const min=Math.ceil(Math.max(title,offset+measure.measureText(value).width))+10;
+   return {label,value,symbols,offset,min};
+  });
+  // Choose the fewest rows, then balance their counts without changing field order.
+  const best=[{cost:0,rows:[]}];
+  for(let end=1;end<=items.length;end++){
+   let total=0;
+   for(let n=1;n<=Math.min(4,end);n++){
+    total+=items[end-n].min;
+    if(total>318&&n>1)break;
+    const prior=best[end-n],cost=prior.cost+100+n*n;
+    if(best[end]&&best[end].cost<cost)continue;
+    const row=items.slice(end-n,end);
+    // Keep equal columns where possible and give wider values extra room.
+    let remaining=318;
+    const widest=[...row].sort((a,b)=>b.min-a.min);
+    const widths=new Map();
+    widest.forEach((item,i)=>{
+     const width=Math.min(remaining,Math.max(item.min,remaining/(n-i)));
+     widths.set(item,width);
+     remaining-=width;
+    });
+    best[end]={cost,rows:[...prior.rows,row.map(item=>({...item,width:widths.get(item)}))]};
+   }
+  }
+  return best[items.length].rows;
+ }
+ // The first layout and the PNG must agree before fonts and icons finish loading.
+ function cardLayout(s,hours,days,main){
   const {model}=s;
-  const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
-  const showIcons=$('#includeIcons').checked;
   const fields=[];
   for(const field of s.fields){
    const id=field[2];
@@ -121,10 +172,18 @@
     fields.push([tr('High'),deg(model.days[0].max),'high'],[tr('Low'),deg(model.days[0].min),'low']);
    }else fields.push(field);
   }
-  const hero=main?(fields.length?149:151)+Math.ceil(fields.length/3)*36:0;
+  const rows=main?detailRows(s,fields):[];
+  const hero=main?(fields.length?149:151)+rows.length*36:0;
   const strip=hours.length?42+Math.ceil(hours.length/6)*93:0;
   const week=days.length?44+days.length*43:0;
   const height=72+hero+strip+week+44;
+  return {rows,hero,strip,week,height};
+ }
+ function picture(s,hours,days,main,name,showSource){
+  const {model}=s;
+  const showWeeklyDates=$('#includeWeeklyDates').checked;
+  const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
+  const {rows,hero,strip,week,height}=s.layout;
   const canvas=document.createElement('canvas');
   canvas.width=1080;canvas.height=height*3;
   const ctx=canvas.getContext('2d');
@@ -168,42 +227,60 @@
   }
   paintCard(ctx,s,main,height);
   const local=$('#includeLocalTime').checked?s.local:'';
-  const selectedHour=model!==s.data&&(main||hours.length>0);
+  const selectedHour=s.start!==s.data.start;
   const stamp=selectedHour?model.time.slice(0,10):s.data.days[0].date;
   const clock=selectedHour?time(model.time):'';
   const dayName=weekday(stamp,'long');
   const unit='°'+(f?'F':'C');
-  // Keep the date next to its weekday and give the place a full line.
+  // Reserve the right edge for the calendar so switching days keeps it aligned.
   const showUnit=!main&&!showSource;
   const baseline=name||local?37:46;
-  const date=showDate?fullDate(stamp):'';
+  const date=fullDate(stamp);
   const face=size=>'700 '+size+'px Comfortaa, sans-serif';
-  ctx.font=face(13);
-  const right=showUnit?305:337;
-  const clockWidth=clock?ctx.measureText(clock).width+30:0;
-  const available=right-23-clockWidth-(date?ctx.measureText(date).width+26:0);
-  let daySize=(name?24:27)+(showDate?0:3);
-  ctx.font=face(daySize);
-  while(daySize>16&&ctx.measureText(dayName).width>available)ctx.font=face(--daySize);
-  text(dayName,22,baseline,daySize,white,'left',available,700);
-  if(date){
-   const end=22+Math.min(available,ctx.measureText(dayName).width);
-   ctx.beginPath();
-   ctx.arc(end+12,baseline-7,2,0,Math.PI*2);
-   ctx.fillStyle=gold;ctx.fill();
-   text(date,end+24,baseline-2,13,gold,'left',100,700);
-  }
-  if(clock){
-   const symbol=$('#fa-clock'),scale=13/symbol.viewBox.baseVal.height;
+  function headerIcon(id,x,cy,size){
+   const symbol=$('#fa-'+id),scale=size/symbol.viewBox.baseVal.height;
    ctx.save();
-   ctx.translate(right-clockWidth+11,baseline-14);
+   ctx.translate(x,cy-size/2);
    ctx.scale(scale,scale);
    ctx.fillStyle=gold;
    ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')));
    ctx.restore();
-   text(clock,right,baseline-2,13,white,'right',clockWidth-25,700);
   }
-  if(showUnit)text(unit,337,baseline-2,13,muted,'right',26,700);
+  const cy=baseline-9;
+  let right=337;
+  if(showUnit){
+   text(unit,right,cy+5,13,muted,'right',26,700);
+   right-=32;
+  }
+  // Reserve the same badge width in both states so the weekday and hour stay fixed.
+  ctx.font=face(13);
+  const width=Math.ceil(ctx.measureText(date).width)+43;
+  const badgeLeft=right-width;
+  if(showDate){
+   const left=badgeLeft;
+   ctx.beginPath();
+   ctx.arc(left+15,cy,15,Math.PI/2,Math.PI*1.5);
+   ctx.arc(right-15,cy,15,-Math.PI/2,Math.PI/2);
+   ctx.closePath();
+   ctx.fillStyle='#F9B42012';ctx.fill();
+   ctx.strokeStyle='#F9B42077';ctx.lineWidth=.8;ctx.stroke();
+   headerIcon('calendar',left+11,cy,14);
+   text(date,right-11,cy+5,13,gold,'right',width-42,700);
+  }
+  right=badgeLeft-12;
+  ctx.font=face(12);
+  const clockWidth=clock?Math.ceil(ctx.measureText(clock).width)+18:0;
+  const available=right-22-(clock?clockWidth+9:0);
+  let daySize=name||local?25:28;
+  ctx.font=face(daySize);
+  while(daySize>15&&ctx.measureText(dayName).width>available)ctx.font=face(--daySize);
+  const dayWidth=Math.min(available,ctx.measureText(dayName).width);
+  text(dayName,22,cy+daySize*.36,daySize,white,'left',available,700);
+  if(clock){
+   const x=22+dayWidth+9;
+   headerIcon('clock',x,cy,13);
+   text(clock,x+18,cy+4.5,12,white,'left',clockWidth-18,700);
+  }
   let localWidth=0;
   if(local){
    if(s.style==='Eclipse'){
@@ -241,39 +318,23 @@
    text(deg(model.temp)+(f?'F':'C'),20,155,60,white,'left',182,500);
    mark(model.sky,271,131,144);
    text(tr(model.sky[0]),23,197,19,white,'left',310,700);
-   function glyph(key,x,cy,size){
-    const symbol=$('#fa-'+key),box=symbol.viewBox.baseVal;
-    const scale=size/Math.max(box.width,box.height);
-    ctx.save();
-    ctx.fillStyle=gold;
-    ctx.translate(x,cy-box.height*scale/2);
-    ctx.scale(scale,scale);
-    ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')),'evenodd');
-    ctx.restore();
-    return box.width*scale;
-   }
-   function detailIcon(id,x,cy){
-    if(id==='rise'||id==='set'){
-     glyph('sun',x,cy,13);
-     return 14+glyph(id==='rise'?'high':'low',x+14,cy,10);
-    }
-    const key=id==='high'||id==='low'?id:
-     id==='rain'?precipitation(model===s.data?s.data.hours[s.data.start]:model).symbol:mainFields[id][1];
-    return glyph(key,x,cy,14);
-   }
-   // Distribute remaining readings evenly, e.g. four readings form two pairs.
-   const rows=Math.ceil(fields.length/3);
-   let index=0;
-   for(let row=0;row<rows;row++){
-    const count=Math.ceil((fields.length-index)/(rows-row)),width=318/count;
-    for(let col=0;col<count;col++){
-     const [label,value,id]=fields[index++];
-     const x=23+col*width,top=223+row*36;
+   rows.forEach((row,index)=>{
+    const top=223+index*36;
+    let x=23;
+    for(const {label,value,width,symbols,offset} of row){
      text(label,x,top,10,muted,'left',width-9);
-     const offset=showIcons?detailIcon(id,x,top+12)+5:0;
+     for(const {symbol,box,scale,left} of symbols){
+      ctx.save();
+      ctx.fillStyle=gold;
+      ctx.translate(x+left,top+12-box.height*scale/2);
+      ctx.scale(scale,scale);
+      ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')),'evenodd');
+      ctx.restore();
+     }
      text(value,x+offset,top+17,13,white,'left',width-9-offset,700);
+     x+=width;
     }
-   }
+   });
    y+=hero;
   }
   if(hours.length){
@@ -320,7 +381,7 @@
    }
    days.forEach((v,i)=>{
     const top=y+54+i*43;
-    if(showDate){
+    if(showWeeklyDates){
      text(weekday(v.date,'short'),23,top-1,13,white,'left',70,700);
      text(fullDate(v.date).slice(0,5),23,top+13,10,muted);
     }else text(weekday(v.date,'short'),23,top+5,16,white,'left',70,700);
@@ -358,6 +419,12 @@
  }
  window.shareFailed=()=>{message.textContent=tr('Unable to share the image.')};
  // Decode first so only the newest, complete PNG enters the transition.
+ // An empty canvas supplies intrinsic dimensions without loading an image.
+ const space=document.createElement('canvas');
+ space.id='cardSpace';
+ space.setAttribute('aria-hidden','true');
+ space.hidden=true;
+ preview.before(space);
  let previousCard,previewMotion,listMotion;
  function clearPreviewMotion(){
   previousCard?.remove();previousCard=null;
@@ -378,15 +445,19 @@
    const fade=transition(copy,[{opacity:1},{opacity:0}],145);
    if(fade)fade.onfinish=()=>copy.remove();else copy.remove();
   }
-  preview.src=uri;preview.hidden=false;
+  preview.src=uri;preview.hidden=false;space.hidden=true;
   if(!smooth)return;
+  if(!old){
+   previewMotion=transition(preview,[{opacity:0},{opacity:1}],160);
+   return;
+  }
   const next=preview.getBoundingClientRect();
-  const start=old&&next.width?Math.min(1.05,Math.max(.94,old.width/next.width)):.97;
+  const start=next.width?Math.min(1.05,Math.max(.94,old.width/next.width)):.97;
   previewMotion=transition(preview,[
    {opacity:0,transform:'scale('+start+')'},{opacity:1,transform:'scale(1)'}
   ],165);
   const delta=listTop-list.getBoundingClientRect().top;
-  if(old&&Math.abs(delta)>1)listMotion=transition(list,[
+  if(Math.abs(delta)>1)listMotion=transition(list,[
    {transform:'translateY('+delta+'px)'},{transform:'translateY(0)'}
   ],170);
  }
@@ -401,12 +472,20 @@
   send.disabled=true;message.textContent='';
   $('#allDays').textContent=tr(days.length?'Clear Days':'All Days');
   if(!main&&!days.length&&!hours.length){
-   clearPreviewMotion();preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
+   clearPreviewMotion();space.hidden=true;preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
+  }
+  const fontsReady=document.fonts.check('700 13px Comfortaa')&&document.fonts.check('500 10px Comfortaa');
+  s.layout=cardLayout(s,hours,days,main);
+  if(preview.hidden){
+   space.width=1080;
+   space.height=s.layout.height*3;
+   space.hidden=false;
   }
   try{
    await Promise.all([document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
     ...[...(main?[s.model]:[]),...hours,...days].map(async v=>s.icons.set(v.sky,await weatherIcon(v.sky)))]);
    if(token!==revision)return;
+   if(!fontsReady)s.layout=cardLayout(s,hours,days,main);
    const uri=await picture(s,hours,days,main,name,showSource);
    if(token!==revision)return;
    const ready=new Image();
@@ -414,7 +493,7 @@
    if(ready.decode)await ready.decode();
    if(token!==revision)return;
    displayCard(uri);send.disabled=false;
-  }catch(error){if(token===revision){preview.hidden=true;shareFailed();console.error(error)}}
+  }catch(error){if(token===revision){space.hidden=true;preview.hidden=true;shareFailed();console.error(error)}}
  }
  function chip(label,active,select){
   const button=document.createElement('button');
@@ -459,7 +538,13 @@
    list.scrollBy({top:offset-32,behavior:motionAllowed()?'smooth':'auto'});
   }
  };
- const shareOptions=['Date','Time','Source','Icons'];
+ const shareLabels={
+  Date:'Current Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
+  Source:'Weather Provider',Icons:'Gold Detail Icons'
+ };
+ const shareOptions=Object.keys(shareLabels);
+ // Preserve the old shared date preference once, then save each switch separately.
+ if(store.shareWeeklyDates===undefined)store.shareWeeklyDates=store.shareDate||'on';
  for(const key of shareOptions){
   const input=$('#include'+key);
   input.onchange=()=>{
@@ -481,7 +566,7 @@
  function setupDetails(){
   const details=$('#shareDetails');
   details.open=false;
-  details.querySelector('b').textContent=tr('Forecast Details');
+  details.querySelector('b').textContent=tr('Weather Details');
   $('#resetShareFields').textContent=tr('Use Home Screen Details');
   $('#resetShareFields').onclick=()=>{
    session.selected=new Set(selectedFields);
@@ -533,12 +618,15 @@
   $('#includeName').checked=saved.name!==false;
   for(const key of shareOptions){
    $('#include'+key).checked=store['share'+key]!=='off';
-   $('#share'+key+'Title').textContent=tr(key==='Source'?'Weather Source':key==='Time'?'Hourly Times':key==='Icons'?'Accent Icons':key);
+   $('#share'+key+'Title').textContent=tr(shareLabels[key]);
   }
-  $('#shareNameTitle').textContent=tr('Location Name');
+  const sample=document.createElement('small');
+  sample.textContent=fullDate(data.days[0].date).slice(0,5);
+  $('#shareWeeklyDatesTitle').append(sample);
+  $('#shareNameTitle').textContent=tr('Location');
   $('#shareMainTitle').textContent=tr('Main Forecast');
   $('#shareHoursTitle').textContent=tr('Hourly Forecast');
-  $('#shareDaysTitle').textContent=tr('Weekly Forecast');
+  $('#shareDaysTitle').textContent=tr('Choose Days');
   $('#shareHours').replaceChildren(...[0,6,12].map(n=>chip(tr(n?n+' Hours':'Off'),n===session.hours,()=>{
    session.hours=n;
    [...$('#shareHours').children].forEach((el,i)=>el.setAttribute('aria-pressed',n===[0,6,12][i]));
@@ -562,7 +650,7 @@
  };
  new MutationObserver(()=>{
   if($('#panel').hidden&&session){
-   revision++;clearPreviewMotion();session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
+   revision++;clearPreviewMotion();space.hidden=true;session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
   }
  }).observe($('#panel'),{attributes:true,attributeFilter:['hidden']});
 })();

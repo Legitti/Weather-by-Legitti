@@ -1,0 +1,6 @@
+<!-- Font Awesome Free 6.7.2 by @fontawesome (https://fontawesome.com), Copyright 2024 Fonticons, Inc. Icons licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). SVG paths adapted for inline symbols and Android vectors. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="13dp" android:height="13dp" android:viewportWidth="24" android:viewportHeight="24">
+ <group android:translateX="4" android:translateY="0">
+  <path android:fillColor="#F9B420" android:fillType="evenOdd" android:pathData="M4 13V4a4 4 0 0 1 8 0v9a6 6 0 1 1-8 0Zm2 1V4a2 2 0 0 1 4 0v10l1 1a4 4 0 1 1-6 0Zm1 2V7h2v9a2.3 2.3 0 1 1-2 0Z"/>
+ </group>
+</vector>

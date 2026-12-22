@@ -66,6 +66,16 @@ public class WeatherWidget extends AppWidgetProvider {
         double v=f?t*1.8+32:t;
         return (v<0?-Math.round(-v):Math.round(v))+"°";
     }
+    static int detailIcon(String detail){
+        switch(detail){
+            case "tomorrow": return R.drawable.detail_calendar;
+            case "current": return R.drawable.detail_cloud;
+            case "range": case "feels": return R.drawable.detail_thermometer;
+            case "sunrise": case "sunset": case "solar": return R.drawable.detail_sun;
+            case "humidity": return R.drawable.detail_drop;
+            default: return 0;
+        }
+    }
     static String weather(int code,boolean day,boolean fi,RemoteViews v){
         int i=code==0?(day?0:1):code<=2?2:code==3?3:code<50?4:code<60?5:code<68?6:code<80?7:code<85?8:code<90?7:9;
         int[] icons={R.drawable.fa_sun,R.drawable.fa_moon,day?R.drawable.fa_part:R.drawable.fa_night,
@@ -82,7 +92,7 @@ public class WeatherWidget extends AppWidgetProvider {
         v.setImageViewResource(R.id.condition,drawable);
         if(code==68||code==69)return fi?"Räntää":"Sleet";
         String[] names=fi?new String[]{"Aurinkoista","Selkeä yö","Puolipilvistä","Pilvistä","Sumua","Tihkusadetta","Vesisadetta","Lumisadetta","Sadekuuroja","Ukkosta"}:
-            new String[]{"Sunny","Clear night","Partly cloudy","Overcast","Fog","Drizzle","Rain","Snow","Showers","Thunderstorms"};
+            new String[]{"Sunny","Clear night","Partly cloudy","Cloudy","Fog","Drizzle","Rain","Snow","Showers","Thunderstorms"};
         return names[i];
     }
     static void show(Context c,AppWidgetManager m,int id){
@@ -136,6 +146,9 @@ public class WeatherWidget extends AppWidgetProvider {
         v.setTextColor(R.id.temp,style.optBoolean("gold",false)?0xfff9b420:0xffffffff);
         v.setViewVisibility(tall?R.id.city:R.id.placeLine,style.optBoolean("location",true)?show:hide);
         v.setViewVisibility(R.id.condition,style.optBoolean("symbol",true)?show:hide);
+        boolean accent=style.optBoolean("accentIcons",false);
+        int tint=accent?0xfff9b420:0xffffffff;
+        if(!tall)v.setImageViewIcon(R.id.locationPin,android.graphics.drawable.Icon.createWithResource(c,R.drawable.fa_pin).setTint(tint));
         boolean room=tall||!narrow;
         boolean extra=room&&!"none".equals(detail);
         boolean wind=room&&style.optBoolean("wind",false);
@@ -144,6 +157,7 @@ public class WeatherWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.widgetWind,wind?show:hide);
         v.setTextViewText(R.id.widgetWind,"—");
         v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
+        int extraIcon=0;
         try {
             JSONObject data=new JSONObject(p.getString("raw",""));
             JSONObject now=data.getJSONObject("current"),daily=data.getJSONObject("daily");
@@ -164,17 +178,18 @@ public class WeatherWidget extends AppWidgetProvider {
                 message=Double.isNaN(high)||Double.isNaN(low)?"—":"↑ "+degree(high,f)+"   ↓ "+degree(low,f);
             }
             if(!old){
+                if(extra&&accent)extraIcon=detailIcon(detail);
                 boolean twelve=p.getBoolean("twelve",false);
                 switch(detail){
-                    case "sunrise": message=(fi?"Auringonnousu ":"Sunrise ")+solarTime(daily,"sunrise",twelve);break;
-                    case "sunset": message=(fi?"Auringonlasku ":"Sunset ")+solarTime(daily,"sunset",twelve);break;
+                    case "sunrise": message=(accent?"↑ ":fi?"Auringonnousu ":"Sunrise ")+solarTime(daily,"sunrise",twelve);break;
+                    case "sunset": message=(accent?"↓ ":fi?"Auringonlasku ":"Sunset ")+solarTime(daily,"sunset",twelve);break;
                     case "solar": message="↑ "+solarTime(daily,"sunrise",twelve)+"\n↓ "+solarTime(daily,"sunset",twelve);break;
                     case "feels":
                         double feels=now.optDouble("apparent_temperature");
                         message=(fi?"Tuntuu kuin ":"Feels like ")+(Double.isFinite(feels)?degree(feels,f):"—");break;
                     case "humidity":
                         int h=now.optInt("relative_humidity_2m",-1);
-                        message=(fi?"Ilmankosteus ":"Humidity ")+(h>=0?h+"%":"—");break;
+                        message=(accent?"":fi?"Ilmankosteus ":"Humidity ")+(h>=0?h+"%":"—");break;
                 }
             }
             if(wind){
@@ -187,10 +202,17 @@ public class WeatherWidget extends AppWidgetProvider {
                     fmt.setRoundingMode(java.math.RoundingMode.HALF_UP);
                     speed=fmt.format(kmh/(f?1.609344:3.6))+(f?" mph":" m/s");
                 }
-                v.setTextViewText(R.id.widgetWind,(fi?"Tuuli ":"Wind ")+speed);
+                v.setTextViewText(R.id.widgetWind,(accent?"":fi?"Tuuli ":"Wind ")+speed);
             }
             v.setTextViewText(R.id.next,message);
-        }catch(JSONException e){v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");}
+        }catch(JSONException e){
+            extraIcon=0;
+            v.setImageViewResource(R.id.condition,R.drawable.fa_cloud);
+            v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");
+        }
+        // Clear both drawables explicitly when the launcher reuses an existing view.
+        v.setTextViewCompoundDrawablesRelative(R.id.next,extraIcon,0,0,0);
+        v.setTextViewCompoundDrawablesRelative(R.id.widgetWind,wind&&accent?R.drawable.detail_wind:0,0,0,0);
         return v;
     }
 }

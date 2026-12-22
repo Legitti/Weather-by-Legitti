@@ -4,27 +4,26 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.5](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.5)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.52](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.52/Weather-by-Legitti-2.52.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.52)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.5
+## New in v2.52
 
-- **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
-- Choose **Classic**, **Black**, **Eclipse** or **Alpine** in Share Forecast. Eclipse places the weather icon above a gold horizon.
-- In **Widget Settings → Extra Information**, choose sunrise, sunset, both times, humidity or feels-like temperature. Settings sections close when you leave, and the back gesture returns to Settings from the widget editor.
-- Saved locations show only the moves you can make. The first location can move down and the last can move up.
+- **Cloudy** replaces Overcast in English across the app, shared forecasts and the widget. Partly cloudy and the Finnish forecast labels stay the same.
+- **Share Forecast** opens with the background choices below the preview. Tall cards reserve their space as they load. Weather Details fits up to four readings per row when there’s room.
+- **Current Date** and **Weekly Dates** work independently. The weekday stays in place when you hide the calendar badge. A selected hour stays visible even on a weekly-only card.
+- Turn on **Show °C or °F** in Home Screen Details to show the unit beside the temperature.
+- In **Widget Settings**, Accent Icons adds gold symbols to Extra Information and Wind Speed while keeping the main weather icon’s original colors.
 
-**Upgrading from v2.47?** Download the APK here and open it to update in place. The older update checker reads v2.5 as an earlier version. Keep the existing app installed to preserve your settings and saved locations.
-
-<img src="docs/images/eclipse-25.png" width="300" alt="Eclipse forecast with a gold horizon behind the cloud and a local clock">
+<img src="docs/images/cloudy-252.png" width="320" alt="Cloudy forecast with a calendar badge, four readings and weekly temperature ranges">
 
 ## Features
 
-- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.
-- Share a selected hour to include its local forecast time in the image. The header stays time-free for **Now** and weekly-only cards.
+- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Gold Detail Icons** setting.
+- Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
 

@@ -1,6 +1,9 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
+ 'Current Date':'Päivämäärä','Weekly Dates':'Näytä päivämäärät',
+ 'Show Clock Times':'Näytä kellonajat','Gold Detail Icons':'Kultaiset kuvakkeet',
+ 'Weather Details':'Sään tiedot','Card Background':'Kortin tausta','Weather Provider':'Säätietojen lähde',
  'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Classic':'Klassinen','Eclipse':'Pimennys','Alpine':'Vuoret',
  'Only in another time zone':'Vain eri aikavyöhykkeellä',
  'Accessibility':'Esteettömyys','Text Size':'Tekstin koko','Default Size':'Oletuskoko',
@@ -37,7 +40,7 @@ const finnish={
  'Snow Chance':'Lumisateen mahdollisuus','Wintry Mix Chance':'Sekasateen mahdollisuus',
  'Freezing Rain Chance':'Jäätävän sateen mahdollisuus','Freezing Drizzle Chance':'Jäätävän tihkun mahdollisuus',
  'Language':'Kieli','Time Format':'Aikamuoto',
- 'Sunny':'Aurinkoista','Clear night':'Selkeä yö','Partly cloudy':'Puolipilvistä','Overcast':'Pilvistä',
+ 'Sunny':'Aurinkoista','Clear night':'Selkeä yö','Partly cloudy':'Puolipilvistä','Cloudy':'Pilvistä',
  'Fog':'Sumua','Drizzle':'Tihkusadetta','Rain':'Vesisadetta','Snow':'Lumisadetta','Showers':'Sadekuuroja',
  'Thunderstorms':'Ukkosta','Unavailable':'Ei tietoja','Now':'Nyt','Today':'Tänään','Feels like':'Tuntuu kuin',
  'Hourly Forecast':'Tuntiennuste','Next 24 Hours':'Seuraavat 24 h','Weekly Forecast':'Viikkoennuste',

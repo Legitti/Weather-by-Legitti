@@ -2,6 +2,14 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.52](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.52)
+
+- **Cloudy** replaces Overcast in English across the app, shared forecasts and the widget. Partly cloudy and the Finnish forecast labels stay the same.
+- **Share Forecast** opens with the background choices below the preview. Tall cards reserve their space as they load. Weather Details fits up to four readings per row when there’s room.
+- **Current Date** and **Weekly Dates** work independently. The weekday stays in place when you hide the calendar badge. A selected hour stays visible even on a weekly-only card.
+- Turn on **Show °C or °F** in Home Screen Details to show the unit beside the temperature.
+- In **Widget Settings**, Accent Icons adds gold symbols to Extra Information and Wind Speed while keeping the main weather icon’s original colors.
+
 ## [v2.5](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.5)
 
 - **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
