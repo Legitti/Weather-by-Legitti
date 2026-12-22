@@ -52,6 +52,16 @@ public class WeatherWidget extends AppWidgetProvider {
     }
     @Override public void onDisabled(Context c){c.getSystemService(JobScheduler.class).cancel(132);}
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options){show(c,m,id);}
+    // Forecast timestamps already use the selected location's wall clock.
+    static String solarTime(JSONObject daily,String key,boolean twelve){
+        JSONArray values=daily.optJSONArray(key);
+        String stamp=values==null?"":values.optString(0,"");
+        if(stamp.length()<16)return "—";
+        try{
+            java.time.LocalTime t=java.time.LocalTime.parse(stamp.substring(11,16));
+            return t.format(java.time.format.DateTimeFormatter.ofPattern(twelve?"h:mm a":"HH:mm",java.util.Locale.US));
+        }catch(java.time.DateTimeException invalid){return "—";}
+    }
     static String degree(double t,boolean f){
         double v=f?t*1.8+32:t;
         return (v<0?-Math.round(-v):Math.round(v))+"°";
@@ -152,6 +162,20 @@ public class WeatherWidget extends AppWidgetProvider {
                 double high=daily.getJSONArray("temperature_2m_max").optDouble(0);
                 double low=daily.getJSONArray("temperature_2m_min").optDouble(0);
                 message=Double.isNaN(high)||Double.isNaN(low)?"—":"↑ "+degree(high,f)+"   ↓ "+degree(low,f);
+            }
+            if(!old){
+                boolean twelve=p.getBoolean("twelve",false);
+                switch(detail){
+                    case "sunrise": message=(fi?"Auringonnousu ":"Sunrise ")+solarTime(daily,"sunrise",twelve);break;
+                    case "sunset": message=(fi?"Auringonlasku ":"Sunset ")+solarTime(daily,"sunset",twelve);break;
+                    case "solar": message="↑ "+solarTime(daily,"sunrise",twelve)+"\n↓ "+solarTime(daily,"sunset",twelve);break;
+                    case "feels":
+                        double feels=now.optDouble("apparent_temperature");
+                        message=(fi?"Tuntuu kuin ":"Feels like ")+(Double.isFinite(feels)?degree(feels,f):"—");break;
+                    case "humidity":
+                        int h=now.optInt("relative_humidity_2m",-1);
+                        message=(fi?"Ilmankosteus ":"Humidity ")+(h>=0?h+"%":"—");break;
+                }
             }
             if(wind){
                 double kmh=now.optDouble("wind_speed_10m");

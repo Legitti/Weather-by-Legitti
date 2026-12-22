@@ -20,6 +20,95 @@
   }
   return artwork.get(key);
  }
+ const styles=['Classic','Black','Eclipse','Alpine'];
+ function paintCard(ctx,s,main,height){
+  // The same renderer supplies thumbnails, the full preview and the exported PNG.
+  ctx.beginPath();
+  const radius=s.style==='Black'?12:22;
+  if(ctx.roundRect)ctx.roundRect(.5,.5,359,height-1,radius);else ctx.rect(.5,.5,359,height-1);
+  ctx.clip();
+  ctx.fillStyle=s.style==='Classic'?'#050506':'#000';
+  ctx.fillRect(0,0,360,height);
+  if(s.style==='Classic'){
+   if(main)ctx.drawImage(s.scene,0,0,360,270);
+   const haze=ctx.createLinearGradient(0,0,0,main?248:135);
+   haze.addColorStop(0,'#00000099');haze.addColorStop(.52,'#00000033');haze.addColorStop(1,'#050506');
+   ctx.fillStyle=haze;ctx.fillRect(0,0,360,main?270:135);
+   const glow=ctx.createRadialGradient(284,116,2,284,116,155);
+   glow.addColorStop(0,'#F9B42025');glow.addColorStop(1,'#F9B42000');
+   ctx.fillStyle=glow;ctx.fillRect(0,0,360,275);
+   ctx.strokeStyle='#F9B42099';ctx.lineWidth=1.7;ctx.stroke();
+   return;
+  }
+  if(s.style==='Black'){
+   ctx.fillStyle=gold;ctx.fillRect(0,17,4,43);
+   return;
+  }
+  ctx.save();
+  if(s.style==='Eclipse'){
+   // An off-center limb behind the forecast, with a dark foreground for the readings.
+   const cx=352,cy=main?268:177,r=main?181:106;
+   const corona=ctx.createRadialGradient(cx,cy,r-1,cx,cy,r+94);
+   for(const [at,color] of [[0,'#ffe5ab'],[.022,'#f9b420b0'],[.13,'#ed890958'],[.47,'#d5801222'],[1,'#f9b42000']])
+    corona.addColorStop(at,color);
+   ctx.fillStyle=corona;
+   ctx.fillRect(0,0,360,height);
+   ctx.fillStyle='#ffedcd99';
+   for(let i=1;i<72;i++){
+    const x=i*137%360,y=(i*i*17%149)+8;
+    if(Math.hypot(x-cx,y-cy)<r+6||x<170)continue;
+    ctx.beginPath();ctx.arc(x,y,.23+i%4*.13,0,Math.PI*2);ctx.fill();
+   }
+   ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);
+   ctx.fillStyle='#040303';ctx.fill();
+   ctx.lineWidth=1.15;ctx.strokeStyle='#ffdc8a';ctx.stroke();
+   const fade=ctx.createLinearGradient(0,0,0,main?214:130);
+   fade.addColorStop(0,'#0009');fade.addColorStop(.38,'#0000');
+   fade.addColorStop(.66,'#0000');fade.addColorStop(1,'#000');
+   ctx.fillStyle=fade;ctx.fillRect(0,0,360,height);
+  }else{
+   const horizon=main?203:80;
+   const sky=ctx.createLinearGradient(0,0,0,horizon);
+   sky.addColorStop(0,'#080810');sky.addColorStop(.5,'#26212b');sky.addColorStop(1,'#bc7424');
+   ctx.fillStyle=sky;ctx.fillRect(0,0,360,horizon);
+   ctx.fillStyle='#fff9';
+   for(let i=1;i<=53;i++){
+    ctx.beginPath();ctx.arc(i*137%360,(i*i*13%97)*horizon/149,.3+i%4*.13,0,Math.PI*2);ctx.fill();
+   }
+   for(const [layer,color] of ['#493734','#261e21','#100f14','#000'].entries()){
+    ctx.beginPath();ctx.moveTo(0,horizon);
+    for(let x=0;x<=360;x+=3){
+     const peak=Math.abs(Math.sin(x*.021+layer*4))+Math.sin(x*.057+layer)*.19+Math.cos(x*3)*.035;
+     ctx.lineTo(x,horizon*(.83+layer*.065-peak*(.27-layer*.048)));
+    }
+    ctx.lineTo(360,horizon);ctx.fillStyle=color;ctx.fill();
+   }
+   const shade=ctx.createLinearGradient(0,0,330,0);
+   shade.addColorStop(0,'#000a');shade.addColorStop(1,'#0001');
+   ctx.fillStyle=shade;ctx.fillRect(0,0,360,horizon);
+  }
+  ctx.restore();
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(.5,.5,359,height-1,radius);else ctx.rect(.5,.5,359,height-1);
+  ctx.strokeStyle='#F9B42088';ctx.lineWidth=1.5;ctx.stroke();
+ }
+ function styleChoices(){
+  $('#styleTitle').textContent=tr('Card Style');
+  $('#cardStyles').replaceChildren(...styles.map(style=>{
+   const button=chip(tr(style),style===session.style,()=>{
+    session.style=style;
+    for(const b of $('#cardStyles').children)b.setAttribute('aria-pressed',b===button);
+   });
+   const sample=document.createElement('canvas');
+   sample.width=360;sample.height=218;sample.setAttribute('aria-hidden','true');
+   const ctx=sample.getContext('2d');
+   paintCard(ctx,{style,scene:session.scene},true,218);
+   ctx.fillStyle='#fff';ctx.font='700 75px sans-serif';ctx.fillText(deg(session.model.temp),30,136,157);
+   ctx.fillStyle=gold;ctx.fillRect(33,161,80,7);
+   button.prepend(sample);
+   return button;
+  }));
+ }
  function picture(s,hours,days,main,name,showSource){
   const {model}=s;
   const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
@@ -53,7 +142,15 @@
    ctx.fillStyle=divider;ctx.fillRect(16,y,328,.7);
   }
   function mark(condition,x,y,size){
+   ctx.save();
+   if(s.style==='Eclipse'&&size>100){
+    if(condition[1]==='sun'){
+     ctx.fillStyle='#070503';ctx.beginPath();ctx.arc(x,y,size*.22,0,Math.PI*2);ctx.fill();
+    }
+    ctx.shadowColor='#000c';ctx.shadowBlur=22;ctx.shadowOffsetY=6;
+   }
    ctx.drawImage(s.icons.get(condition),x-size/2,y-size/2,size,size);
+   ctx.restore();
   }
   function chance(v,x,y){
    const wet=likelyPrecipitation(v.rain);
@@ -69,20 +166,8 @@
    ctx.restore();
    text(label,x+5,y,11,white,'center',39,wet?700:500);
   }
-  // Clip the preview and exported PNG to the same gold outline.
-  ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(.5,.5,359,height-1,22);else ctx.rect(.5,.5,359,height-1);
-  ctx.clip();
-  ctx.fillStyle='#050506';ctx.fillRect(0,0,360,height);
-  if(main)ctx.drawImage(s.scene,0,0,360,270);
-  const haze=ctx.createLinearGradient(0,0,0,main?248:135);
-  haze.addColorStop(0,'#00000099');haze.addColorStop(.52,'#00000033');haze.addColorStop(1,'#050506');
-  ctx.fillStyle=haze;ctx.fillRect(0,0,360,main?270:135);
-  const glow=ctx.createRadialGradient(284,116,2,284,116,155);
-  glow.addColorStop(0,'#F9B42025');glow.addColorStop(1,'#F9B42000');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,360,275);
-  ctx.strokeStyle='#F9B42099';ctx.lineWidth=1.7;
-  ctx.stroke();
+  paintCard(ctx,s,main,height);
+  const local=$('#includeLocalTime').checked?s.local:'';
   const selectedHour=model!==s.data&&(main||hours.length>0);
   const stamp=selectedHour?model.time.slice(0,10):s.data.days[0].date;
   const clock=selectedHour?time(model.time):'';
@@ -90,7 +175,7 @@
   const unit='°'+(f?'F':'C');
   // Keep the date next to its weekday and give the place a full line.
   const showUnit=!main&&!showSource;
-  const baseline=name?37:46;
+  const baseline=name||local?37:46;
   const date=showDate?fullDate(stamp):'';
   const face=size=>'700 '+size+'px Comfortaa, sans-serif';
   ctx.font=face(13);
@@ -119,6 +204,21 @@
    text(clock,right,baseline-2,13,white,'right',clockWidth-25,700);
   }
   if(showUnit)text(unit,337,baseline-2,13,muted,'right',26,700);
+  let localWidth=0;
+  if(local){
+   if(s.style==='Eclipse'){
+    const band=ctx.createLinearGradient(0,39,0,72);
+    band.addColorStop(0,'#0000');band.addColorStop(.4,'#000b');band.addColorStop(.7,'#000b');band.addColorStop(1,'#0000');
+    ctx.fillStyle=band;ctx.fillRect(2,39,356,33);
+   }
+   const label=tr('Local Time')+'  ';
+   ctx.font=face(13);
+   const width=ctx.measureText(local).width;
+   text(local,337,60,13,white,'right',width,700);
+   ctx.font=face(11);
+   localWidth=width+ctx.measureText(label).width+14;
+   text(label,337-width,60,11,gold,'right',125,700);
+  }
   if(name){
    const pin=$('#fa-pin'),scale=14/pin.viewBox.baseVal.height;
    ctx.save();
@@ -128,7 +228,7 @@
    ctx.fill(new Path2D(pin.querySelector('path').getAttribute('d')));
    ctx.restore();
    ctx.font=face(14);
-   const chars=Array.from(s.name),width=297;
+   const chars=Array.from(s.name),width=297-localWidth;
    let title=s.name;
    if(ctx.measureText(title).width>width){
     while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();
@@ -295,7 +395,7 @@
   const main=$('#includeMain').checked,name=$('#includeName').checked,showSource=$('#includeSource').checked;
   $('#shareDetails').hidden=!main;
   if(main)syncDetails();
-  store.shareLayout=JSON.stringify({name,main,hours:s.hours,days:[...s.days],fields:[...s.selected]});
+  store.shareLayout=JSON.stringify({name,main,style:s.style,localTime:$("#includeLocalTime").checked,hours:s.hours,days:[...s.days],fields:[...s.selected]});
   const days=s.data.days.filter((_,i)=>s.days.has(i));
   const hours=s.data.hours.slice(s.start,s.start+s.hours);
   send.disabled=true;message.textContent='';
@@ -385,6 +485,7 @@
   $('#resetShareFields').textContent=tr('Use Home Screen Details');
   $('#resetShareFields').onclick=()=>{
    session.selected=new Set(selectedFields);
+   $('#includeLocalTime').checked=selectedFields.has('localTime');
    refresh();
   };
   $('#shareFields').replaceChildren(...session.fields.map(([label,value,id])=>{
@@ -411,15 +512,23 @@
   scene.width=1080;scene.height=810;
   scene.getContext('2d').drawImage(document.querySelector('canvas'),0,0,1080,810);
   const values=forecastValues(model);
-  const fields=fieldOrder.map(id=>[
+  const fields=fieldOrder.filter(id=>id!=='localTime').map(id=>[
    id==='rain'?detailLabel(chanceLabel(model.days[0],data.hours)):tr(fieldTitle(id)),
    values[id](),id
   ]);
   let saved={};
   try{saved=JSON.parse(store.shareLayout||'{}')||{}}catch{}
   const selected=[...document.querySelectorAll('.deck .row')].findIndex(b=>b.getAttribute('aria-expanded')==='true');
-  session={data,model,scene,fields,selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
+  session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Classic',selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
    hours:saved.hours===24?12:[6,12].includes(saved.hours)?saved.hours:0,start:previewIndex<0?data.start:previewIndex,days:new Set(Array.isArray(saved.days)?saved.days.filter(i=>data.days[i]):selected<0?[]:[selected])};
+  styleChoices();
+  $('#localTimeRow').hidden=!session.local;
+  $('#localTimeTitle').textContent=tr('Local Time');
+  const hint=document.createElement('small');
+  hint.textContent=tr('Only in another time zone');
+  $('#localTimeTitle').append(hint);
+  $('#includeLocalTime').checked=saved.localTime??selectedFields.has('localTime');
+  $('#includeLocalTime').onchange=refresh;
   $('#includeMain').checked=saved.main!==false;
   $('#includeName').checked=saved.name!==false;
   for(const key of shareOptions){
@@ -438,6 +547,14 @@
   setupDetails();preview.alt=tr('Forecast image');preview.hidden=true;
   send.textContent=tr('Share Image');
   openPanel(false,true);refresh();
+ };
+ window.syncShareClock=()=>{
+  if(!session||$('#panel').hidden)return;
+  const local=locationClock(session.data,session.place);
+  if(session.local===local)return;
+  session.local=local;
+  $('#localTimeRow').hidden=!local;
+  if($('#includeLocalTime').checked)refresh();
  };
  send.onclick=()=>{
   if(send.disabled)return;

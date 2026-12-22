@@ -71,7 +71,11 @@ async function parse(raw){
  const ptr=e.reserve(bytes.length);new Uint8Array(e.memory.buffer,ptr,bytes.length).set(bytes);
  const len=e.forecast(+f),start=e.reserve(len);
  const result=JSON.parse(new TextDecoder().decode(new Uint8Array(e.memory.buffer,start,len)));
- if(!result)throw Error();return result;
+ if(!result)throw Error();
+ const {timezone,utc_offset_seconds}=JSON.parse(raw);
+ result.zone=timezone;
+ result.offset=utc_offset_seconds;
+ return result;
 }
 function trend(list,field,min,range){
  const wet=field==='rain',width=62*list.length;
@@ -138,7 +142,7 @@ const shortName=displayName;
 // Keep the forecast independent of the Android launcher and canvas.
 function syncWidget(){
  try{
-  if(raw&&window.Solis)window.Solis.sync(shortName(place),place.latitude,place.longitude,lang==='fi',f,raw,last,source);
+  if(raw&&window.Solis)window.Solis.sync(shortName(place),place.latitude,place.longitude,lang==='fi',f,raw,last,source,use12Hour);
  }catch(error){console.warn('Widget update unavailable',error)}
 }
 function draw(){
@@ -232,7 +236,7 @@ const mainFields={
  range:['High / Low','high'],feels:['Feels Like','thermometer'],wind:['Wind Speed','wind'],
  rain:['Precipitation Chance','umbrella'],humidity:['Humidity','drop'],direction:['Wind Direction','compass'],
  gusts:['Wind Gusts','flag'],pressure:['Air Pressure','gauge-high'],clouds:['Cloud Cover','cloud'],
- rise:['Sunrise','high'],set:['Sunset','low']
+ rise:['Sunrise','high'],set:['Sunset','low'],localTime:['Local Time','clock']
 };
 function addReorderControls(row,name,at,count,onMove){
   const grip=document.createElement('button');
@@ -242,39 +246,53 @@ function addReorderControls(row,name,at,count,onMove){
   grip.innerHTML='<svg width="16" height="22" aria-hidden="true" fill="currentColor">'+
    [4,11,18].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')+'</svg>';
   grip.onclick=()=>{
-   if(row.classList.contains('readingOption')){
-    const prior=$('#mainChoices .showMoves');
-    if(prior&&prior!==row){
-     prior.classList.remove('showMoves');
-     prior.querySelector('.grip').setAttribute('aria-expanded','false');
-    }
+   const prior=row.parentElement.querySelector('.showMoves');
+   if(prior&&prior!==row){
+    prior.classList.remove('showMoves');
+    prior.querySelector('.grip').setAttribute('aria-expanded','false');
    }
    const open=row.classList.toggle('showMoves');
    grip.setAttribute('aria-expanded',open);
-   if(open)for(const button of row.querySelectorAll('.move'))transition(button,[{opacity:0},{opacity:1}],125);
+   if(open&&moveRow===row)for(const button of row.querySelectorAll('.move:enabled'))transition(button,[{opacity:0},{opacity:1}],125);
   };
   row.append(grip);
+  let moveRow=row;
+  if(row.classList.contains('location')){
+   moveRow=document.createElement('div');
+   moveRow.className='locationMoves';
+   row.append(moveRow);
+  }
   for(const delta of [-1,1]){
-   const move=document.createElement('button'),to=at+delta;
+   const to=at+delta;
+   // Build only valid location actions before the row can be expanded.
+   if(moveRow!==row&&(to<0||to>=count))continue;
+   const move=document.createElement('button');
    move.className='move';
    move.setAttribute('aria-label',tr(delta<0?'Move up':'Move down')+' · '+name);
    move.innerHTML=icon(delta<0?'high':'low',15);
-   if(row.classList.contains('readingOption'))move.append(tr(delta<0?'Move up':'Move down'));
+   move.append(tr(delta<0?'Move up':'Move down'));
    move.disabled=to<0||to>=count;
    move.onclick=()=>onMove(to);
-   row.append(move);
+   moveRow.append(move);
   }
 }
 const fieldKeys=Object.keys(mainFields);
 const fieldOrder=[...new Set([...(store.fieldOrder||'').split(',').filter(id=>fieldKeys.includes(id)),...fieldKeys])];
 let ordering=false;
+function availableFields(){
+ return locationClock()?fieldOrder:fieldOrder.filter(id=>id!=='localTime');
+}
+function selectedCount(){
+ return availableFields().filter(id=>selectedFields.has(id)).length;
+}
 function moveField(from,to,dragPositions){
  const list=$('#mainChoices');
  const positions=dragPositions||new Map([...list.children].map(row=>[row.dataset.key,row.getBoundingClientRect().top]));
- const active=fieldOrder.filter(id=>selectedFields.has(id));
+ const active=availableFields().filter(id=>selectedFields.has(id));
+ const slots=new Set(active);
  active.splice(to,0,active.splice(from,1)[0]);
  let index=0;
- fieldOrder.forEach((id,i)=>{if(selectedFields.has(id))fieldOrder[i]=active[index++]});
+ fieldOrder.forEach((id,i)=>{if(slots.has(id))fieldOrder[i]=active[index++]});
  store.fieldOrder=fieldOrder.join(',');
  saveMain();
  mainControls();
@@ -289,7 +307,7 @@ function moveField(from,to,dragPositions){
 const defaults=['range','feels','wind'];
 let selectedFields=new Set(store.mainFields===undefined?defaults:store.mainFields.split(',').filter(k=>Object.keys(mainFields).includes(k)));
 function mainSummary(){
- $('#mainCard summary small').textContent=selectedFields.size+' / '+fieldKeys.length+' '+tr('selected');
+ $('#mainCard summary small').textContent=selectedCount()+' / '+availableFields().length+' '+tr('selected');
 }
 function saveMain(){
  store.mainFields=[...selectedFields].join(',');
@@ -316,9 +334,9 @@ function mainControls(){
  mainSummary();
  list.classList.toggle('choosing',!ordering);
  order.textContent=ordering?tr('Done'):lang==='fi'?'Järjestä':tr('Reorder');
- order.disabled=selectedFields.size<2;
+ order.disabled=selectedCount()<2;
  order.setAttribute('aria-controls','mainChoices');
- const ids=fieldOrder.filter(id=>!ordering||selectedFields.has(id));
+ const ids=availableFields().filter(id=>!ordering||selectedFields.has(id));
  list.replaceChildren(...ids.map((id,index)=>{
   const label=lang==='fi'&&id==='rain'?'Saderiski':tr(fieldTitle(id));
   const item=document.createElement('div');item.className='readingOption';
@@ -340,7 +358,7 @@ function mainControls(){
    input.onchange=()=>{
     if(input.checked)selectedFields.add(id);else selectedFields.delete(id);
     row.classList.toggle('picked',input.checked);
-    order.disabled=selectedFields.size<2;
+    order.disabled=selectedCount()<2;
     saveMain();
    };
    row.append(input,label);
@@ -366,6 +384,43 @@ function mainControls(){
 function pressureText(value){
  return value==null?'—':f?(value/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(value)+' hPa';
 }
+// Use a real instant, independent of forecast age and the selected preview hour.
+function locationClock(model=data,location=place,now=new Date()){
+ if(!model)return '';
+ const zone=model.zone||location.timezone;
+ if(zone){
+  try{
+   const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+   if(formatter.resolvedOptions().timeZone===Intl.DateTimeFormat().resolvedOptions().timeZone)return '';
+   const parts=formatter.formatToParts(now);
+   const get=k=>parts.find(p=>p.type===k).value;
+   return time('2000-01-01T'+get('hour')+':'+get('minute'));
+  }catch{ /* Older WebViews may not know a newly named zone. */ }
+ }
+ const offset=model.offset;
+ if(!Number.isFinite(offset)||Math.abs(offset)>50400||offset===-now.getTimezoneOffset()*60)return '';
+ return time(new Date(now.getTime()+offset*1000).toISOString());
+}
+function tickLocationClock(){
+ if(document.hidden||!data)return;
+ if(!$('#panel').hidden&&!$('#options').hidden&&!!$('#mainChoices [data-key="localTime"]')!==!!(locationClock()&&(!ordering||selectedFields.has('localTime')))){
+  ordering=false;
+  mainControls();
+ }
+ const hero=$('.hero .pair');
+ if(hero&&selectedFields.has('localTime')){
+  const node=hero.querySelector('[data-field=localTime] .wallTime'),value=locationClock();
+  if(node&&value){
+   if(node.textContent!==value)node.textContent=value;
+  }else if(node||value)hero.innerHTML=mainReadings(previewModel());
+ }
+ window.syncShareClock?.();
+}
+document.addEventListener('visibilitychange',tickLocationClock);
+function scheduleClock(){
+ setTimeout(()=>{scheduleClock();tickLocationClock()},60050-Date.now()%60000);
+}
+scheduleClock();
 function forecastValues(model){
  const d=model.days[0],hour=model===data?data.hours[data.start]:model;
  return {
@@ -375,7 +430,7 @@ function forecastValues(model){
   humidity:()=>model.humidity==null?'—':model.humidity+'%',
   direction:()=>windFrom(model.direction,model.wind),gusts:()=>speed(model.gusts),
   pressure:()=>pressureText(model.pressure),clouds:()=>model.clouds==null?'—':model.clouds+'%',
-  rise:()=>time(d.rise),set:()=>time(d.set)
+  rise:()=>time(d.rise),set:()=>time(d.set),localTime:()=>locationClock()
  };
 }
 function mainReadings(model){
@@ -387,8 +442,9 @@ function mainReadings(model){
  return fieldOrder.map(id=>{
   const label=fieldTitle(id),symbol=mainFields[id][1];
   if(!selectedFields.has(id))return '';
-  const value=readings[id]();
+  let value=readings[id]();
   if(!value)return '';
+  if(id==='localTime')value=tr('Local Time')+' <span class="wallTime">'+value+'</span>';
   const solar=id==='rise'||id==='set';
   let prefix='';
   if(showIcons){
@@ -779,6 +835,8 @@ function rows(container,items,removable){
     store.saved=JSON.stringify(saved);
     rows(container,saved,true);
     const moved=container.querySelectorAll('.location')[to];
+    moved.querySelector('.grip').click();
+    moved.querySelector('.grip').focus({preventScroll:true});
     moved.scrollIntoView({block:'nearest'});
     transition(moved,[{backgroundColor:'#F9B42035'},{backgroundColor:'transparent'}],360);
   });
@@ -838,6 +896,18 @@ function transition(el,frames,duration=150){
 function enter(el){
  return transition(el,[{transform:'translateY(6px)'},{transform:'translateY(0)'}],145);
 }
+function collapseSettings(){
+ for(const details of document.querySelectorAll('#settingsList details')){
+  if(details.slide){
+   details.slide.onfinish=null;
+   details.slide.cancel();
+   details.slide=null;
+  }
+  details.closing=false;
+  details.open=false;
+ }
+ if(ordering){ordering=false;mainControls()}
+}
 function openPanel(settings,sharing=false){
  $('#shareBody').hidden=!sharing;
  $('#verticalThumb').classList.remove('active');
@@ -845,7 +915,7 @@ function openPanel(settings,sharing=false){
  $('#options').hidden=!settings;$('#locationsBody').hidden=settings||sharing;
  $('#panel strong').textContent=tr(sharing?'Share Forecast':settings?'Settings':'Locations');
  panelLabels();
- if(settings){ordering=false;$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
+ if(settings){collapseSettings();$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
  else if(!sharing){
   $('#query').value='';$('#results').textContent='';
   rows($('#saved'),saved,true);
@@ -861,7 +931,7 @@ function openPanel(settings,sharing=false){
 function closePanel(){
  if($('#cardViewer').open){$('#zoomClose').click();return true}
  if(finishHold(false))return true;
- if(!$('#editor').hidden){$('#exitWidget').click();return true}
+ if(!$('#editor').hidden){window.closeWidgetEditor();return true}
  if(!$('#releasePrompt').hidden){$('#releasePrompt button').click();return true}
  if(rateTrigger){dismissRates();return true}
  const panel=$('#panel');
@@ -874,6 +944,7 @@ function closePanel(){
  $('#verticalThumb').classList.remove('active');
  const finish=()=>{
   panel.hidden=true;panel.classList.remove('closing');
+  collapseSettings();
   document.body.style.overflow='';setTimeout(refreshIfDue,0);
  };
  const exit=transition(panel,[{opacity:getComputedStyle(panel).opacity},{opacity:0}],110);

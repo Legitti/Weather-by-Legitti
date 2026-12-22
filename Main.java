@@ -210,7 +210,7 @@ public class Main extends Activity {
             try{
                 org.json.JSONObject o=new org.json.JSONObject(style);
                 if(!o.getString("background").matches("clear|smoke|black|gold")||
-                   !o.getString("detail").matches("tomorrow|current|range|none"))return false;
+                   !o.getString("detail").matches("tomorrow|current|range|sunrise|sunset|solar|feels|humidity|none"))return false;
                 for(String k:new String[]{"gold","unit","location","symbol","wind"})o.getBoolean(k);
                 if(!WeatherWidget.prefs(Main.this).edit().putString("style",o.toString()).commit())return false;
             }catch(org.json.JSONException e){return false;}
@@ -245,21 +245,21 @@ public class Main extends Activity {
         @JavascriptInterface public void cancel(){
             runOnUiThread(new Runnable(){public void run(){stopLocation();}});
         }
-        @JavascriptInterface public void sync(String name,double lat,double lon,boolean fi,boolean f,String raw,long when,String source){
+        @JavascriptInterface public void sync(String name,double lat,double lon,boolean fi,boolean f,String raw,long when,String source,boolean twelve){
             if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)||raw.length()>100000||name.length()>200)return;
             // Return to WebView immediately. Launcher IPC can fail or block.
             handler.post(new Runnable(){
                 public void run(){
-                    try{updateWidget(name,lat,lon,fi,f,raw,when,source);}
+                    try{updateWidget(name,lat,lon,fi,f,raw,when,source,twelve);}
                     catch(RuntimeException e){android.util.Log.w("WeatherWidget","Widget sync failed",e);}
                 }
             });
         }
-        private void updateWidget(String name,double lat,double lon,boolean fi,boolean f,String raw,long when,String source){
+        private void updateWidget(String name,double lat,double lon,boolean fi,boolean f,String raw,long when,String source,boolean twelve){
             String coords="latitude="+lat+"&longitude="+lon;
             synchronized(WeatherWidget.class){
                 SharedPreferences p=WeatherWidget.prefs(Main.this);
-                SharedPreferences.Editor edit=p.edit().putString("name",name).putBoolean("fi",fi).putBoolean("f",f);
+                SharedPreferences.Editor edit=p.edit().putString("name",name).putBoolean("fi",fi).putBoolean("f",f).putBoolean("twelve",twelve);
                 if(!source.equals(p.getString("source","auto"))||!coords.equals(p.getString("coords",""))||when>=p.getLong("when",0))
                     edit.putString("source",source).putString("raw",raw).putString("coords",coords).putLong("when",when);
                 edit.apply();

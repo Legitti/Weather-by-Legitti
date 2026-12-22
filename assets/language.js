@@ -1,6 +1,8 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
+ 'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Classic':'Klassinen','Eclipse':'Pimennys','Alpine':'Vuoret',
+ 'Only in another time zone':'Vain eri aikavyöhykkeellä',
  'Accessibility':'Esteettömyys','Text Size':'Tekstin koko','Default Size':'Oletuskoko',
  'Increase text size':'Suurenna tekstiä','Decrease text size':'Pienennä tekstiä',
  'Install Update':'Asenna päivitys','Downloading…':'Ladataan…','Verifying Update…':'Tarkistetaan päivitystä…',
@@ -40,7 +42,7 @@ const finnish={
  'Thunderstorms':'Ukkosta','Unavailable':'Ei tietoja','Now':'Nyt','Today':'Tänään','Feels like':'Tuntuu kuin',
  'Hourly Forecast':'Tuntiennuste','Next 24 Hours':'Seuraavat 24 h','Weekly Forecast':'Viikkoennuste',
  'Low / High':'Alin / Ylin',"Today's Details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli','Wind Speed':'Tuulen nopeus',
- 'Peak UV Index':'Suurin UV-indeksi','Rain Chance':'Sateen todennäköisyys','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
+ 'Peak UV Index':'Suurin UV-indeksi','Rain Chance':'Sateen todennäköisyys','Sunrise & Sunset':'Nousu ja lasku','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
  'Forecast at':'Ennuste klo','Local time in':'Paikallisaika ·','Weather by':'Säätiedot','Locations by':'Paikkatiedot',
  'Choose what appears below the temperature on the home screen.':'Valitse, mitkä tiedot näkyvät etusivulla lämpötilan alla.',
  'selected':'valittu','Forecast Details':'Ennusteen tiedot','High / Low':'Ylin / Alin','Feels Like':'Tuntuu kuin',

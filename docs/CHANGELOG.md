@@ -2,6 +2,15 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.5](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.5)
+
+- **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
+- Choose **Classic**, **Black**, **Eclipse** or **Alpine** in Share Forecast. Eclipse places the weather icon above a gold horizon.
+- In **Widget Settings → Extra Information**, choose sunrise, sunset, both times, humidity or feels-like temperature. Settings sections close when you leave, and the back gesture returns to Settings from the widget editor.
+- Saved locations show only the moves you can make. The first location can move down and the last can move up.
+
+**Upgrading from v2.47?** Download the APK here and open it to update in place. The older update checker reads v2.5 as an earlier version. Keep the existing app installed to preserve your settings and saved locations.
+
 ## [v2.47](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.47)
 
 - Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.

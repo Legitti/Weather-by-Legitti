@@ -300,7 +300,6 @@ html{touch-action:pan-x pan-y}
 #editorList,#shareList{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;contain:layout paint}
 #editorList::-webkit-scrollbar,#shareList::-webkit-scrollbar{display:none}
 #editorList #widgetControls{background:#050505;margin-bottom:1px}
-#panel.editorBehind{visibility:hidden}
 #editorError:not(:empty){padding:6px;color:var(--gold)}
 #editorTitle{font-size:clamp(15px,4.3vw,19px)}
 #sampleWallpaper{border-radius:24px;padding:14px 8px;background:linear-gradient(125deg,#141414 27%,#303030 27%,#202020 47%,#101010 47%,#191919 71%,#313131 71%);flex:none}
@@ -451,9 +450,9 @@ html{touch-action:pan-x pan-y}
 .readingOption .grip{grid-column:1;grid-row:1;justify-self:start;z-index:1}
 .readingOption.showMoves{border-radius:18px;background:#000;box-shadow:inset 0 0 0 1px #222;margin-inline:-9px;padding-inline:9px}
 .readingOption.showMoves>span{font-weight:700}
-#mainChoices .showMoves .move{display:flex;align-items:center;justify-content:center;gap:8px;grid-row:2;border-radius:24px;background:#000;border:1px solid #424242;color:white;font-size:calc(13px * var(--text,1));font-weight:700;margin:2px 4px 10px}
-#mainChoices .move svg{color:var(--gold);width:13px}
-#mainChoices .showMoves .move:active{background:#F9B42033}
+:is(#saved,#mainChoices) .showMoves .move{display:flex;align-items:center;justify-content:center;gap:8px;grid-row:2;border-radius:24px;background:#000;border:1px solid #424242;color:white;font-size:calc(13px * var(--text,1));font-weight:700;margin:2px 4px 10px}
+:is(#saved,#mainChoices) .move svg{color:var(--gold);width:13px}
+:is(#saved,#mainChoices) .showMoves .move:active{background:#F9B42033}
 @media(max-width:355px){#mainChoices .showMoves .move{font-size:calc(12px * var(--text,1));gap:5px}}
 #mainChoices .showMoves .move:disabled{background:transparent}
 
@@ -604,3 +603,27 @@ html{touch-action:pan-x pan-y}
 #cardViewer::backdrop{background:transparent}
 #cardViewer.exiting #zoomArea,#cardViewer.exiting #zoomControls{pointer-events:none}
 #zoomArea img{backface-visibility:hidden}
+#saved .location.showMoves{background:#080808;border-radius:16px;border-color:transparent;box-shadow:inset 0 0 0 1px #F9B42055}
+#saved .locationMoves{display:none;order:2;flex:0 0 100%}
+#saved .showMoves .locationMoves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#saved .locationMoves .move:only-child{grid-column:1/-1}
+#saved .showMoves .move{min-width:0;font-size:clamp(11px,3.5vw,13px);gap:5px}
+#widgetDetail{margin-top:10px;border:1px solid var(--card-border);border-radius:18px;background:#000;scroll-margin-top:12px}
+#widgetDetail summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;padding:0 14px;min-height:46px;color:var(--gold)}
+#widgetDetail summary::-webkit-details-marker{display:none}
+#widgetDetail[open] summary svg{transform:rotate(180deg)}
+#widgetDetail div{display:flex;flex-direction:column;gap:0;margin:0;padding:0 6px 6px}
+#widgetDetail button{border:0;border-radius:12px;padding:6px 9px;text-align:left}
+#widgetDetail button[aria-pressed=true]::after{content:'✓';float:right}
+#widgetSample .extra{white-space:pre-line;overflow-wrap:anywhere}
+#shareList #styleOptions{padding-block:15px}
+#styleTitle{color:var(--gold);font-size:calc(14px * var(--text,1))}
+#cardStyles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+#cardStyles button{border:1px solid #444;border-radius:12px;padding:4px 4px 8px;color:#ddd;font-size:clamp(10px,2.85vw,13px)}
+#cardStyles canvas{mask-image:none;-webkit-mask-image:none;display:block;position:static;width:100%;height:auto;margin-bottom:7px;border-radius:8px}
+#cardStyles button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#f9b42014}
+.largeText #cardStyles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.largeText #cardStyles button{font-size:calc(12px * var(--text,1))}
+#localTimeRow small{color:#aaa}
+.wallTime{white-space:nowrap}
+#shareList #localTimeRow[hidden]{display:none}

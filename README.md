@@ -4,21 +4,22 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.47](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.47)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.5](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.5)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.47
+## New in v2.5
 
-- Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.
-- Drag to read any part of a tall forecast. Tap the percentage to fit the whole card, then press Back or Close to resume editing where you left off.
-- Changes to readings, hours and days now fade into the preview. The viewer respects reduced motion and keeps the exported PNG at its original resolution.
+- **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
+- Choose **Classic**, **Black**, **Eclipse** or **Alpine** in Share Forecast. Eclipse places the weather icon above a gold horizon.
+- In **Widget Settings → Extra Information**, choose sunrise, sunset, both times, humidity or feels-like temperature. Settings sections close when you leave, and the back gesture returns to Settings from the widget editor.
+- Saved locations show only the moves you can make. The first location can move down and the last can move up.
 
-| Share Forecast | Full-screen viewer |
-|:---:|:---:|
-| <img src="docs/images/preview-247.png" width="270" alt="Forecast card above its editing controls"> | <img src="docs/images/viewer-247.png" width="270" alt="Tall card with zoom controls"> |
+**Upgrading from v2.47?** Download the APK here and open it to update in place. The older update checker reads v2.5 as an earlier version. Keep the existing app installed to preserve your settings and saved locations.
+
+<img src="docs/images/eclipse-25.png" width="300" alt="Eclipse forecast with a gold horizon behind the cloud and a local clock">
 
 ## Features
 

@@ -1,23 +1,24 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk)** · Android 8.0 or later
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk)** · Android 8.0 or later
 
-Install the APK over your existing signed copy to keep your saved locations and settings.
+**Upgrading from v2.47?** Download the APK here and open it to update in place. The older update checker reads v2.5 as an earlier version. Keep the existing app installed to preserve your settings and saved locations.
 
-## What's new since v2.45
+## What's new since v2.47
 
-- Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.
-- Drag to read any part of a tall forecast. Tap the percentage to fit the whole card, then press Back or Close to resume editing where you left off.
-- Changes to readings, hours and days now fade into the preview. The viewer respects reduced motion and keeps the exported PNG at its original resolution.
+- **Local Time** appears in Home Screen Details and Share Forecast only when the forecast location is in another time zone. Switching back restores your preference. The clock follows your 12/24-hour setting.
+- Choose **Classic**, **Black**, **Eclipse** or **Alpine** in Share Forecast. Eclipse places the weather icon above a gold horizon.
+- In **Widget Settings → Extra Information**, choose sunrise, sunset, both times, humidity or feels-like temperature. Settings sections close when you leave, and the back gesture returns to Settings from the widget editor.
+- Saved locations show only the moves you can make. The first location can move down and the last can move up.
 
-| Share Forecast | Full-screen viewer |
-|:---:|:---:|
-| <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.47/docs/images/preview-247.png" width="270" alt="Forecast card above its editing controls"> | <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.47/docs/images/viewer-247.png" width="270" alt="Tall card with zoom controls"> |
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.5/docs/images/eclipse-25.png" width="300" alt="Eclipse forecast with a gold horizon behind the cloud and a local clock">
 
 ## Suomeksi
 
-Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
+Paikallisaika näkyy aloitusnäytön ja ennustekuvan asetuksissa vain, kun sijainti on eri aikavyöhykkeellä. Valitse ennustekuvalle yksi neljästä tyylistä. Pienoissovelluksessa voit näyttää esimerkiksi auringonnousun ja -laskun. Tallennettujen sijaintien järjestämisessä näkyvät vain käytettävissä olevat nuolet.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.47/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.47/docs/CHANGELOG.md)
+Jos käytät versiota 2.47, lataa APK tästä ja asenna se nykyisen sovelluksen päälle. Vanha päivitystarkistus ei tunnista versiota 2.5 uudemmaksi.
+
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.5/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.5/docs/CHANGELOG.md)
 
 **APK SHA-256**
 
-`c2e0922e59aa38f1746a875cea6b37c57723e3102409788a8e993bace812c11c`
+`311964f8ccae8dc03ba950db06972a6cdce61b391d01cddc9063501448d3f0df`

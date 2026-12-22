@@ -1,6 +1,6 @@
-# Weather by Legitti 2.47
+# Weather by Legitti 2.5
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.5/Weather-by-Legitti-2.5.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -34,7 +34,13 @@ The mountain sky follows local daylight and weather. Hourly changes crossfade in
 
 Open **Settings → Accessibility → Text Size** to adjust app text from 90% to 130% in steps of five percentage points. Tap **Default Size** to return to 100%. This setting leaves the widget and exported image sizes unchanged.
 
+## Local Time
+
+When a place is in another time zone, switch on **Local Time** in **Settings → Home Screen Details** or **Share Forecast**. Each menu remembers its choice. The clock shows the current time there even when you preview a future hour. If the time zone is unknown or matches your device, the option stays hidden.
+
 ## Share a forecast
+
+Choose a **Card Style** to preview Classic, Black, Eclipse or Alpine. The app remembers your choice.
 
 Tap the share icon beside Refresh to preview a PNG. Tap the preview to enlarge it. Pinch or use the plus and minus buttons to zoom, drag to pan, and tap the percentage to fit the full card. Close the viewer or press Back to resume editing. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
 
@@ -62,7 +68,7 @@ The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-const
 
 Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
 
-Open Settings → Widget Settings to preview a 4 × 1 widget using the current forecast over a sample wallpaper. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Temperature text can be white or gold independently. Show tomorrow’s forecast, current conditions or today’s high and low, or hide the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+Open Settings → Widget Settings to preview a 4 × 1 widget using the current forecast over a sample wallpaper. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Temperature text can be white or gold independently. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, sunrise, sunset, both solar times, feels-like temperature or humidity. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
 
 **Apply to all widgets** saves these choices for existing and future widgets on this device. **Reset** previews the defaults. Apply to confirm them, or close the editor to discard changes. The launcher controls the final size. Narrow layouts may omit extra information, and a stale forecast can display a refresh reminder.
 
@@ -95,4 +101,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.47.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.5.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

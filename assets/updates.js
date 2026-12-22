@@ -64,6 +64,10 @@
  function newer(tag){
   if(!/^v\d{1,6}(\.\d{1,6}){1,2}$/.test(tag))throw Error();
   const current=appVersion.split('-')[0].split('.').map(Number),next=tag.slice(1).split('.').map(Number);
+  // The shortened v2.5 release follows v2.47 and the 2.50 beta.
+  for(const parts of [current,next]){
+   if(parts[0]===2&&parts[1]===5)parts[1]=50;
+  }
   for(let i=0;i<3;i++){
    const diff=(next[i]||0)-(current[i]||0);
    if(diff)return diff>0;

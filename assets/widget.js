@@ -26,13 +26,22 @@
  const choices=[
   ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold Border']]],
   ['gold','Temperature Color',[[false,'White'],[true,'Gold']]],
-  ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['none','Hidden']]]
+  ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['sunrise','Sunrise'],['sunset','Sunset'],
+   ['solar','Sunrise & Sunset'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
  ];
  const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
   if(draft.detail==='range')return '↑ '+deg(data.days[0].max)+'  ↓ '+deg(data.days[0].min);
+  const day=data.days[0];
+  switch(draft.detail){
+   case 'sunrise':return tr('Sunrise')+' '+time(day.rise);
+   case 'sunset':return tr('Sunset')+' '+time(day.set);
+   case 'solar':return '↑ '+time(day.rise)+'\n↓ '+time(day.set);
+   case 'feels':return tr('Feels Like')+' '+deg(data.feels);
+   case 'humidity':return tr('Humidity')+' '+(data.humidity==null?'—':data.humidity+'%');
+  }
   return tomorrow;
  }
  function preview(){
@@ -53,6 +62,11 @@
   }
   $('#editorError').textContent='';
  }
+ function updateDropdown(){
+  const menu=$('#widgetDetail');
+  menu.open=false;
+  menu.querySelector('span').textContent=menu.querySelector('[aria-pressed=true]').textContent;
+ }
  function drawControls(){
   for(const [key,,values] of choices){
    for(const [value] of values){
@@ -60,6 +74,7 @@
     button.setAttribute('aria-pressed',draft[key]===value);
    }
   }
+  updateDropdown();
   for(const [key] of switches)$('#show-'+key).checked=draft[key];
   preview();
  }
@@ -73,6 +88,18 @@
    group.setAttribute('aria-label',tr(title));
    group.innerHTML='<strong>'+tr(title)+'</strong><div></div>';
    const row=group.lastChild;
+   if(key==='detail'){
+    const menu=document.createElement('details');
+    menu.id='widgetDetail';
+    menu.innerHTML='<summary><span></span>'+icon('down',15)+'</summary>';
+    menu.append(row);
+    group.append(menu);
+    menu.ontoggle=()=>{
+     if(!menu.open)return;
+     transition(row,[{opacity:0},{opacity:1}],120);
+     group.scrollIntoView({block:'start',behavior:motionAllowed()?'smooth':'auto'});
+    };
+   }
    for(const [value,name] of values){
     const button=document.createElement('button');
     button.dataset.option=key+'-'+value;
@@ -80,6 +107,10 @@
     button.onclick=()=>{
      draft[key]=value;
      for(const other of row.children)other.setAttribute('aria-pressed',other===button);
+     if(key==='detail'){
+      updateDropdown();
+      $('#widgetDetail summary').focus({preventScroll:true});
+     }
      preview();
     };
     row.append(button);
@@ -96,10 +127,15 @@
   }
  }
  function close(){
-  editor.hidden=true;$('#panel').classList.remove('editorBehind');$('#panel').inert=false;
+  const panel=$('#panel');
+  panel.inert=false;
+  panel.hidden=false;
+  collapseSettings();
+  $('#widgetDetail').open=false;
+  editor.hidden=true;
   $('#editWidget').focus({preventScroll:true});
-  transition($('#panel section'),[{opacity:.5,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],125);
  }
+ window.closeWidgetEditor=close;
  $('#exitWidget').onclick=close;
  $('#resetWidget').onclick=()=>{draft={...defaults};drawControls();transition(sample,[{opacity:.5},{opacity:1}],130)};
  $('#saveWidget').onclick=()=>{
@@ -114,6 +150,7 @@
   confirmation=setTimeout(labelWidgetButton,1500);
  };
  $('#editWidget').onclick=()=>{
+  if($('#panel').classList.contains('closing'))return;
   clearTimeout(warmup);
   prepare();
   draft={...savedStyle};
@@ -124,7 +161,8 @@
   $('#exitWidget').innerHTML=icon('close');
   $('#exitWidget').setAttribute('aria-label',tr('Close'));
   drawControls();
-  $('#panel').inert=true;$('#panel').classList.add('editorBehind');
+  collapseSettings();
+  $('#panel').inert=true;
   editor.hidden=false;
   $('#editorList').scrollTop=0;
   $('#editor section').scrollTop=0;

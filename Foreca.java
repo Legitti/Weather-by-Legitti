@@ -45,6 +45,11 @@ final class Foreca {
     }
     static JSONObject normalize(JSONObject n,JSONArray hours,JSONArray days)throws JSONException{
         JSONObject result=new JSONObject(),c=new JSONObject(),h=new JSONObject(),d=new JSONObject();
+        // Preserve the provider's offset before dropping it from forecast wall times.
+        try{
+            int offset=java.time.OffsetDateTime.parse(n.getString("time")).getOffset().getTotalSeconds();
+            result.put("utc_offset_seconds",offset);
+        }catch(java.time.format.DateTimeParseException missingOffset){ /* Use the saved location's zone. */ }
         String today=n.getString("time").substring(0,10);
         c.put("time",n.getString("time").substring(0,16));
         c.put("temperature_2m",n.getDouble("temperature"));
