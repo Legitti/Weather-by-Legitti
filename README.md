@@ -4,24 +4,28 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.45](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.45/Weather-by-Legitti-2.45.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.45)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.47](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.47)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.45
+## New in v2.47
 
-| Home screen without icons | Show Icons | Shared hour |
-|:---:|:---:|:---:|
-| ![Text-only readings](docs/images/home-245.png) | ![Home Screen Details](docs/images/settings-245.png) | ![Share card with selected forecast time](docs/images/share-245.png) |
+- Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.
+- Drag to read any part of a tall forecast. Tap the percentage to fit the whole card, then press Back or Close to resume editing where you left off.
+- Changes to readings, hours and days now fade into the preview. The viewer respects reduced motion and keeps the exported PNG at its original resolution.
+
+| Share Forecast | Full-screen viewer |
+|:---:|:---:|
+| <img src="docs/images/preview-247.png" width="270" alt="Forecast card above its editing controls"> | <img src="docs/images/viewer-247.png" width="270" alt="Tall card with zoom controls"> |
+
+## Features
 
 - Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.
 - Share a selected hour to include its local forecast time in the image. The header stays time-free for **Now** and weekly-only cards.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
-
-## Features
 
 - **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
 - **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
@@ -69,6 +73,8 @@ City searches go to Open-Meteo. Forecast providers receive the selected coordina
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
 
 Valitse **Asetukset → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
 

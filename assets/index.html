@@ -46,10 +46,17 @@
 <footer><div id="credit"><a class="weatherBrand" href="https://legitti.com/"><span>Weather</span> by Legitti</a></div></footer>
 </main>
 <div id="refreshNotice" role="status" aria-atomic="true" hidden><span></span></div>
+<dialog id="cardViewer">
+<div id="zoomArea"><img alt="" draggable="false"></div>
+<div id="zoomControls">
+<button id="zoomOut">−</button><button id="zoomFit"></button><button id="zoomIn">+</button>
+<button id="zoomClose"></button>
+</div>
+</dialog>
 <aside id="panel" hidden><section>
 <header><strong>Locations</strong><button id="close" aria-label="Close">×</button></header>
 <div id="shareBody" hidden>
-<img id="cardPreview" alt="">
+<img id="cardPreview" alt="" role="button" tabindex="0" aria-haspopup="dialog" draggable="false">
 <div id="shareList"><div class="shareSheet">
 <article id="cardOptions">
 <label><b id="shareMainTitle"></b><input id="includeMain" type="checkbox" role="switch" checked></label>

@@ -859,6 +859,7 @@ function openPanel(settings,sharing=false){
  enter($('#panel section'));
 }
 function closePanel(){
+ if($('#cardViewer').open){$('#zoomClose').click();return true}
  if(finishHold(false))return true;
  if(!$('#editor').hidden){$('#exitWidget').click();return true}
  if(!$('#releasePrompt').hidden){$('#releasePrompt button').click();return true}

@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.47](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.47)
+
+- Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.
+- Drag to read any part of a tall forecast. Tap the percentage to fit the whole card, then press Back or Close to resume editing where you left off.
+- Changes to readings, hours and days now fade into the preview. The viewer respects reduced motion and keeps the exported PNG at its original resolution.
+
 ## [v2.45](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.45)
 
 - Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.

@@ -1,6 +1,6 @@
-# Weather by Legitti 2.45
+# Weather by Legitti 2.47
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.45/Weather-by-Legitti-2.45.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -36,7 +36,7 @@ Open **Settings → Accessibility → Text Size** to adjust app text from 90% to
 
 ## Share a forecast
 
-Tap the share icon beside Refresh to preview a PNG. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
+Tap the share icon beside Refresh to preview a PNG. Tap the preview to enlarge it. Pinch or use the plus and minus buttons to zoom, drag to pan, and tap the percentage to fit the full card. Close the viewer or press Back to resume editing. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
 
 Select an hour before sharing to show its local forecast time beside the weekday on main or hourly cards. **Now** and weekly-only cards omit the time. **Hourly Times** controls the hourly row labels independently. Turn off **Date** to hide calendar dates. Turn off **Hourly Times** to replace hourly clock times with offsets. You can select **Sunrise** and **Sunset** independently in **Forecast Details**. Turn off **Weather Source** to hide the provider and center the Weather by Legitti credit.
 
@@ -95,4 +95,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.45.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.47.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

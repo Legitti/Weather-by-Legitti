@@ -1,24 +1,23 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.45/Weather-by-Legitti-2.45.apk)** · Android 8.0 or later
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.47/Weather-by-Legitti-2.47.apk)** · Android 8.0 or later
 
 Install the APK over your existing signed copy to keep your saved locations and settings.
 
-## What's new since v2.42
+## What's new since v2.45
 
-- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.
-- Share a selected hour to include its local forecast time in the image. The header stays time-free for **Now** and weekly-only cards.
-- Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
-- **Wintry Mix** now fits on one line in Today’s Details.
+- Tap the **Share Forecast** preview to open the full image. Pinch, double-tap or use the plus and minus buttons to zoom up to 400%.
+- Drag to read any part of a tall forecast. Tap the percentage to fit the whole card, then press Back or Close to resume editing where you left off.
+- Changes to readings, hours and days now fade into the preview. The viewer respects reduced motion and keeps the exported PNG at its original resolution.
 
-| Home screen without icons | Show Icons | Shared hour |
-|:---:|:---:|:---:|
-| ![Text-only readings](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.45/docs/images/home-245.png) | ![Home Screen Details](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.45/docs/images/settings-245.png) | ![Share card with selected forecast time](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.45/docs/images/share-245.png) |
+| Share Forecast | Full-screen viewer |
+|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.47/docs/images/preview-247.png" width="270" alt="Forecast card above its editing controls"> | <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.47/docs/images/viewer-247.png" width="270" alt="Tall card with zoom controls"> |
 
 ## Suomeksi
 
-Valitse **Asetukset → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
+Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.45/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.45/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.47/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.47/docs/CHANGELOG.md)
 
 **APK SHA-256**
 
-`ecdcf01cb5822f8d1d9b19c385b8ecca9b54a3d318aa0b3a8373e6295500205d`
+`c2e0922e59aa38f1746a875cea6b37c57723e3102409788a8e993bace812c11c`

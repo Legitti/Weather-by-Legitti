@@ -257,6 +257,39 @@
   },'image/png'));
  }
  window.shareFailed=()=>{message.textContent=tr('Unable to share the image.')};
+ // Decode first so only the newest, complete PNG enters the transition.
+ let previousCard,previewMotion,listMotion;
+ function clearPreviewMotion(){
+  previousCard?.remove();previousCard=null;
+  previewMotion?.cancel();listMotion?.cancel();
+ }
+ function displayCard(uri){
+  const smooth=motionAllowed()&&preview.animate;
+  const old=smooth&&!preview.hidden?preview.getBoundingClientRect():null;
+  const listTop=list.getBoundingClientRect().top;
+  clearPreviewMotion();
+  if(old&&old.width){
+   const bounds=$('#shareBody').getBoundingClientRect();
+   const copy=previousCard=new Image();
+   copy.className='previousCard';copy.alt='';copy.src=preview.src;
+   Object.assign(copy.style,{left:old.left-bounds.left+'px',top:old.top-bounds.top+'px',
+    width:old.width+'px',height:old.height+'px'});
+   $('#shareBody').append(copy);
+   const fade=transition(copy,[{opacity:1},{opacity:0}],145);
+   if(fade)fade.onfinish=()=>copy.remove();else copy.remove();
+  }
+  preview.src=uri;preview.hidden=false;
+  if(!smooth)return;
+  const next=preview.getBoundingClientRect();
+  const start=old&&next.width?Math.min(1.05,Math.max(.94,old.width/next.width)):.97;
+  previewMotion=transition(preview,[
+   {opacity:0,transform:'scale('+start+')'},{opacity:1,transform:'scale(1)'}
+  ],165);
+  const delta=listTop-list.getBoundingClientRect().top;
+  if(old&&Math.abs(delta)>1)listMotion=transition(list,[
+   {transform:'translateY('+delta+'px)'},{transform:'translateY(0)'}
+  ],170);
+ }
  async function refresh(){
   const s=session,token=++revision;
   const main=$('#includeMain').checked,name=$('#includeName').checked,showSource=$('#includeSource').checked;
@@ -268,7 +301,7 @@
   send.disabled=true;message.textContent='';
   $('#allDays').textContent=tr(days.length?'Clear Days':'All Days');
   if(!main&&!days.length&&!hours.length){
-   preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
+   clearPreviewMotion();preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
   }
   try{
    await Promise.all([document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
@@ -276,14 +309,20 @@
    if(token!==revision)return;
    const uri=await picture(s,hours,days,main,name,showSource);
    if(token!==revision)return;
-   preview.src=uri;
-   preview.hidden=false;send.disabled=false;
+   const ready=new Image();
+   ready.src=uri;
+   if(ready.decode)await ready.decode();
+   if(token!==revision)return;
+   displayCard(uri);send.disabled=false;
   }catch(error){if(token===revision){preview.hidden=true;shareFailed();console.error(error)}}
  }
  function chip(label,active,select){
   const button=document.createElement('button');
   button.textContent=label;button.setAttribute('aria-pressed',active);
-  button.onclick=()=>{select();refresh()};
+  button.onclick=()=>{
+   select();refresh();
+   transition(button,[{transform:'scale(.96)'},{transform:'scale(1)'}],135);
+  };
   return button;
  }
  function updateDays(){
@@ -298,7 +337,10 @@
  }
  $('#allDays').onclick=()=>{
   session.days=session.days.size?new Set():new Set(session.data.days.map((_,i)=>i));
-  updateDays();refresh();
+  for(const [i,button] of [...$('#shareDays').children].entries()){
+   button.setAttribute('aria-pressed',session.days.has(i));
+  }
+  refresh();
  };
  const list=$('#shareList');
  function edges(){
@@ -312,6 +354,7 @@
  }
  $('#shareDetails').ontoggle=()=>{
   if($('#shareDetails').open&&!$('#panel').hidden){
+   transition($('#shareFields'),[{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],160);
    const offset=$('#shareDetails').getBoundingClientRect().top-list.getBoundingClientRect().top;
    list.scrollBy({top:offset-32,behavior:motionAllowed()?'smooth':'auto'});
   }
@@ -402,7 +445,129 @@
  };
  new MutationObserver(()=>{
   if($('#panel').hidden&&session){
-   revision++;session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
+   revision++;clearPreviewMotion();session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
   }
  }).observe($('#panel'),{attributes:true,attributeFilter:['hidden']});
+})();
+
+// Zoom the exported image independently of the WebView and the editor layout.
+;(()=>{
+ const viewer=$('#cardViewer'),area=$('#zoomArea'),image=area.querySelector('img');
+ const preview=$('#cardPreview'),fit=$('#zoomFit'),plus=$('#zoomIn'),minus=$('#zoomOut'),close=$('#zoomClose');
+ const points=new Map();
+ let width,height,scale,x,y,lastTap,tap,animation;
+ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+ function render(smooth=false){
+  const limitX=Math.max(0,(width*scale-area.clientWidth)/2);
+  const limitY=Math.max(0,(height*scale-area.clientHeight)/2);
+  x=clamp(x,-limitX,limitX);y=clamp(y,-limitY,limitY);
+  const left=(area.clientWidth-width*scale)/2+x,top=(area.clientHeight-height*scale)/2+y;
+  const transform='translate('+left+'px,'+top+'px) scale('+scale+')';
+  const from=smooth?getComputedStyle(image).transform:null;
+  animation?.cancel();
+  image.style.transform=transform;
+  if(smooth)animation=transition(image,[{transform:from},{transform}],210);
+  fit.textContent=Math.round(scale*100)+'%';
+  fit.setAttribute('aria-label',tr('Fit image')+' · '+fit.textContent);
+  plus.disabled=scale>=4;minus.disabled=scale<=1;
+ }
+ function layout(){
+  if(!viewer.open||!image.naturalWidth)return;
+  const ratio=Math.min((area.clientWidth-16)/image.naturalWidth,(area.clientHeight-12)/image.naturalHeight);
+  width=image.naturalWidth*ratio;height=image.naturalHeight*ratio;
+  image.style.width=width+'px';image.style.height=height+'px';
+  scale=Math.min(2,Math.max(1,(area.clientWidth-16)/width));
+  x=0;y=Math.max(0,(height*scale-area.clientHeight)/2);
+  render();
+ }
+ function zoom(target,focusX=0,focusY=0){
+  const next=clamp(target,1,4);
+  x=focusX+(x-focusX)*next/scale;y=focusY+(y-focusY)*next/scale;
+  scale=next;render(true);
+ }
+ plus.onclick=()=>zoom(scale*1.5);
+ minus.onclick=()=>zoom(scale/1.5);
+ fit.onclick=()=>zoom(1);
+ function thumbnailTransform(){
+  const rect=preview.getBoundingClientRect(),box=area.getBoundingClientRect();
+  return 'translate('+(rect.left-box.left)+'px,'+(rect.top-box.top)+'px) scale('+rect.width/width+')';
+ }
+ close.onclick=()=>{
+  if(!viewer.open||viewer.classList.contains('exiting'))return;
+  if(!motionAllowed()||!width||!image.animate){viewer.close();return}
+  viewer.classList.add('exiting');
+  const current=getComputedStyle(image).transform;
+  animation?.cancel();
+  const shrink=transition(image,[{transform:current},{transform:thumbnailTransform()}],155);
+  transition(viewer,[{opacity:1},{opacity:0}],155);
+  shrink.onfinish=()=>viewer.close();
+ };
+ viewer.oncancel=e=>{e.preventDefault();close.click()};
+ close.innerHTML=icon('close',18);
+ preview.onclick=()=>{
+  if(viewer.open||$('#sendCard').disabled||!preview.src)return;
+  viewer.setAttribute('aria-label',tr('Forecast image'));
+  image.alt=tr('Forecast image');
+  for(const [button,label] of [[plus,'Zoom in'],[minus,'Zoom out'],[close,'Close']])button.setAttribute('aria-label',tr(label));
+  function reveal(){
+   image.onload=null;
+   if(!viewer.open||viewer.classList.contains('exiting'))return;
+   layout();
+   animation=transition(image,[{transform:thumbnailTransform()},{transform:image.style.transform}],220);
+   transition(viewer,[{opacity:0},{opacity:1}],160);
+   transition($('#zoomControls'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],210);
+  }
+  image.onload=reveal;
+  image.src=preview.src;
+  viewer.showModal();
+  if(image.complete&&image.naturalWidth)reveal();
+  close.focus({preventScroll:true});
+
+ };
+ preview.onkeydown=e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();preview.click()}
+ };
+ viewer.onclose=()=>{
+  viewer.classList.remove('exiting');
+  animation?.cancel();image.onload=null;
+  points.clear();tap=lastTap=null;image.removeAttribute('src');
+  preview.focus({preventScroll:true});
+ };
+ window.addEventListener('resize',layout);
+ function gesture(){
+  const [a,b=a]=points.values();
+  return {x:(a.x+b.x-area.clientWidth)/2,y:(a.y+b.y-area.clientHeight)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};
+ }
+ area.onpointerdown=e=>{
+  if(e.button!==0||points.size>=2||viewer.classList.contains('exiting'))return;
+  if(animation?.playState==='running'){
+   const rect=image.getBoundingClientRect();
+   scale=rect.width/width;
+   x=rect.left+(rect.width-area.clientWidth)/2;
+   y=rect.top+(rect.height-area.clientHeight)/2;
+   render();
+  }
+  area.setPointerCapture(e.pointerId);
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  tap=points.size===1?{x:e.clientX,y:e.clientY}:null;
+  if(!tap)lastTap=null;
+ };
+ area.onpointermove=e=>{
+  if(!points.has(e.pointerId))return;
+  const before=gesture();
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const after=gesture();
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null;
+  const next=before.d?clamp(scale*after.d/before.d,1,4):scale;
+  x=after.x+(x-before.x)*next/scale;y=after.y+(y-before.y)*next/scale;
+  scale=next;render();
+ };
+ area.onpointerup=e=>{
+  if(!points.delete(e.pointerId)||!tap)return;
+  if(lastTap&&e.timeStamp-lastTap.time<320&&Math.hypot(tap.x-lastTap.x,tap.y-lastTap.y)<32){
+   zoom(scale>1.05?1:2,tap.x-area.clientWidth/2,tap.y-area.clientHeight/2);lastTap=null;
+  }else lastTap={...tap,time:e.timeStamp};
+  tap=null;
+ };
+ area.onpointercancel=e=>{points.delete(e.pointerId);tap=lastTap=null};
 })();

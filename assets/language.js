@@ -12,6 +12,7 @@ const finnish={
 
  'Home Screen Details':'Aloitusnäytön tiedot',
  'Show Icons':'Näytä kuvakkeet',
+ 'Enlarge forecast':'Suurenna ennustekuva','Zoom in':'Lähennä','Zoom out':'Loitonna','Fit image':'Sovita kuva',
  'Accent Icons':'Korostusväriset kuvakkeet','High':'Ylin','Low':'Alin',
  'Use Home Screen Details':'Käytä etusivun tietoja',
  'Date':'Päiväys','Time':'Aika',
