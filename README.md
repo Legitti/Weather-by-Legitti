@@ -4,11 +4,23 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.35](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.35/Weather-by-Legitti-2.35.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.35)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.42](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.42/Weather-by-Legitti-2.42.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.42)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
+
+## New in v2.42
+
+| Home screen | Choose readings | Shared forecast |
+|:---:|:---:|:---:|
+| ![Gold thermometer beside Feels Like](docs/images/home-242.png) | ![Home Screen Details](docs/images/settings-242.png) | ![Hourly and weekly share card](docs/images/share-242.png) |
+
+- **Feels Like** now has a gold thermometer on the home screen and in hourly previews.
+- **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
+- **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
+- **Weekly forecasts** on shared cards show temperature ranges on a common scale. Rain probabilities now get a gold drop at 50% and above.
+- **Check Updates** can download a newer GitHub APK and verify its version, package and signing certificate. Android asks you to confirm installation.
 
 ## Explore the forecast
 
@@ -19,7 +31,7 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 *Screenshots use sample forecasts.*
 
 - **Preview an hour.** Tap an hour in the next 24 hours or expand a day in the weekly forecast. The temperature, wind and mountain sky follow your choice. Tap **Now** to return. Opening another day closes the previous one.
-- **Read the icons.** One, two or three drops or flakes indicate light, moderate or heavy precipitation. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 70% or higher. Even light rain can be very likely.
+- **Read the icons.** One, two or three drops or flakes indicate light, moderate or heavy precipitation. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 50% or higher. Even light rain can be very likely.
 - **Read the chart.** Gold tracks temperature, blue shows rain probability, white shows snow and pale cyan marks freezing precipitation. Below 10%, the curve fades and the percentage stays visible.
 - **Plan around daylight.** Today's details includes wind direction, gusts, pressure, UV, sunrise, sunset and a daylight curve. It stays on today while you preview other hours.
 
@@ -40,7 +52,7 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 2. Open the APK. If prompted, allow installs for the app opening the file. You can turn this permission off again after installation.
 3. Tap the location at the top to search for a place or choose **Use my location** once. The app remembers your choice. Open Settings to change the language, Metric or Imperial units, time format, font or forecast provider.
 
-**Already using v2.29 or later?** Install the signed APK over your existing copy to keep your saved places and settings. From v2.30 onward, the app checks GitHub daily while open. You can also use **Settings → App updates → Check for updates**. Android asks you to confirm installation.
+**Already using v2.29 or later?** Install the signed APK over your existing copy to keep your saved places and settings. From v2.30 onward, the app checks GitHub daily while open. You can also use **Settings → Check Updates → Check Now**. Android asks you to confirm installation.
 
 ## Weather data and privacy
 
@@ -52,9 +64,11 @@ City searches go to Open-Meteo. Forecast providers receive the selected coordina
 
 ## Suomeksi
 
+Tuntuu kuin -lukeman vieressä näkyy nyt kultainen lämpömittari. Voit valita ja järjestää aloitusnäytön tiedot, säätää tekstin kokoa ja jakaa ennusteen kuvana. Sijainnin voi piilottaa kuvasta. Sovellus muistaa valintasi.
+
 Lataa [APK-tiedosto](https://github.com/Legitti/Weather-by-Legitti/releases/latest) Android-puhelimeesi ja avaa se. Valitse **Settings → Language → Suomi**. Napauta yläreunan sijaintia ja hae haluamasi paikkakunta tai käytä nykyistä sijaintiasi. Sovellus muistaa valintasi. Avaa viikonpäivä ja napauta haluamaasi tuntia. Palaa nykyhetkeen valitsemalla **Nyt**.
 
-Voit nimetä tallennetut paikat kynäkuvakkeella ja vaihtaa sijaintia pyyhkäisemällä säätietoja sivulle. Asetuksissa voit muokata pienoisohjelmaa sekä valita tietolähteen ja päivitysvälit. Kultaiset pisarat pilven alla kertovat voimakkaasta sateesta. Kultainen pisara prosenttiluvun vieressä tarkoittaa, että sateen todennäköisyys on vähintään 70 %.
+Voit nimetä tallennetut paikat kynäkuvakkeella ja vaihtaa sijaintia pyyhkäisemällä säätietoja sivulle. Asetuksissa voit muokata pienoisohjelmaa sekä valita tietolähteen ja päivitysvälit. Kultaiset pisarat pilven alla kertovat voimakkaasta sateesta. Kultainen pisara prosenttiluvun vieressä tarkoittaa, että sateen todennäköisyys on vähintään 50 %.
 
 ---
 

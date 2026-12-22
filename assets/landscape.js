@@ -169,7 +169,7 @@ function landscape(model){
   const clock=weatherFlow.time=startClock+t;
   for(const type of ['rain','snow']){
    const target=targets[type],from=initial[type];
-   const level=weatherFlow[type]=still?0:from+(target-from)*ease(t/(target>from?1.65:.85));
+   const level=weatherFlow[type]=still?0:from+(target-from)*ease(t/(target>from?1.25:.65));
    if(!level||still)continue;
    const flake=type==='snow';
    g.lineCap='round';
@@ -200,7 +200,7 @@ function animateSky(paint,fps){
  stopSky();
  let frame=0,previous=0,elapsed=0,wasStill;
  function step(now){
-  if(now-previous>=1000/(elapsed<1.7?30:fps)-1){
+  if(now-previous>=1000/(elapsed<1.7?60:fps)-1){
    if(previous)elapsed+=Math.min(.1,(now-previous)/1000);
    previous=now;paint(elapsed);
   }

@@ -37,15 +37,16 @@ function chanceLabel(day,hours){
   else if(label==='Freezing rain'||label==='Freezing drizzle')types.add(label);
   else if(kind==='rain'||kind==='storm')types.add('Rain');
  }
- if(types.size>1)return 'Chance of a wintry mix';
- if(types.has('Snow'))return 'Chance of snow';
- if(types.has('Freezing rain'))return 'Chance of freezing rain';
- if(types.has('Freezing drizzle'))return 'Chance of freezing drizzle';
- return types.has('Rain')?'Chance of rain':'Precip. chance';
+ if(types.size>1)return 'Wintry Mix Chance';
+ if(types.has('Snow'))return 'Snow Chance';
+ if(types.has('Freezing rain'))return 'Freezing Rain Chance';
+ if(types.has('Freezing drizzle'))return 'Freezing Drizzle Chance';
+ return 'Rain Chance';
 }
+const likelyPrecipitation=value=>Number.isFinite(value)&&value>=50;
 function probability(v){
  const {symbol}=precipitation(v);
- const highlight=Number.isFinite(v.rain)&&v.rain>=70;
+ const highlight=likelyPrecipitation(v.rain);
  return `<span class="rain ${symbol}${highlight?' likely':''}" >${icon(symbol,12)} ${v.rain==null?'—':v.rain+'%'}</span>`;
 }
 let chartId=0;
@@ -121,7 +122,7 @@ function trend(list,field,min,range){
   const dots=points.map(({x,y,i})=>`<circle cx="${x}" cy="${y}" color="${wet?precipitation(list[i]).color:'#F9B420'}" r="${wet?2.45:3}" fill="currentColor"/>`).join('');
   return `${defs}<path fill="${wet?paint:'url(#mist)'}" ${wet?'mask="url(#precipFade)"':''} d="${line} V44 H${curve[0].x} Z"/><path d="${line}" stroke="${paint}" stroke-width="2" fill="none"/>${dots}`;
  }).join('');
- return `<svg class="chart ${field}-chart" aria-hidden="true" width="${width}" height="44">${paths}</svg>`;
+ return `<svg class="chart ${field}-chart" aria-hidden="true" width="${width}" height="44" viewBox="0 0 ${width} 44" preserveAspectRatio="none">${paths}</svg>`;
 }
 function hourly(list,current=false){
  const temps=list.map(v=>v.temp).filter(Number.isFinite),min=Math.min(...temps),range=Math.max(...temps)-min||1;
@@ -141,6 +142,7 @@ function syncWidget(){
  }catch(error){console.warn('Widget update unavailable',error)}
 }
 function draw(){
+ $('#share').hidden=false;
  if(!restoring)previewIndex=-1;
  const opening=!$('#opening').hidden;
  $('#opening').hidden=true;
@@ -152,17 +154,17 @@ function draw(){
   const box=$('#forecast');
   const current=document.createElement('article');
   current.className='simple';
-  current.textContent=deg(data.temp)+' · '+tr(data.sky[0])+' · '+tr('Feels like')+' '+deg(data.feels);
+  current.textContent=deg(data.temp)+' · '+tr(data.sky[0])+' · '+tr('Feels Like')+' '+deg(data.feels);
   box.replaceChildren(current);
   for(const [title,lines] of [
-   ['Hourly forecast',data.hours.slice(data.start,data.start+24).map(h=>time(h.time,true)+'   '+deg(h.temp)+'   '+(h.rain==null?'—':h.rain+'%')+'   '+speed(h.wind))],
-   ['Weekly forecast',data.days.map(d=>fullDate(d.date)+'   '+deg(d.min)+' / '+deg(d.max))]
+   ['Hourly Forecast',data.hours.slice(data.start,data.start+24).map(h=>time(h.time,true)+'   '+deg(h.temp)+'   '+(h.rain==null?'—':h.rain+'%')+'   '+speed(h.wind))],
+   ['Weekly Forecast',data.days.map(d=>fullDate(d.date)+'   '+deg(d.min)+' / '+deg(d.max))]
   ]){
    const el=document.createElement('article');el.className='simple';
    el.textContent=tr(title)+'\n'+lines.join('\n');box.append(el);
   }
  }
- if(opening)transition($('#forecast'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],420);
+ if(opening)transition($('#forecast'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],230);
  try{landscape(previewModel())}catch(error){console.warn('Background unavailable',error)}
  syncWidget();
 }
@@ -208,7 +210,7 @@ function daylightGraph(day,model){
  const ticks=[0,6,12,18,24];
  const labels=ticks.map(h=>time(day.date+'T'+String(h%24).padStart(2,'0')+':00',true));
  return `<div class="daylight">
- <div class="dayLength">${icon('sun',15)}${tr('Day length')}<b>${length}</b></div>
+ <div class="dayLength">${icon('sun',15)}${tr('Day Length')}<b>${length}</b></div>
  <svg viewBox="0 0 300 67" aria-hidden="true">
  <defs><linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#F9B420" stop-opacity=".42"/><stop offset="1" stop-color="#F9B420" stop-opacity=".02"/></linearGradient></defs>
  <path d="M6 55H294" stroke="#ffffff36" stroke-linecap="round" stroke-width="2"/>
@@ -226,13 +228,169 @@ function previewModel(){
  const day=data.days.find(d=>hour.time.startsWith(d.date));
  return {...hour,day:hour.daylight===1,days:[day||data.days[0]]};
 }
+const mainFields={
+ range:['High / Low','high'],feels:['Feels Like','thermometer'],wind:['Wind Speed','wind'],
+ rain:['Precipitation Chance','umbrella'],humidity:['Humidity','drop'],direction:['Wind Direction','compass'],
+ gusts:['Wind Gusts','flag'],pressure:['Air Pressure','gauge-high'],clouds:['Cloud Cover','cloud'],
+ rise:['Sunrise','high'],set:['Sunset','low']
+};
+function addReorderControls(row,name,at,count,onMove){
+  const grip=document.createElement('button');
+  grip.className='grip';
+  grip.setAttribute('aria-label',tr('Reorder')+' · '+name);
+  grip.setAttribute('aria-expanded','false');
+  grip.innerHTML='<svg width="16" height="22" aria-hidden="true" fill="currentColor">'+
+   [4,11,18].map(y=>`<circle cx="4" cy="${y}" r="1.8"/><circle cx="12" cy="${y}" r="1.8"/>`).join('')+'</svg>';
+  grip.onclick=()=>{
+   if(row.classList.contains('readingOption')){
+    const prior=$('#mainChoices .showMoves');
+    if(prior&&prior!==row){
+     prior.classList.remove('showMoves');
+     prior.querySelector('.grip').setAttribute('aria-expanded','false');
+    }
+   }
+   const open=row.classList.toggle('showMoves');
+   grip.setAttribute('aria-expanded',open);
+   if(open)for(const button of row.querySelectorAll('.move'))transition(button,[{opacity:0},{opacity:1}],125);
+  };
+  row.append(grip);
+  for(const delta of [-1,1]){
+   const move=document.createElement('button'),to=at+delta;
+   move.className='move';
+   move.setAttribute('aria-label',tr(delta<0?'Move up':'Move down')+' · '+name);
+   move.innerHTML=icon(delta<0?'high':'low',15);
+   if(row.classList.contains('readingOption'))move.append(tr(delta<0?'Move up':'Move down'));
+   move.disabled=to<0||to>=count;
+   move.onclick=()=>onMove(to);
+   row.append(move);
+  }
+}
+const fieldKeys=Object.keys(mainFields);
+const fieldOrder=[...new Set([...(store.fieldOrder||'').split(',').filter(id=>fieldKeys.includes(id)),...fieldKeys])];
+let ordering=false;
+function moveField(from,to,dragPositions){
+ const list=$('#mainChoices');
+ const positions=dragPositions||new Map([...list.children].map(row=>[row.dataset.key,row.getBoundingClientRect().top]));
+ const active=fieldOrder.filter(id=>selectedFields.has(id));
+ active.splice(to,0,active.splice(from,1)[0]);
+ let index=0;
+ fieldOrder.forEach((id,i)=>{if(selectedFields.has(id))fieldOrder[i]=active[index++]});
+ store.fieldOrder=fieldOrder.join(',');
+ saveMain();
+ mainControls();
+ const moved=list.children[to];
+ if(!dragPositions)moved.querySelector('.grip').click();
+ for(const row of list.children){
+  const dy=positions.get(row.dataset.key)-row.getBoundingClientRect().top;
+  if(dy)transition(row,[{transform:'translateY('+dy+'px)'},{transform:'none'}],165);
+ }
+ return moved;
+}
+const defaults=['range','feels','wind'];
+let selectedFields=new Set(store.mainFields===undefined?defaults:store.mainFields.split(',').filter(k=>Object.keys(mainFields).includes(k)));
+function mainSummary(){
+ $('#mainCard summary small').textContent=selectedFields.size+' / '+fieldKeys.length+' '+tr('selected');
+}
+function saveMain(){
+ store.mainFields=[...selectedFields].join(',');
+ mainSummary();
+ const hero=$('.hero');
+ if(hero&&data)hero.innerHTML=heroContent(previewModel());
+}
+function fieldTitle(id){
+ if(id==='rain'&&lang==='en')return data?chanceLabel(data.days[0],data.hours):'Rain Chance';
+ return mainFields[id][0];
+}
+function mainControls(){
+ const list=$('#mainChoices'),order=$('#orderMain');
+ $('#mainTitle').textContent=tr('Home Screen Details');
+ $('#detailsHelp').textContent=tr(ordering?'Hold and drag to reorder. Tap the handle for arrows.':'Choose details below the temperature.');
+ mainSummary();
+ list.classList.toggle('choosing',!ordering);
+ order.textContent=ordering?tr('Done'):lang==='fi'?'Järjestä':tr('Reorder');
+ order.disabled=selectedFields.size<2;
+ order.setAttribute('aria-controls','mainChoices');
+ const ids=fieldOrder.filter(id=>!ordering||selectedFields.has(id));
+ list.replaceChildren(...ids.map((id,index)=>{
+  const label=lang==='fi'&&id==='rain'?'Saderiski':tr(fieldTitle(id));
+  const item=document.createElement('div');item.className='readingOption';
+  item.dataset.key=id;
+  if(ordering){
+   const name=document.createElement('span');
+   name.textContent=label;
+   item.append(name);
+   addReorderControls(item,label,index,ids.length,to=>{
+    const moved=moveField(index,to);
+    moved.querySelector('.grip').focus({preventScroll:true});
+    moved.scrollIntoView({block:'nearest',behavior:motionAllowed()?'smooth':'auto'});
+   });
+  }else{
+   const row=document.createElement('label'),input=document.createElement('input');
+   input.type='checkbox';input.id='main-'+id;
+   input.checked=selectedFields.has(id);
+   row.classList.toggle('picked',input.checked);
+   input.onchange=()=>{
+    if(input.checked)selectedFields.add(id);else selectedFields.delete(id);
+    row.classList.toggle('picked',input.checked);
+    order.disabled=selectedFields.size<2;
+    saveMain();
+   };
+   row.append(input,label);
+   item.append(row);
+  }
+  return item;
+ }));
+ function redraw(){
+  const old=list.getBoundingClientRect().height;
+  list.resizeEffect?.cancel();
+  mainControls();
+  list.resizeEffect=transition(list,[{height:old+'px',overflow:'hidden'},{height:list.scrollHeight+'px',overflow:'hidden'}],155);
+  transition(list,[{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}]);
+ }
+ order.onclick=()=>{ordering=!ordering;redraw()};
+ const reset=$('#resetMain');
+ reset.textContent=tr('Restore Defaults');
+ reset.onclick=()=>{
+  ordering=false;fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
+  selectedFields=new Set(defaults);saveMain();redraw();
+ };
+}
+function pressureText(value){
+ return value==null?'—':f?(value/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(value)+' hPa';
+}
+function forecastValues(model){
+ const d=model.days[0],hour=model===data?data.hours[data.start]:model;
+ return {
+  range:()=>deg(d.max)+' / '+deg(d.min),
+  feels:()=>deg(model.feels),
+  wind:()=>speed(model.wind),rain:()=>hour?.rain==null?'—':hour.rain+'%',
+  humidity:()=>model.humidity==null?'—':model.humidity+'%',
+  direction:()=>windFrom(model.direction,model.wind),gusts:()=>speed(model.gusts),
+  pressure:()=>pressureText(model.pressure),clouds:()=>model.clouds==null?'—':model.clouds+'%',
+  rise:()=>time(d.rise),set:()=>time(d.set)
+ };
+}
+function mainReadings(model){
+ const readings=forecastValues(model),d=model.days[0];
+ readings.range=()=>`${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}`;
+ readings.feels=()=>model.feels==null?'':tr('Feels Like')+' '+deg(model.feels);
+ readings.rain=()=>probability(model===data?data.hours[data.start]:model);
+ return fieldOrder.map(id=>{
+  const label=fieldTitle(id),symbol=mainFields[id][1];
+  if(!selectedFields.has(id))return '';
+  const value=readings[id]();
+  if(!value)return '';
+  const solar=id==='rise'||id==='set';
+  const prefix=['range','rain'].includes(id)?'':(solar?icon('sun',14):'')+icon(symbol,solar?10:15);
+  const cls=id==='wind'?'heroWind':id==='feels'?'apparent':'';
+  return `<span class="${cls}" data-field="${id}" title="${tr(label)}">${prefix}${value}</span>`;
+ }).join('');
+}
 function heroContent(model){
- const {sky:condition,temp,feels,wind}=model,d=model.days[0];
+ const {sky:condition,temp}=model,d=model.days[0];
  return `<div class="forecastTime"><small class="weekday">${weekday(d.date,'long')}</small>${previewIndex<0?'':`<time>${time(model.time)}</time><button class="returnNow" id="backNow"><span>${icon('clock',12)} ${tr('Now')}</span></button>`}</div>
  <div><div class="big">${deg(temp)}</div><strong>${tr(condition[0])}</strong></div>${sky(condition,150)}
- <div class="pair"><span>${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}</span>
- <span class="apparent" ${feels==null?'hidden':''}>${tr('Feels like')} ${deg(feels)}</span>
- <span class="heroWind" aria-label="${tr('Wind')} ${speed(wind)}">${icon('wind',15)} ${speed(wind)}</span></div>`;
+ <div class="pair">${mainReadings(model)}</div>`;
 }
 function crossfadeHour(hero,model){
  const stack=hero.parentElement;
@@ -248,7 +406,7 @@ function crossfadeHour(hero,model){
  stack.append(previous);
  // Keep identical parts solid while the changed readings dissolve in place.
  let fadeOut;
- const timing={duration:200,easing:'ease-in-out',fill:'both'};
+ const timing={duration:145,easing:'ease-in-out',fill:'both'};
  for(const [i,part] of [...hero.children].entries()){
   const old=previous.children[i];
   if(old.isEqualNode(part)){
@@ -285,22 +443,22 @@ $('#forecast').addEventListener('click',event=>{
 function detailLabel(key){
  if(lang!=='fi')return tr(key);
  return ({
-  'Chance of rain':'Vesisade','Chance of snow':'Lumisade','Chance of a wintry mix':'Sekasade',
-  'Chance of freezing drizzle':'Jäätävä tihku','Chance of freezing rain':'Jäätävä sade',
-  'Precip. chance':'Sade','Peak UV index':'UV-indeksi (max)','Humidity':'Kosteus'
+  'Rain Chance':'Vesisade','Snow Chance':'Lumisade','Wintry Mix Chance':'Sekasade',
+  'Freezing Drizzle Chance':'Jäätävä tihku','Freezing Rain Chance':'Jäätävä sade',
+  'Precip. chance':'Sade','Peak UV Index':'UV-indeksi (max)','Humidity':'Kosteus'
  })[key]||tr(key);
 }
 function renderForecast(){
  const {days,hours,start,humidity,wind}=data,d=days[0];
  const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
  $('#forecast').innerHTML=`<div class="heroStack"><div class="hero" aria-live="polite">${heroContent(previewModel())}</div></div>
- <div class="deck"><article><h2>${icon('clock')}${tr('Hourly forecast')}<small>${tr('Next 24 hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
- <article><h2>${icon('calendar')}${tr('Weekly forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
- <article><h2 class="today-title">${icon('wind')}${tr("Today's details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%',Wind:speed(wind),'Peak UV index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
- 'Wind direction':windFrom(data.direction,wind),'Wind gusts':speed(data.gusts),
- 'Air pressure':data.pressure==null?'—':f?(data.pressure/33.8638867).toLocaleString(locale(),{minimumFractionDigits:2,maximumFractionDigits:2})+' inHg':Math.round(data.pressure)+' hPa',
- 'Cloud cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${detailLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
- <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sources[source][0]}</div>`}</footer></div>`;
+ <div class="deck"><article><h2>${icon('clock')}${tr('Hourly Forecast')}<small>${tr('Next 24 Hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
+ <article><h2>${icon('calendar')}${tr('Weekly Forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
+ <article><h2 class="today-title">${icon('wind')}${tr("Today's Details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%','Wind Speed':speed(wind),'Peak UV Index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
+ 'Wind Direction':windFrom(data.direction,wind),'Wind Gusts':speed(data.gusts),
+ 'Air Pressure':pressureText(data.pressure),
+ 'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${detailLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
+ <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
 
  const rows=[...document.querySelectorAll('.row')];
  function toggleDay(btn,expand){
@@ -316,7 +474,7 @@ function renderForecast(){
   el.slide=$('#panel').hidden&&!restoring?transition(el,[
    {height:height+'px',opacity},
    {height:target+'px',opacity:expand?1:0}
-  ],210):null;
+  ],155):null;
   if(el.slide)el.slide.onfinish=()=>{el.hidden=!expand;el.slide=null};
   else el.hidden=!expand;
  }
@@ -335,14 +493,16 @@ function heading(){
 const sources={
  auto:['Open-Meteo','Best match','Automaattinen'],
  foreca:['Foreca','Personal API key','Henkilökohtainen API-avain'],
- fmi:['FMI','Finnish Meteorological Institute','Ilmatieteen laitos'],
+ fmi:['FMI','Finnish Meteorological Institute','Pohjoismainen sääennuste'],
  ecmwf:['ECMWF','European IFS model','Euroopan IFS-malli'],
  dwd:['DWD','German ICON model','Saksan ICON-malli'],
  noaa:['NOAA','US GFS model','Yhdysvaltain GFS-malli']
 };
 let source=Object.keys(sources).includes(store.source)?store.source:'auto';
 let pendingSource='',sourceFailed=false;
+function sourceName(id){return id==='fmi'&&lang==='fi'?'Ilmatieteenlaitos':sources[id][0]}
 function sourceControls(){
+ $('#fmiCredit').textContent=lang==='fi'?'Ilmatieteenlaitos · Avoin data · CC BY 4.0':'FMI Open Data · CC BY 4.0';
  $('#getKey').textContent=tr('Get a free Foreca key');
  $('#keyHelp').textContent=tr('Noncommercial use. Your key stays on this device and is sent only to Foreca.');
  $('#apiKey').placeholder=tr('Foreca API key');
@@ -353,16 +513,16 @@ function sourceControls(){
  $('#manageKey').innerHTML=icon('edit',15)+' '+tr('Manage Foreca key');
  $('#removeKey').textContent=tr('Remove key');
  $('#removeKey').hidden=!window.Solis?.hasForecaKey?.();
- $('#sourceTitle').textContent=tr('Weather source');
- $('#sourceCard summary small').textContent=sources[source][0];
+ $('#sourceTitle').textContent=tr('Weather Source');
+ $('#sourceCard summary small').textContent=sourceName(source);
  $('#sourceHelp').textContent=tr('FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.');
- $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sources[pendingSource][0]+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
+ $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sourceName(pendingSource)+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
  $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
   const button=document.createElement('button');
   button.dataset.source=id;
   button.setAttribute('aria-pressed',source===id);
   button.disabled=!!pendingSource;
-  button.innerHTML='<b>'+labels[0]+'</b><small>'+labels[lang==='fi'?2:1]+'</small><i aria-hidden="true"></i>';
+  button.innerHTML='<b>'+sourceName(id)+'</b><small>'+labels[lang==='fi'?2:1]+'</small><i aria-hidden="true"></i>';
   button.onclick=async()=>{
    $('#forecaSetup').hidden=id!=='foreca'||!!window.Solis?.hasForecaKey?.();
    if(id==='foreca'&&!window.Solis?.hasForecaKey?.()){
@@ -474,31 +634,134 @@ async function load(p,save=false,manual=false,requested=source){
  if(save){draw();enter($('#forecast'))}
  else redrawInPlace();
 }
+// Wait for a deliberate hold. Ordinary taps select a place and short swipes scroll.
+const savedList=$('#saved'),locationPanel=$('#panel');
+let drag=null;
+function beginHold(target,x,y){
+ const container=target.closest('#mainChoices,#saved');
+ if(drag||!container||(container===savedList&&(saved.length<2||$('#renameForm'))))return;
+ const row=target.closest('.location,.readingOption');
+ if(!row||!target.closest('.grip,.placeName'))return;
+ const hold=drag={container,row,x,y,start:y};
+ hold.timer=setTimeout(()=>{
+  const list=[...container.querySelectorAll('.location,.readingOption')];
+  if(!row.isConnected||!list.includes(row))return finishHold(false);
+  const from=list.indexOf(row);
+  const boxes=list.map(el=>el.getBoundingClientRect());
+  Object.assign(hold,{list,boxes,from,to:from,scroll:locationPanel.scrollTop,
+   top:$('#panel header').getBoundingClientRect().bottom});
+  row.classList.add('lifting');
+  container.classList.add('sorting');
+  hold.frame=requestAnimationFrame(positionHeldRow);
+ },340);
+}
+function positionHeldRow(now=performance.now()){
+ const d=drag;
+ if(!d?.list)return;
+ const edge=d.y<d.top+40?d.y-d.top-40:Math.max(0,d.y-innerHeight+54);
+ const dt=Math.max(0,Math.min(32,now-(d.lastFrame??now)));
+ d.lastFrame=now;
+ if(edge)locationPanel.scrollTop+=Math.max(-10,Math.min(10,edge*.22))*dt*.06;
+ const box=d.boxes[d.from],last=d.boxes[d.boxes.length-1];
+ const dy=Math.max(d.boxes[0].top-box.top,Math.min(last.bottom-box.bottom,
+  d.y-d.start+locationPanel.scrollTop-d.scroll));
+ d.row.style.transform='translateY('+dy+'px)';
+ const top=box.top+dy,bottom=box.bottom+dy;
+ let to=d.from;
+ for(let i=0;i<d.boxes.length;i++){
+  const r=d.boxes[i],mid=r.top+r.height/2;
+  if(i<d.from&&top<mid){to=i;break}
+  if(i>d.from&&bottom>mid)to=i;
+ }
+ if(to!==d.to){
+  d.to=to;
+  d.list.forEach((el,i)=>{
+   if(i===d.from)return;
+   const shift=i>=to&&i<d.from?box.height:i<=to&&i>d.from?-box.height:0;
+   el.style.transform='translateY('+shift+'px)';
+  });
+ }
+ d.frame=requestAnimationFrame(positionHeldRow);
+}
+function finishHold(commit){
+ if(commit&&drag?.list){cancelAnimationFrame(drag.frame);positionHeldRow()}
+ const d=drag;
+ if(!d)return;
+ drag=null;
+ clearTimeout(d.timer);
+ if(!d.list)return;
+ cancelAnimationFrame(d.frame);
+ const dropped=commit&&d.to!==d.from&&d.container!==savedList
+  ?new Map(d.list.map(row=>[row.dataset.key,row.getBoundingClientRect().top])):null;
+ d.container.classList.remove('sorting');
+ d.row.classList.remove('lifting');
+ d.list.forEach(el=>el.style.removeProperty('transform'));
+ if(commit&&d.to!==d.from){
+  if(d.container!==savedList){moveField(d.from,d.to,dropped);return true}
+  saved.splice(d.to,0,saved.splice(d.from,1)[0]);
+  store.saved=JSON.stringify(saved);
+  rows(savedList,saved,true);
+ }
+ return true;
+}
+function moveHold(x,y){
+ if(!drag)return;
+ if(!drag.list&&Math.hypot(x-drag.x,y-drag.start)>9)return finishHold(false);
+ drag.y=y;
+}
+for(const container of [savedList,$('#mainChoices')]){
+container.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1){finishHold(false);return}
+ const t=e.touches[0];
+ beginHold(e.target,t.clientX,t.clientY);
+},{passive:true});
+container.addEventListener('touchmove',e=>{
+ if(drag?.list&&e.cancelable)e.preventDefault();
+ const t=e.touches[0];
+ moveHold(t.clientX,t.clientY);
+},{passive:false});
+container.addEventListener('touchend',e=>{
+ if(finishHold(true)&&e.cancelable)e.preventDefault();
+},{passive:false});
+container.addEventListener('touchcancel',()=>finishHold(false));
+container.addEventListener('mousedown',e=>{
+ if(e.button===0)beginHold(e.target,e.clientX,e.clientY);
+});
+}
+window.addEventListener('mousemove',e=>moveHold(e.clientX,e.clientY));
+window.addEventListener('mouseup',()=>{
+ if(!finishHold(true))return;
+ const suppress=e=>{e.preventDefault();e.stopImmediatePropagation()};
+ window.addEventListener('click',suppress,true);
+ setTimeout(()=>window.removeEventListener('click',suppress,true),0);
+});
+window.addEventListener('blur',()=>finishHold(false));
+window.addEventListener('resize',()=>finishHold(false));
 function rows(container,items,removable){
+ if(removable)finishHold(false);
  container.innerHTML=removable&&items.length?'<h2>'+tr('Saved locations')+'</h2>':'';
+ if(removable&&items.length>1){
+  const hint=document.createElement('p');
+  hint.textContent=tr('Hold and drag to reorder. Tap the handle for arrows.');
+  container.append(hint);
+ }
  for(const p of items){
  const row=document.createElement('div'),b=document.createElement('button'),sub=document.createElement('small');
  row.className='location';b.textContent=displayName(p);sub.textContent=[p.admin1,p.country].filter(Boolean).join(', ');
  b.append(sub);if(key(p)===key(place))b.className='selected';
+ b.classList.add('placeName');
  b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
  if(removable){
  if(items.length>1){
-  for(const delta of [-1,1]){
-   const move=document.createElement('button'),at=items.indexOf(p),to=at+delta;
-   move.className='move';
-   move.setAttribute('aria-label',tr(delta<0?'Move up':'Move down')+' · '+displayName(p));
-   move.innerHTML=icon(delta<0?'high':'low',15);
-   move.disabled=to<0||to>=items.length;
-   move.onclick=()=>{
+  const at=items.indexOf(p);
+  addReorderControls(row,displayName(p),at,items.length,to=>{
     [saved[at],saved[to]]=[saved[to],saved[at]];
     store.saved=JSON.stringify(saved);
     rows(container,saved,true);
     const moved=container.querySelectorAll('.location')[to];
     moved.scrollIntoView({block:'nearest'});
     transition(moved,[{backgroundColor:'#F9B42035'},{backgroundColor:'transparent'}],360);
-   };
-   row.append(move);
-  }
+  });
  }
  {
   const edit=document.createElement('button');edit.className='rename';
@@ -548,31 +811,35 @@ async function search(){
  }catch(e){if(id===searchId)box.textContent=tr('Search unavailable. Try again.')}
 }
 const motionAllowed=()=>store.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function transition(el,frames,duration=210){
+function transition(el,frames,duration=150){
  if(!motionAllowed()||!el?.animate)return null;
  return el.animate(frames,{duration,easing:'cubic-bezier(.22,.75,.22,1)'});
 }
 function enter(el){
- return transition(el,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],240);
+ return transition(el,[{transform:'translateY(6px)'},{transform:'translateY(0)'}],145);
 }
-function openPanel(settings){
+function openPanel(settings,sharing=false){
+ $('#shareBody').hidden=!sharing;
  $('#verticalThumb').classList.remove('active');
  const panel=$('#panel');
- $('#options').hidden=!settings;$('#locationsBody').hidden=settings;
- $('#panel strong').textContent=tr(settings?'Settings':'Locations');
+ $('#options').hidden=!settings;$('#locationsBody').hidden=settings||sharing;
+ $('#panel strong').textContent=tr(sharing?'Share Forecast':settings?'Settings':'Locations');
  panelLabels();
- if(settings){$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
- else{
+ if(settings){ordering=false;$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
+ else if(!sharing){
   $('#query').value='';$('#results').textContent='';
   rows($('#saved'),saved,true);
  }
  document.body.style.overflow='hidden';
+ panel.classList.toggle('sharing',sharing);
  panel.hidden=false;panel.scrollTop=0;
+ if(sharing)$('#shareList').scrollTop=0;
  $('#panel header').classList.remove('scrolled');
- transition(panel,[{opacity:0},{opacity:1}],160);
+ transition(panel,[{opacity:0},{opacity:1}],110);
  enter($('#panel section'));
 }
 function closePanel(){
+ if(finishHold(false))return true;
  if(!$('#editor').hidden){$('#exitWidget').click();return true}
  if(!$('#releasePrompt').hidden){$('#releasePrompt button').click();return true}
  if(rateTrigger){dismissRates();return true}
@@ -588,10 +855,10 @@ function closePanel(){
   panel.hidden=true;panel.classList.remove('closing');
   document.body.style.overflow='';setTimeout(refreshIfDue,0);
  };
- const exit=transition(panel,[{opacity:getComputedStyle(panel).opacity},{opacity:0}],160);
+ const exit=transition(panel,[{opacity:getComputedStyle(panel).opacity},{opacity:0}],110);
  if(exit){
   panel.classList.add('closing');
-  transition($('#panel section'),[{transform:getComputedStyle($('#panel section')).transform},{transform:'translateY(10px)'}],160);
+  transition($('#panel section'),[{transform:getComputedStyle($('#panel section')).transform},{transform:'translateY(5px)'}],110);
   exit.onfinish=exit.oncancel=finish;
  }else finish();
  return true;
@@ -637,12 +904,37 @@ function refreshIfDue(){
 }
 document.addEventListener('visibilitychange',refreshIfDue);
 setInterval(refreshIfDue,30000);
+let textSize=Number(store.textSize)||100;
+function applyTextSize(n){
+ textSize=Math.max(90,Math.min(130,Math.round(n/5)*5));
+ store.textSize=textSize;
+ document.documentElement.style.setProperty('--text',textSize/100);
+ document.documentElement.classList.toggle('largeText',textSize>110);
+ $('#accessCard small').textContent=tr('Text Size')+' · '+textSize+'%';
+ $('#sizeNow').value=textSize+'%';
+ $('#fontSize').value=textSize;
+ $('#fontSize').setAttribute('aria-valuetext',textSize+'%');
+ $('#smaller').disabled=textSize===90;
+ $('#larger').disabled=textSize===130;
+}
+$('#fontSize').oninput=e=>applyTextSize(Number(e.target.value));
+$('#larger').onclick=()=>applyTextSize(textSize+5);
+$('#smaller').onclick=()=>applyTextSize(textSize-5);
+$('#normalSize').onclick=()=>applyTextSize(100);
+applyTextSize(textSize);
 function refreshControls(){
+ $('#accessTitle').textContent=tr('Accessibility');
+ $('#sizeLabel span').textContent=tr('Text Size');
+ $('#normalSize').textContent=tr('Default Size')+' · 100%';
+ $('#smaller').setAttribute('aria-label',tr('Decrease text size'));
+ $('#larger').setAttribute('aria-label',tr('Increase text size'));
+ applyTextSize(textSize);
+ mainControls();
  sourceControls();
- $('#autoTitle').textContent=tr('Refresh intervals');
+ $('#autoTitle').textContent=tr('Refresh Intervals');
  $('#appTitle').textContent=tr('App');
  $('#widgetTitle').textContent=tr('Widget');
- $('#motionTitle').textContent=tr('Weather animations');
+ $('#motionTitle').textContent=tr('Weather Animations');
  $('#motionHelp').textContent=tr('Motion also follows your device’s reduced motion setting.');
  $('#motion').checked=store.motion!=='off';
  $('#rateHelp').textContent=tr('The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.');
@@ -651,14 +943,44 @@ function refreshControls(){
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['intervalCard','refresh'],['sourceCard','cloud']]){
+for(const [id,symbol] of [['mainCard','sun'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
- details.ontoggle=()=>{
-  if(!details.open){dismissRates(false);return}
-  transition(details.querySelector('.foldBody'),[{opacity:0},{opacity:1}],160);
+ summary.addEventListener('click',event=>{
+  event.preventDefault();
+  const opening=!details.open||details.closing;
+  for(const other of document.querySelectorAll('#settingsList details[open]')){
+   if(other!==details&&!other.closing)animateFold(other,false);
+  }
+  if(opening&&id==='mainCard'&&ordering){ordering=false;mainControls()}
+  animateFold(details,opening);
+ });
+}
+function animateFold(details,opening){
+ const body=details.querySelector('.foldBody');
+ const height=details.open?body.getBoundingClientRect().height:0;
+ if(details.slide){details.slide.onfinish=null;details.slide.cancel()}
+ details.closing=!opening;
+ details.open=true;
+ if(!opening)dismissRates(false);
+ const end=opening?body.scrollHeight:0;
+ const finish=()=>{
+  details.slide=null;details.closing=false;
+  details.open=opening;
+  if(!opening||$('#panel').hidden)return;
+  const panel=$('#panel'),rect=details.getBoundingClientRect();
+  const top=$('#panel header').getBoundingClientRect().bottom+12;
+  const bottom=panel.clientHeight-16;
+  if(rect.top<top||rect.bottom>bottom){
+   panel.scrollBy({top:Math.min(rect.top-top,rect.bottom-bottom),behavior:motionAllowed()?'smooth':'auto'});
+  }
  };
+ details.slide=transition(body,[
+  {height:height+'px',opacity:height?1:0,overflow:'hidden'},
+  {height:end+'px',opacity:opening?1:0,overflow:'hidden'}
+ ],opening?165:130);
+ if(details.slide)details.slide.onfinish=finish;else finish();
 }
 let rateTrigger=null,rateScrollTop=0;
 const intervalLabel=m=>m===0?tr('Manual'):m<60?m+' min':m/60+' h';
@@ -722,7 +1044,7 @@ function openRates(button){
  const selected=rateMenu.querySelector('[aria-checked=true]');
  selected.focus({preventScroll:true});
  rateMenu.scrollTop=selected.offsetTop-(rateMenu.clientHeight-selected.offsetHeight)/2;
- transition(rateMenu,[{opacity:0},{opacity:1}],130);
+ transition(rateMenu,[{opacity:0,transform:'scale(.975)'},{opacity:1,transform:'none'}],130);
 }
 for(const button of document.querySelectorAll('.rateButton')){
  button.onclick=()=>openRates(button);
@@ -801,11 +1123,11 @@ async function fadePreference(apply){
  if(!motionAllowed()||!panel.animate){apply();return}
  switching=true;
  try{
-  const fade=panel.animate([{opacity:1},{opacity:.2}],{duration:100,easing:'ease-in',fill:'forwards'});
+  const fade=panel.animate([{opacity:1},{opacity:.2}],{duration:65,easing:'ease-in',fill:'forwards'});
   try{await fade.finished}catch(e){}
   fade.cancel();
   apply();
-  const reveal=panel.animate([{opacity:.2},{opacity:1}],{duration:180,easing:'ease-out'});
+  const reveal=panel.animate([{opacity:.2},{opacity:1}],{duration:115,easing:'ease-out'});
   try{await reveal.finished}catch(e){}
  }finally{switching=false}
 }
@@ -815,10 +1137,10 @@ function chooseFont(value){
  for(const id of ['systemfont','comfort'])$('#'+id).setAttribute('aria-pressed',id===value);
 }
 function labelWidgetButton(){
- $('#editWidget').innerHTML=icon('edit',17)+tr('Widget editor')+icon('down',15);
+ $('#editWidget').innerHTML=icon('edit',17)+tr('Widget Settings')+icon('down',15);
 }
 function panelLabels(){
- $('#clockLabel').textContent=tr('Time format');
+ $('#clockLabel').textContent=tr('Time Format');
  $('#fontlabel').textContent=tr('Font');
  $('#unitlabel').textContent=tr('Units');
  $('#celsius').textContent=tr('Metric')+' · °C';
@@ -858,9 +1180,9 @@ async function boot(){
   Promise.all([400,700].map(w=>document.fonts.load(w+' 16px Comfortaa'))).catch(()=>{}):document.fonts.ready;
  const ready=Promise.race([fonts,delay(800)]);
  const weather=startForecast();
- if(motionAllowed())await Promise.all([ready,delay(460),Promise.race([weather,delay(850)])]);
+ if(motionAllowed())await Promise.all([ready,delay(180),Promise.race([weather,delay(850)])]);
  document.body.classList.remove('booting');
- transition($('main'),[{opacity:0},{opacity:1}],330);
+ transition($('main'),[{opacity:0},{opacity:1}],200);
 }
 boot().catch(()=>document.body.classList.remove('booting'));
 
@@ -869,7 +1191,7 @@ document.addEventListener('scroll',event=>{
  if(event.target.id==='editorList')return;
  const area=event.target===document?document.scrollingElement:event.target;
  const horizontal=area.classList.contains('scroll');
- if(!horizontal&&(area!==$('#panel')||!$('#options').hidden))return;
+ if(!horizontal&&(area!==$('#panel')||$('#locationsBody').hidden))return;
  const thumb=horizontal?area.nextElementSibling:$('#verticalThumb');
  const visible=horizontal?area.clientWidth:area.clientHeight;
  const total=horizontal?area.scrollWidth:area.scrollHeight;

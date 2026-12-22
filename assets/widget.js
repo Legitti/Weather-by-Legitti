@@ -24,11 +24,11 @@
   },260);
  };
  const choices=[
-  ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold border']]],
-  ['gold','Temperature color',[[false,'White'],[true,'Gold']]],
-  ['detail','Extra information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['none','Hidden']]]
+  ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold Border']]],
+  ['gold','Temperature Color',[[false,'White'],[true,'Gold']]],
+  ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['none','Hidden']]]
  ];
- const switches=[['symbol','Weather icon'],['location','Location'],['wind','Wind speed'],['unit','Show °C or °F']];
+ const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
@@ -98,9 +98,10 @@
  function close(){
   editor.hidden=true;$('#panel').classList.remove('editorBehind');$('#panel').inert=false;
   $('#editWidget').focus({preventScroll:true});
+  transition($('#panel section'),[{opacity:.5,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],125);
  }
  $('#exitWidget').onclick=close;
- $('#resetWidget').onclick=()=>{draft={...defaults};drawControls()};
+ $('#resetWidget').onclick=()=>{draft={...defaults};drawControls();transition(sample,[{opacity:.5},{opacity:1}],130)};
  $('#saveWidget').onclick=()=>{
   try{
    if(!window.Solis?.saveWidgetStyle?.(JSON.stringify(draft)))throw Error();
@@ -116,7 +117,7 @@
   clearTimeout(warmup);
   prepare();
   draft={...savedStyle};
-  $('#editorTitle').textContent=tr('Widget editor');
+  $('#editorTitle').textContent=tr('Widget Settings');
   $('#sampleNote').textContent=tr('4 × 1 preview · Narrow widgets may hide extra information.');
   $('#resetWidget').textContent=tr('Reset');
   $('#saveWidget').textContent=tr('Apply to all widgets');
@@ -128,6 +129,6 @@
   $('#editorList').scrollTop=0;
   $('#editor section').scrollTop=0;
   $('#exitWidget').focus({preventScroll:true});
-  transition(sample,[{opacity:.55},{opacity:1}],120);
+  transition($('#editor section'),[{opacity:.55,transform:'translateY(5px)'},{opacity:1,transform:'none'}],140);
  };
 })();

@@ -1,12 +1,12 @@
-# Weather by Legitti 2.35
+# Weather by Legitti 2.42
 
-[Download the signed APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.35/Weather-by-Legitti-2.35.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.42/Weather-by-Legitti-2.42.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
 Install the APK on Android 8.0 or later with an up-to-date Android System WebView. Allow installation from your browser or file manager if Android requests it. You can revoke this permission afterward. Install over an official older version to keep your data. Open the app once after updating.
 
-While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Settings → App updates lets you check manually. A newer stable version opens a prompt with a link to the release. Download the signed APK under Assets and confirm installation in Android. The app never installs updates automatically.
+While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Settings → Check Updates lets you check manually. When a newer stable release includes a matching APK, tap **Install Update** to download it inside the app. Weather by Legitti checks the package name, release version, build number and signing certificate. Android may ask you to allow installs from this app before you confirm installation. **View on GitHub** opens the release notes and asset list. The app never installs updates automatically.
 
 ## Locations
 
@@ -14,7 +14,7 @@ Tap the location in the header to search. Choose a result to load and save its f
 
 Use my location requests approximate foreground access only on tap. Weather by Legitti uses a recent location or a single fix and rounds it to two decimal places. Once the forecast loads, Weather by Legitti remembers those coordinates. Tap again to replace them after traveling. Android devices without a fused or network location provider can use city search.
 
-Use the up and down arrows beside your saved places to set their order. Swipe sideways on the current conditions to move between places. The hourly chart scrolls independently.
+Hold a saved place or its six-dot handle, drag it to the desired position, then release to save. Tap the handle to show up and down arrows instead. Swipe sideways on the current conditions to move between places. The hourly chart scrolls independently.
 
 ## Forecasts
 
@@ -22,7 +22,7 @@ Tap a column in **Hourly forecast** to preview the temperature, conditions, wind
 
 Tap a **Weekly forecast** row for the full day. Only one day opens at a time. Tap any hour inside it to preview that hour at the top. The expanded date uses weekday and DD.MM.
 
-Rain and snow icons use one, two or three marks for light, moderate or heavy precipitation, based on the forecast condition code. Sleet combines drops and flakes. Under a cloud, silver marks indicate light or moderate precipitation and gold indicates heavy rain or snow. The separate drop beside a rain percentage turns gold at 70% regardless of intensity. The percentage shows probability separately and is bold from 70% upward. Only one day in the weekly forecast opens at a time.
+Rain and snow icons use one, two or three marks for light, moderate or heavy precipitation, based on the forecast condition code. Sleet combines drops and flakes. Under a cloud, silver marks indicate light or moderate precipitation and gold indicates heavy rain or snow. The separate drop beside a rain percentage turns gold at 50% regardless of intensity. The percentage shows probability separately and is bold from 50% upward. Only one day in the weekly forecast opens at a time.
 
 The curve uses white for snow, pale cyan for freezing precipitation and blue for rain or unspecified precipitation. It shows precipitation probability on a fixed 0–100% scale behind gold temperatures scaled to the visible forecast period. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
 
@@ -30,35 +30,49 @@ The Day length graph in Today's Details uses the selected forecast's local sunri
 
 The mountain sky follows local daylight and weather. Hourly changes crossfade in place. Rain and snow build up and fade away gradually. Turning off weather animations or enabling reduced motion replaces falling particles with still mist and light. The footer shows when the forecast was last updated.
 
+## Accessibility
+
+Open **Settings → Accessibility → Text Size** to adjust app text from 90% to 130% in steps of five percentage points. Tap **Default Size** to return to 100%. This setting leaves the widget and exported image sizes unchanged.
+
+## Share a forecast
+
+Tap the share icon beside Refresh to preview a PNG. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
+
+The card header shows the weekday without a refresh time. Turn off **Date** to hide calendar dates. Turn off **Hourly Times** to replace hourly clock times with offsets. You can select **Sunrise** and **Sunset** independently in **Forecast Details**. Turn off **Weather Source** to hide the provider and center the Weather by Legitti credit.
+
+Tap **Share Image** to choose an Android app. The picture is rendered locally and includes the place label only if enabled. No coordinates or API keys are attached. A temporary copy stays in the app cache. Sharing again clears copies older than a day.
+
 ## Settings
+
+The menu below the general preferences keeps one section expanded at a time. Open **Home Screen Details** below **Widget Settings** to choose which readings appear below the current conditions. Tap a tile to show or hide a reading. With two or more selected, tap **Reorder** to see just those readings. Drag a handle or tap it for arrows, then tap **Done**. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
 - **Language** switches between English and Suomi. Finnish day length uses Finnish hour and minute forms.
 - **Font** defaults to bundled Comfortaa. Select Device to use your system font in the app.
 - **Units** controls temperature, wind, gusts and pressure. Metric uses °C, m/s and hPa. Imperial uses °F, mph and inHg.
-- **Time format** defaults to 24 h. Select 12 h for AM/PM independently of the language.
-- **Weather animations** controls the background and interface transitions.
+- **Time Format** defaults to 24 h. Select 12 h for AM/PM independently of the language.
+- **Weather Animations** controls the background and interface transitions.
 
-### Refresh intervals
+### Refresh Intervals
 
 The app defaults to 15 minutes while visible and the widget to one hour. Choose 15 or 30 minutes, 1, 2, 3 or 6 hours, or Manual. In Manual the app reopens the last cached forecast when available. Tap the refresh arrow or choose a location for fresh data. The widget also receives updates from the app even if its own automatic checks are disabled. Android may defer widget updates to conserve power or wait for a network.
 
 The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-constrained jobs on Android 14 and newer. RECEIVE_BOOT_COMPLETED lets Android retain the scheduled job after restart. Removing the last widget or choosing Manual for the widget cancels that job. No background location access is requested.
 
-## Widget editor
+## Widget Settings
 
 Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
 
-Open Settings → Widget editor to preview a 4 × 1 widget using the current forecast over a sample wallpaper. Choose Clear, Smoked, Black or Gold border. Gold border pairs a black background with a rounded #F9B420 outline. Temperature text can be white or gold independently. Show tomorrow’s forecast, current conditions or today’s high and low, or hide the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+Open Settings → Widget Settings to preview a 4 × 1 widget using the current forecast over a sample wallpaper. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Temperature text can be white or gold independently. Show tomorrow’s forecast, current conditions or today’s high and low, or hide the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
 
 **Apply to all widgets** saves these choices for existing and future widgets on this device. **Reset** previews the defaults. Apply to confirm them, or close the editor to discard changes. The launcher controls the final size. Narrow layouts may omit extra information, and a stale forecast can display a refresh reminder.
 
-## Weather source
+## Weather Source
 
-Settings → Weather source changes the forecast for the app and widget after a successful download. Open-Meteo Best Match remains the default. ECMWF IFS, DWD ICON and NOAA GFS are served by Open-Meteo. The free endpoint is for noncommercial use and subject to provider limits. These options and FMI work without a personal API key.
+Settings → Weather Source changes the forecast for the app and widget after a successful download. Open-Meteo Best Match remains the default. ECMWF IFS, DWD ICON and NOAA GFS are served by Open-Meteo. The free endpoint is for noncommercial use and subject to provider limits. These options and FMI work without a personal API key.
 
 FMI uses Finnish Meteorological Institute open data (https://en.ilmatieteenlaitos.fi/open-data, CC BY 4.0) from the edited forecast. In FMI mode the selected coordinates go to both Open-Meteo and opendata.fmi.fi. Hourly FMI values replace available fields, using the current hour for current conditions. Daily extremes, highest precipitation probability and weather codes are derived from those hours. Open-Meteo provides UV, daylight, time zone and fallback fields. The app keeps the previous source if the new one cannot load. Switch to Open-Meteo for locations outside FMI coverage.
 
-Foreca is an optional direct API integration. For noncommercial use, request a personal key at https://business.foreca.com/weather-api/free-weather-api and enter it under Settings → Weather source → Foreca. Foreca receives the coordinates and the key over HTTPS for current, hourly and daily forecasts. The key is stored in app-private SharedPreferences on the device. The app reuses a saved key when you switch back. Select a different source, tap Manage Foreca key and then Remove key to delete the key. Forecast data may remain in the offline cache. Foreca symbols are converted to the app’s nearest matching condition. See https://developer.foreca.com/docs/point-forecasts for the provider’s schema.
+Foreca is an optional direct API integration. For noncommercial use, request a personal key at https://business.foreca.com/weather-api/free-weather-api and enter it under Settings → Weather Source → Foreca. Foreca receives the coordinates and the key over HTTPS for current, hourly and daily forecasts. The key is stored in app-private SharedPreferences on the device. The app reuses a saved key when you switch back. Select a different source, tap Manage Foreca key and then Remove key to delete the key. Forecast data may remain in the offline cache. Foreca symbols are converted to the app’s nearest matching condition. See https://developer.foreca.com/docs/point-forecasts for the provider’s schema.
 
 ## Data
 
@@ -81,4 +95,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.35.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.42.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

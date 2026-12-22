@@ -11,7 +11,7 @@ sed "s/__APP_VERSION__/$version/g" assets/app.js > out/ui/app.js
 mkdir -p out/widget-res/font
 cp assets/comfortaa.ttf out/widget-res/font/
 aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -S res -S out/widget-res -A out/ui -J out -F out/raw.apk
-java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$ANDROID_JAR" -d out/classes Main.java Forecast.java Foreca.java Outlook.java WeatherWidget.java RefreshJob.java out/R.java
+java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$ANDROID_JAR" -d out/classes Main.java Updater.java Forecast.java Foreca.java Outlook.java WeatherWidget.java RefreshJob.java out/R.java
 d8 --min-api 26 --lib "$ANDROID_JAR" --output out out/classes/app/solis/forecast/*.class
 (cd out && aapt add raw.apk classes.dex)
 zipalign -f 4 out/raw.apk out/aligned.apk

@@ -1,0 +1,394 @@
+'use strict';
+(()=>{
+ const preview=$('#cardPreview'),send=$('#sendCard'),message=$('#shareAction p');
+ const gold='#F9B420',muted='#c4c4ca',white='#fafafa';
+ let session,revision=0;
+ const artwork=new Map();
+ // Reuse the bundled weather symbols and gradients without loading remote images.
+ function weatherIcon(condition){
+  const key=JSON.stringify([lang,condition]);
+  if(!artwork.has(key)){
+   const svg=sky(condition,384).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+    .replace('<g ',document.querySelector('#sun').parentNode.outerHTML+'<g ');
+   const image=new Image();
+   const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+   artwork.set(key,new Promise((resolve,reject)=>{
+    image.onload=()=>resolve(image);
+    image.onerror=()=>{artwork.delete(key);reject(Error('Weather symbol'))};
+    image.src=url;
+   }).finally(()=>URL.revokeObjectURL(url)));
+  }
+  return artwork.get(key);
+ }
+ function picture(s,hours,days,main,name,showSource){
+  const {model}=s;
+  const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
+  const showIcons=$('#includeIcons').checked;
+  const fields=[];
+  for(const field of s.fields){
+   const id=field[2];
+   if(!s.selected.has(id))continue;
+   if(id==='range'){
+    fields.push([tr('High'),deg(model.days[0].max),'high'],[tr('Low'),deg(model.days[0].min),'low']);
+   }else fields.push(field);
+  }
+  const hero=main?(fields.length?149:151)+Math.ceil(fields.length/3)*36:0;
+  const strip=hours.length?42+Math.ceil(hours.length/6)*93:0;
+  const week=days.length?44+days.length*43:0;
+  const height=72+hero+strip+week+44;
+  const canvas=document.createElement('canvas');
+  canvas.width=1080;canvas.height=height*3;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(3,3);
+  function text(value,x,y,size,color=white,align='left',width=310,weight=500){
+   ctx.font=weight+' '+size+'px Comfortaa, sans-serif';
+   ctx.fillStyle=color;ctx.textAlign=align;
+   ctx.fillText(String(value),x,y,width);
+  }
+  function line(y){
+   const divider=ctx.createLinearGradient(16,0,344,0);
+   divider.addColorStop(0,'#F9B42000');
+   divider.addColorStop(.5,'#F9B42088');
+   divider.addColorStop(1,'#F9B42000');
+   ctx.fillStyle=divider;ctx.fillRect(16,y,328,.7);
+  }
+  function mark(condition,x,y,size){
+   ctx.drawImage(s.icons.get(condition),x-size/2,y-size/2,size,size);
+  }
+  function chance(v,x,y){
+   const wet=likelyPrecipitation(v.rain);
+   const label=v.rain==null?'—':v.rain+'%';
+   ctx.font=(wet?700:500)+' 11px Comfortaa, sans-serif';
+   const symbol=document.getElementById('fa-'+precipitation(v).symbol);
+   const box=symbol.viewBox.baseVal;
+   ctx.save();
+   ctx.translate(x-ctx.measureText(label).width/2-9,y-9);
+   ctx.scale(9/box.width,9/box.height);
+   ctx.fillStyle=wet?gold:muted;
+   ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')));
+   ctx.restore();
+   text(label,x+5,y,11,white,'center',39,wet?700:500);
+  }
+  // Clip the preview and exported PNG to the same gold outline.
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(.5,.5,359,height-1,22);else ctx.rect(.5,.5,359,height-1);
+  ctx.clip();
+  ctx.fillStyle='#050506';ctx.fillRect(0,0,360,height);
+  if(main)ctx.drawImage(s.scene,0,0,360,270);
+  const haze=ctx.createLinearGradient(0,0,0,main?248:135);
+  haze.addColorStop(0,'#00000099');haze.addColorStop(.52,'#00000033');haze.addColorStop(1,'#050506');
+  ctx.fillStyle=haze;ctx.fillRect(0,0,360,main?270:135);
+  const glow=ctx.createRadialGradient(284,116,2,284,116,155);
+  glow.addColorStop(0,'#F9B42025');glow.addColorStop(1,'#F9B42000');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,360,275);
+  ctx.strokeStyle='#F9B42099';ctx.lineWidth=1.7;
+  ctx.stroke();
+  const day=model.days[0],stamp=main?day.date:s.data.days[0].date;
+  const dayName=weekday(stamp,'long');
+  const unit='°'+(f?'F':'C');
+  // Keep the date next to its weekday and give the place a full line.
+  const showUnit=!main&&!showSource;
+  const baseline=name?37:46;
+  const date=showDate?fullDate(stamp):'';
+  const face=size=>'700 '+size+'px Comfortaa, sans-serif';
+  ctx.font=face(13);
+  const available=314-(showUnit?32:0)-(date?ctx.measureText(date).width+26:0);
+  let daySize=(name?24:27)+(showDate?0:3);
+  ctx.font=face(daySize);
+  while(daySize>16&&ctx.measureText(dayName).width>available)ctx.font=face(--daySize);
+  text(dayName,22,baseline,daySize,white,'left',available,700);
+  if(date){
+   const end=22+Math.min(available,ctx.measureText(dayName).width);
+   ctx.beginPath();
+   ctx.arc(end+12,baseline-7,2,0,Math.PI*2);
+   ctx.fillStyle=gold;ctx.fill();
+   text(date,end+24,baseline-2,13,gold,'left',100,700);
+  }
+  if(showUnit)text(unit,337,baseline-2,13,muted,'right',26,700);
+  if(name){
+   const pin=$('#fa-pin'),scale=14/pin.viewBox.baseVal.height;
+   ctx.save();
+   ctx.translate(23,48);
+   ctx.scale(scale,scale);
+   ctx.fillStyle=gold;
+   ctx.fill(new Path2D(pin.querySelector('path').getAttribute('d')));
+   ctx.restore();
+   ctx.font=face(14);
+   const chars=Array.from(s.name),width=297;
+   let title=s.name;
+   if(ctx.measureText(title).width>width){
+    while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();
+    title=chars.join('')+'…';
+   }
+   text(title,40,60,14,'#dedede','left',width,700);
+  }
+  let y=72;
+  if(main){
+   text(deg(model.temp)+(f?'F':'C'),20,155,60,white,'left',182,500);
+   mark(model.sky,271,131,144);
+   text(tr(model.sky[0]),23,197,19,white,'left',310,700);
+   function glyph(key,x,cy,size){
+    const symbol=$('#fa-'+key),box=symbol.viewBox.baseVal;
+    const scale=size/Math.max(box.width,box.height);
+    ctx.save();
+    ctx.fillStyle=gold;
+    ctx.translate(x,cy-box.height*scale/2);
+    ctx.scale(scale,scale);
+    ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')),'evenodd');
+    ctx.restore();
+    return box.width*scale;
+   }
+   function detailIcon(id,x,cy){
+    if(id==='rise'||id==='set'){
+     glyph('sun',x,cy,13);
+     return 14+glyph(id==='rise'?'high':'low',x+14,cy,10);
+    }
+    const key=id==='high'||id==='low'?id:
+     id==='rain'?precipitation(model===s.data?s.data.hours[s.data.start]:model).symbol:mainFields[id][1];
+    return glyph(key,x,cy,14);
+   }
+   // Distribute remaining readings evenly, e.g. four readings form two pairs.
+   const rows=Math.ceil(fields.length/3);
+   let index=0;
+   for(let row=0;row<rows;row++){
+    const count=Math.ceil((fields.length-index)/(rows-row)),width=318/count;
+    for(let col=0;col<count;col++){
+     const [label,value,id]=fields[index++];
+     const x=23+col*width,top=223+row*36;
+     text(label,x,top,10,muted,'left',width-9);
+     const offset=showIcons?detailIcon(id,x,top+12)+5:0;
+     text(value,x+offset,top+17,13,white,'left',width-9-offset,700);
+    }
+   }
+   y+=hero;
+  }
+  if(hours.length){
+   line(y);
+   text(tr('Hourly Forecast'),23,y+24,14,gold,'left',208,700);
+   text(hours.length+' '+(lang==='fi'?'h':'hr'),337,y+24,11,muted,'right');
+   hours.forEach((v,i)=>{
+    const x=49+i%6*52.4,top=y+46+Math.floor(i/6)*93;
+    const offset=s.start+i-s.data.start;
+    const label=offset===0?tr('Now'):showTime?time(v.time,true):'+'+offset+' h';
+    text(label,x,top,10,muted,'center',48);
+    mark(v.sky,x,top+21,36);
+    text(deg(v.temp),x,top+50,14,white,'center',48,700);
+    chance(v,x,top+67);
+   });
+   y+=strip;
+  }
+  if(days.length){
+   line(y);
+   text(tr('Weekly Forecast'),23,y+24,14,gold,'left',192,700);
+   text(tr('Low'),216,y+24,11,muted,'right');
+   text(tr('High'),337,y+24,11,muted,'right');
+   // A shared scale lets the reader compare the position and span of each day.
+   const valid=d=>Number.isFinite(d.min)&&Number.isFinite(d.max)&&d.min<=d.max;
+   const scaleDays=(days.length===1?s.data.days:days).filter(valid);
+   const cold=Math.min(...scaleDays.map(d=>d.min)),warm=Math.max(...scaleDays.map(d=>d.max));
+   const position=t=>warm===cold?259:228+62*(t-cold)/(warm-cold);
+   function rangeBar(day,cy){
+    if(!valid(day))return;
+    const start=position(day.min),end=position(day.max);
+    ctx.save();
+    ctx.lineCap='round';
+    ctx.lineWidth=4;
+    ctx.strokeStyle='#303034';
+    ctx.beginPath();ctx.moveTo(228,cy);ctx.lineTo(290,cy);ctx.stroke();
+    if(start===end){
+     ctx.fillStyle=gold;
+     ctx.beginPath();ctx.arc(start,cy,2.5,0,Math.PI*2);ctx.fill();
+    }else{
+     ctx.strokeStyle=gold;
+     ctx.beginPath();ctx.moveTo(start,cy);ctx.lineTo(end,cy);ctx.stroke();
+    }
+    ctx.restore();
+   }
+   days.forEach((v,i)=>{
+    const top=y+54+i*43;
+    if(showDate){
+     text(weekday(v.date,'short'),23,top-1,13,white,'left',70,700);
+     text(fullDate(v.date).slice(0,5),23,top+13,10,muted);
+    }else text(weekday(v.date,'short'),23,top+5,16,white,'left',70,700);
+    mark(v.sky,94,top,39);
+    chance(v,143,top+4);
+    text(deg(v.min),216,top+5,14,muted,'right',41);
+    rangeBar(v,top);
+    text(deg(v.max),337,top+5,15,white,'right',37,700);
+   });
+   y+=week;
+  }
+  line(y);
+  ctx.font='700 12px Comfortaa, sans-serif';
+  const weatherWidth=ctx.measureText('Weather ').width;
+  const brandWidth=weatherWidth+ctx.measureText('by Legitti').width;
+  const logo=$('#repoLink svg'),box=logo.viewBox.baseVal;
+  const start=showSource?23:(360-brandWidth-21)/2;
+  ctx.save();
+  ctx.translate(start,y+11);
+  ctx.scale(15/box.width,15/box.height);
+  ctx.fillStyle='#FFFFFF';
+  ctx.fill(new Path2D(logo.querySelector('path').getAttribute('d')));
+  ctx.restore();
+  const left=start+21;
+  text('Weather',left,y+24,12,'#FFFFFF','left',166,700);
+  text('by Legitti',left+weatherWidth,y+24,12,gold,'left',166,700);
+  if(showSource)text(s.source+(main?'':'  ·  '+unit),337,y+24,10,muted,'right',140);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+   if(!blob)return reject(Error('PNG'));
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reject;
+   reader.readAsDataURL(blob);
+  },'image/png'));
+ }
+ window.shareFailed=()=>{message.textContent=tr('Unable to share the image.')};
+ async function refresh(){
+  const s=session,token=++revision;
+  const main=$('#includeMain').checked,name=$('#includeName').checked,showSource=$('#includeSource').checked;
+  $('#shareDetails').hidden=!main;
+  if(main)syncDetails();
+  store.shareLayout=JSON.stringify({name,main,hours:s.hours,days:[...s.days],fields:[...s.selected]});
+  const days=s.data.days.filter((_,i)=>s.days.has(i));
+  const hours=s.data.hours.slice(s.start,s.start+s.hours);
+  send.disabled=true;message.textContent='';
+  $('#allDays').textContent=tr(days.length?'Clear Days':'All Days');
+  if(!main&&!days.length&&!hours.length){
+   preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
+  }
+  try{
+   await Promise.all([document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
+    ...[...(main?[s.model]:[]),...hours,...days].map(async v=>s.icons.set(v.sky,await weatherIcon(v.sky)))]);
+   if(token!==revision)return;
+   const uri=await picture(s,hours,days,main,name,showSource);
+   if(token!==revision)return;
+   preview.src=uri;
+   preview.hidden=false;send.disabled=false;
+  }catch(error){if(token===revision){preview.hidden=true;shareFailed();console.error(error)}}
+ }
+ function chip(label,active,select){
+  const button=document.createElement('button');
+  button.textContent=label;button.setAttribute('aria-pressed',active);
+  button.onclick=()=>{select();refresh()};
+  return button;
+ }
+ function updateDays(){
+  $('#shareDays').replaceChildren(...session.data.days.map((d,i)=>{
+   const button=chip(weekday(d.date,'short'),session.days.has(i),()=>{
+    if(session.days.has(i))session.days.delete(i);else session.days.add(i);
+    button.setAttribute('aria-pressed',session.days.has(i));
+   });
+   const date=document.createElement('small');date.textContent=fullDate(d.date).slice(0,5);
+   button.append(date);return button;
+  }));
+ }
+ $('#allDays').onclick=()=>{
+  session.days=session.days.size?new Set():new Set(session.data.days.map((_,i)=>i));
+  updateDays();refresh();
+ };
+ const list=$('#shareList');
+ function edges(){
+  list.classList.toggle('hasAbove',list.scrollTop>2);
+  list.classList.toggle('hasBelow',list.scrollHeight-list.clientHeight-list.scrollTop>2);
+ }
+ list.addEventListener('scroll',edges,{passive:true});
+ if(window.ResizeObserver){
+  const observer=new ResizeObserver(edges);
+  for(const node of [list,$('.shareSheet')])observer.observe(node);
+ }
+ $('#shareDetails').ontoggle=()=>{
+  if($('#shareDetails').open&&!$('#panel').hidden){
+   const offset=$('#shareDetails').getBoundingClientRect().top-list.getBoundingClientRect().top;
+   list.scrollBy({top:offset-32,behavior:motionAllowed()?'smooth':'auto'});
+  }
+ };
+ const shareOptions=['Date','Time','Source','Icons'];
+ for(const key of shareOptions){
+  const input=$('#include'+key);
+  input.onchange=()=>{
+   store['share'+key]=input.checked?'on':'off';
+   refresh();
+  };
+ }
+ $('#includeName').onchange=$('#includeMain').onchange=refresh;
+ function syncDetails(){
+  let count=0;
+  for(const button of $('#shareFields').children){
+   const id=button.dataset.field;
+   const active=session.selected.has(id);
+   button.setAttribute('aria-pressed',active);
+   if(active)count++;
+  }
+  $('#shareDetails summary small').textContent=count+' '+tr('selected');
+ }
+ function setupDetails(){
+  const details=$('#shareDetails');
+  details.open=false;
+  details.querySelector('b').textContent=tr('Forecast Details');
+  $('#resetShareFields').textContent=tr('Use Home Screen Details');
+  $('#resetShareFields').onclick=()=>{
+   session.selected=new Set(selectedFields);
+   refresh();
+  };
+  $('#shareFields').replaceChildren(...session.fields.map(([label,value,id])=>{
+   const button=chip(label,session.selected.has(id),()=>{
+    if(session.selected.has(id))session.selected.delete(id);
+    else session.selected.add(id);
+   });
+   button.dataset.field=id;
+   const reading=document.createElement('small');
+   if(id==='range'){
+    const day=session.model.days[0];
+    reading.insertAdjacentHTML('beforeend',icon('high',12));
+    reading.append(' '+deg(day.max)+'  ');
+    reading.insertAdjacentHTML('beforeend',icon('low',12));
+    reading.append(' '+deg(day.min));
+   }else reading.textContent=value;
+   button.append(reading);
+   return button;
+  }));
+ }
+ $('#share').onclick=()=>{
+  if(!data)return;
+  const model=previewModel(),scene=document.createElement('canvas');
+  scene.width=1080;scene.height=810;
+  scene.getContext('2d').drawImage(document.querySelector('canvas'),0,0,1080,810);
+  const values=forecastValues(model);
+  const fields=fieldOrder.map(id=>[
+   id==='rain'?detailLabel(chanceLabel(model.days[0],data.hours)):tr(fieldTitle(id)),
+   values[id](),id
+  ]);
+  let saved={};
+  try{saved=JSON.parse(store.shareLayout||'{}')||{}}catch{}
+  const selected=[...document.querySelectorAll('.deck .row')].findIndex(b=>b.getAttribute('aria-expanded')==='true');
+  session={data,model,scene,fields,selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
+   hours:saved.hours===24?12:[6,12].includes(saved.hours)?saved.hours:0,start:previewIndex<0?data.start:previewIndex,days:new Set(Array.isArray(saved.days)?saved.days.filter(i=>data.days[i]):selected<0?[]:[selected])};
+  $('#includeMain').checked=saved.main!==false;
+  $('#includeName').checked=saved.name!==false;
+  for(const key of shareOptions){
+   $('#include'+key).checked=store['share'+key]!=='off';
+   $('#share'+key+'Title').textContent=tr(key==='Source'?'Weather Source':key==='Time'?'Hourly Times':key==='Icons'?'Accent Icons':key);
+  }
+  $('#shareNameTitle').textContent=tr('Location Name');
+  $('#shareMainTitle').textContent=tr('Main Forecast');
+  $('#shareHoursTitle').textContent=tr('Hourly Forecast');
+  $('#shareDaysTitle').textContent=tr('Weekly Forecast');
+  $('#shareHours').replaceChildren(...[0,6,12].map(n=>chip(tr(n?n+' Hours':'Off'),n===session.hours,()=>{
+   session.hours=n;
+   [...$('#shareHours').children].forEach((el,i)=>el.setAttribute('aria-pressed',n===[0,6,12][i]));
+  })));
+  updateDays();
+  setupDetails();preview.alt=tr('Forecast image');preview.hidden=true;
+  send.textContent=tr('Share Image');
+  openPanel(false,true);refresh();
+ };
+ send.onclick=()=>{
+  if(send.disabled)return;
+  try{if(!window.Solis?.shareCard(preview.src.split(',')[1]))shareFailed()}catch{shareFailed()}
+ };
+ new MutationObserver(()=>{
+  if($('#panel').hidden&&session){
+   revision++;session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
+  }
+ }).observe($('#panel'),{attributes:true,attributeFilter:['hidden']});
+})();

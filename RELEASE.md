@@ -1,35 +1,25 @@
-**[Download Weather by Legitti v2.35 for Android](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.35/Weather-by-Legitti-2.35.apk)**
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.42/Weather-by-Legitti-2.42.apk)** · Android 8.0 or later
 
-Install the signed APK over an earlier official release or the v2.33 beta to keep your saved places and settings. Requires Android 8.0 or later and an up-to-date Android System WebView.
+Install the APK over your existing signed copy to keep your saved locations and settings.
 
-### What's new
+## What's new since v2.35
 
-- **Rain and snow intensity.** One, two or three drops or flakes show how heavy the precipitation is. Gold under a cloud means heavy precipitation. A gold drop beside the percentage means rain is at least 70% likely.
-- **Hourly previews.** Forecasts crossfade in place. Rain and snow build up and fade away gradually.
-- **Weekly forecast.** Opening a day closes the previous one. Tapping the row keeps the text at full brightness.
-- **Saved places.** Rename search results and GPS locations with the pencil button.
-- **Settings.** Refresh intervals and Weather source collapse into summaries. Interval menus use flat black and gold. Weather animations moved up beside the other preferences.
-- **Finnish interface.** Shorter labels fit narrow screens, and day length uses Finnish units.
+- **Feels Like** now has a gold thermometer on the home screen and in hourly previews.
+- **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
+- **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
+- **Weekly forecasts** on shared cards show temperature ranges on a common scale. Rain probabilities now get a gold drop at 50% and above.
+- **Check Updates** can download a newer GitHub APK and verify its version, package and signing certificate. Android asks you to confirm installation.
 
-| Hourly preview | Settings |
-| --- | --- |
-| ![Rain intensity and probabilities](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.35/docs/images/hourly-235.png) | ![Refresh intervals and weather source](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.35/docs/images/settings-235.png) |
+| Home screen | Choose readings | Shared forecast |
+|:---:|:---:|:---:|
+| ![Gold thermometer beside Feels Like](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.42/docs/images/home-242.png) | ![Home Screen Details](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.42/docs/images/settings-242.png) | ![Hourly and weekly share card](https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.42/docs/images/share-242.png) |
 
-### Suomeksi
+## Suomeksi
 
-Voit nimetä kaikki tallennetut paikat kynäkuvakkeella. Tuntiennuste vaihtuu pehmeästi, ja viikkoennusteessa on kerrallaan auki yksi päivä. Pilven alla olevat kultaiset pisarat tai lumihiutaleet kertovat voimakkaasta sateesta. Kultainen pisara prosenttiluvun vieressä tarkoittaa vähintään 70 prosentin sateen todennäköisyyttä.
+Tuntuu kuin -lukeman vieressä näkyy nyt kultainen lämpömittari. Voit valita ja järjestää aloitusnäytön tiedot, säätää tekstin kokoa ja jakaa ennusteen kuvana. Sijainnin voi piilottaa kuvasta. Sovellus muistaa valintasi.
 
-Päivitysvälit ja säätietojen lähde näkyvät asetuksissa myös valikoiden ollessa suljettuina. Päivän pituus näkyy nyt suomeksi.
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.42/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.42/docs/CHANGELOG.md)
 
-[Changes since v2.29](https://github.com/Legitti/Weather-by-Legitti/blob/v2.35/docs/CHANGELOG.md) · [User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.35/GUIDE.md)
+**APK SHA-256**
 
-### Verification
-
-Package `app.solis.forecast` · Build 57 · Same signing certificate as v2.29
-
-APK SHA-256
-```
-4b3f481868172c2c76f78a889e388af6e2e7ae631be860b9a0e7ef8be47d1c1d
-```
-
-Screenshots and interface tests use sample forecasts in mobile Chromium. Physical Android launcher rendering remains unverified.
+`269fff8bd659918ad00c7d26b3e6c98a1d01cb5c33f1182f7780a4ea04d443ba`

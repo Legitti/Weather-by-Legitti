@@ -2,6 +2,14 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.42](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.42)
+
+- **Feels Like** now has a gold thermometer on the home screen and in hourly previews.
+- **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
+- **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
+- **Weekly forecasts** on shared cards show temperature ranges on a common scale. Rain probabilities now get a gold drop at 50% and above.
+- **Check Updates** can download a newer GitHub APK and verify its version, package and signing certificate. Android asks you to confirm installation.
+
 ## [v2.35](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.35)
 
 - Rename any saved place, including a search result. Clear its custom name to restore the original.

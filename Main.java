@@ -13,6 +13,15 @@ import java.io.*;
 
 public class Main extends Activity {
     private WebView web;
+    private final Updater updater=new Updater(this);
+    void updateState(String status){
+        web.evaluateJavascript("window.updateProgress && updateProgress("+org.json.JSONObject.quote(status)+")",null);
+    }
+    @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
+        super.onActivityResult(request,result,intent);
+        updater.result(request,result);
+    }
+    static final String APK_URL="https://github[.]com/Legitti/Weather-by-Legitti/releases/download/v[0-9]{1,6}([.][0-9]{1,6}){1,2}/[A-Za-z0-9][A-Za-z0-9._-]*[.]apk";
     static final String HOME="https://appassets.androidplatform.net/";
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -34,7 +43,7 @@ public class Main extends Activity {
         web.setWebViewClient(new WebViewClient(){
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
-                if(link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
+                if(link.matches(APK_URL)||link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
                    link.equals("https://business.foreca.com/weather-api/free-weather-api")||
                    link.equals("https://www.foreca.com/")||link.equals("https://en.ilmatieteenlaitos.fi/open-data")){
                     try {startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
@@ -61,7 +70,26 @@ public class Main extends Activity {
                                 org.json.JSONObject release=new org.json.JSONObject(text.toString());
                                 if(release.optBoolean("draft")||release.optBoolean("prerelease"))throw new IOException();
                                 String tag=release.getString("tag_name");
-                                return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(tag.getBytes("UTF-8")));
+                                String prefix="https://github.com/Legitti/Weather-by-Legitti/releases/download/"+tag+"/";
+                                org.json.JSONArray assets=release.optJSONArray("assets");
+                                String apk="";
+                                int count=0;
+                                for(int i=0;assets!=null && i<assets.length();i++){
+                                    org.json.JSONObject asset=assets.optJSONObject(i);
+                                    if(asset==null||!"uploaded".equals(asset.optString("state"))||asset.optLong("size")<=0)continue;
+                                    String url=asset.optString("browser_download_url");
+                                    if(!url.startsWith(prefix)||!url.matches(APK_URL))continue;
+                                    apk=url;
+                                    count++;
+                                    if(url.equals(prefix+"Weather-by-Legitti-"+tag.substring(1)+".apk")){
+                                        count=1;
+                                        break;
+                                    }
+                                }
+                                org.json.JSONObject info=new org.json.JSONObject().put("tag",tag);
+                                if(count==1)info.put("apk",apk);
+                                updater.offer(count==1?apk:null);
+                                return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(info.toString().getBytes("UTF-8")));
                             }finally{c.disconnect();}
                         }
                         if(path.equals("forecast")){
@@ -100,7 +128,68 @@ public class Main extends Activity {
     private LocationListener listener;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable timeout=new Runnable(){public void run(){complete(null);}};
+    // Expose generated PNGs and verified updates using temporary read grants. The receiving app gets a temporary read grant.
+    public static final class CardProvider extends android.content.ContentProvider {
+        @Override public boolean onCreate(){return true;}
+        @Override public String getType(Uri uri){return uri.getPath().endsWith(".apk")?Updater.MIME:"image/png";}
+        private File card(Uri uri) {
+            String name=uri.getLastPathSegment();
+            if(name==null || !name.matches(Updater.FILE) && !name.matches("weather-[a-f0-9-]{36}[.]png"))return null;
+            return new File(getContext().getCacheDir(),name);
+        }
+        @Override public ParcelFileDescriptor openFile(Uri uri,String mode) throws FileNotFoundException {
+            File file=card(uri);
+            if(file==null || !"r".equals(mode))throw new FileNotFoundException();
+            return ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY);
+        }
+        @Override public android.database.Cursor query(Uri uri,String[] columns,String where,String[] args,String order) {
+            File file=card(uri);
+            if(file==null || !file.isFile())return null;
+            if(columns==null)columns=new String[]{"_display_name","_size"};
+            android.database.MatrixCursor cursor=new android.database.MatrixCursor(columns);
+            android.database.MatrixCursor.RowBuilder row=cursor.newRow();
+            for(String col:columns){
+                if("_display_name".equals(col))row.add(file.getName().endsWith(".apk")?"Weather-by-Legitti.apk":"Weather-by-Legitti.png");
+                else if("_size".equals(col))row.add(file.length());
+                else row.add(null);
+            }
+            return cursor;
+        }
+        @Override public Uri insert(Uri uri,android.content.ContentValues values){throw new UnsupportedOperationException();}
+        @Override public int update(Uri uri,android.content.ContentValues v,String w,String[] a){throw new UnsupportedOperationException();}
+        @Override public int delete(Uri uri,String w,String[] a){throw new UnsupportedOperationException();}
+    }
+    private void cleanCards(){
+        File[] files=getCacheDir().listFiles();
+        if(files!=null)for(File file:files){
+            if(file.getName().matches("weather-[a-f0-9-]{36}[.]png") && file.lastModified()<System.currentTimeMillis()-86400000L)file.delete();
+        }
+    }
     public final class Bridge {
+        @JavascriptInterface public boolean installUpdate(String url){return updater.start(url);}
+        @JavascriptInterface public boolean shareCard(String png){
+            if(png==null||png.length()>12000000||!png.startsWith("iVBORw0KGgo"))return false;
+            try{
+                cleanCards();
+                String name="weather-"+java.util.UUID.randomUUID()+".png";
+                try(FileOutputStream out=new FileOutputStream(new File(getCacheDir(),name))){
+                    out.write(android.util.Base64.decode(png,android.util.Base64.NO_WRAP));
+                }
+                final Uri uri=Uri.parse("content://app.solis.forecast.cards/"+name);
+                runOnUiThread(new Runnable(){public void run(){
+                    if(isFinishing()||isDestroyed())return;
+                    try{
+                        android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        send.setType("image/png");
+                        send.setClipData(android.content.ClipData.newRawUri("Forecast",uri));
+                        send.putExtra(android.content.Intent.EXTRA_STREAM,uri);
+                        send.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(android.content.Intent.createChooser(send,null));
+                    }catch(RuntimeException e){web.evaluateJavascript("window.shareFailed()",null);}
+                }});
+                return true;
+            }catch(Exception e){return false;}
+        }
         @JavascriptInterface public boolean hasForecaKey(){
             return WeatherWidget.prefs(Main.this).contains("forecaKey");
         }

@@ -1,32 +1,54 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
- 'Day length':'Päivän pituus',
+ 'Accessibility':'Esteettömyys','Text Size':'Tekstin koko','Default Size':'Oletuskoko',
+ 'Increase text size':'Suurenna tekstiä','Decrease text size':'Pienennä tekstiä',
+ 'Install Update':'Asenna päivitys','Downloading…':'Ladataan…','Verifying Update…':'Tarkistetaan päivitystä…',
+ 'Allow installs from Weather by Legitti to continue.':'Salli asennukset Weather by Legitti -sovelluksesta jatkaaksesi.',
+ 'Confirm installation in Android.':'Vahvista asennus Androidissa.',
+ 'Installation canceled.':'Asennus peruutettu.','Installation permission required.':'Asennuslupa tarvitaan.',
+ 'Update failed. Try again or use GitHub.':'Päivitys epäonnistui. Yritä uudelleen tai käytä GitHubia.',
+ 'Update installed.':'Päivitys asennettu.','Hourly Times':'Kellonajat',
+
+ 'Home Screen Details':'Aloitusnäytön tiedot',
+ 'Accent Icons':'Korostusväriset kuvakkeet','High':'Ylin','Low':'Alin',
+ 'Use Home Screen Details':'Käytä etusivun tietoja',
+ 'Date':'Päiväys','Time':'Aika',
+ 'Share Forecast':'Jaa ennuste','Share Image':'Jaa kuva','Main Forecast':'Pääennuste',
+ 'Location Name':'Paikan nimi','Choose Days':'Valitse päivät','All Days':'Kaikki päivät','Clear Days':'Poista valinnat',
+ '6 Hours':'6 tuntia','12 Hours':'12 tuntia','Off':'Pois','Forecast image':'Ennustekuva',
+ 'Select a forecast or a day.':'Valitse ennuste tai päivä.','Unable to share the image.':'Kuvan jakaminen epäonnistui.',
+ 'Day Length':'Päivän pituus',
  'Sleet':'Räntää','Last updated':'Päivitetty viimeksi','Weather information updated':'Säätiedot päivitetty','Offline':'Ei yhteyttä',
  'Get a free Foreca key':'Hanki maksuton Foreca-avain','Remove key':'Poista avain',
  'Noncommercial use. Your key stays on this device and is sent only to Foreca.':'Ei-kaupalliseen käyttöön. Avain säilytetään laitteella ja lähetetään vain Forecalle.',
  'Foreca API key':'Forecan API-avain','Use key':'Käytä','Check your Foreca key and connection.':'Tarkista Foreca-avain ja verkkoyhteys.',
  'Select another source before removing the key.':'Valitse toinen lähde ennen avaimen poistamista.',
- 'Weather source':'Säätietojen lähde',
- 'FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.':'Open-Meteo täydentää FMI:n pohjoismaisia ennusteita ja välittää ECMWF:n, DWD:n ja NOAA:n ennusteet. Valinta koskee myös pienoisohjelmaa.',
+ 'Weather Source':'Säätietojen lähde',
+ 'FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.':'Open-Meteo täydentää Ilmatieteenlaitoksen pohjoismaisia ennusteita ja välittää ECMWF:n, DWD:n ja NOAA:n ennusteet. Valinta koskee myös pienoisohjelmaa.',
  'Source unavailable here. Kept your previous source.':'Lähde ei ole käytettävissä tässä sijainnissa. Aiempi valinta säilytettiin.',
 
  'Wind direction':'Tuulen suunta','Wind gusts':'Puuskat','Air pressure':'Ilmanpaine','Cloud cover':'Pilvisyys',
  'Freezing rain':'Jäätävää sadetta','Freezing drizzle':'Jäätävää tihkua','Precip. chance':'Sateen todennäköisyys',
- 'Chance of snow':'Lumisateen mahdollisuus','Chance of a wintry mix':'Sekasateen mahdollisuus',
- 'Chance of freezing rain':'Jäätävän sateen mahdollisuus','Chance of freezing drizzle':'Jäätävän tihkun mahdollisuus',
- 'Language':'Kieli','Time format':'Aikamuoto',
+ 'Snow Chance':'Lumisateen mahdollisuus','Wintry Mix Chance':'Sekasateen mahdollisuus',
+ 'Freezing Rain Chance':'Jäätävän sateen mahdollisuus','Freezing Drizzle Chance':'Jäätävän tihkun mahdollisuus',
+ 'Language':'Kieli','Time Format':'Aikamuoto',
  'Sunny':'Aurinkoista','Clear night':'Selkeä yö','Partly cloudy':'Puolipilvistä','Overcast':'Pilvistä',
  'Fog':'Sumua','Drizzle':'Tihkusadetta','Rain':'Vesisadetta','Snow':'Lumisadetta','Showers':'Sadekuuroja',
  'Thunderstorms':'Ukkosta','Unavailable':'Ei tietoja','Now':'Nyt','Today':'Tänään','Feels like':'Tuntuu kuin',
- 'Hourly forecast':'Tuntiennuste','Next 24 hours':'Seuraavat 24 h','Weekly forecast':'Viikkoennuste',
- 'Low / High':'Alin / Ylin',"Today's details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli','Wind speed':'Tuulen nopeus',
- 'Peak UV index':'Suurin UV-indeksi','Chance of rain':'Sateen todennäköisyys','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
+ 'Hourly Forecast':'Tuntiennuste','Next 24 Hours':'Seuraavat 24 h','Weekly Forecast':'Viikkoennuste',
+ 'Low / High':'Alin / Ylin',"Today's Details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli','Wind Speed':'Tuulen nopeus',
+ 'Peak UV Index':'Suurin UV-indeksi','Rain Chance':'Sateen todennäköisyys','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
  'Forecast at':'Ennuste klo','Local time in':'Paikallisaika ·','Weather by':'Säätiedot','Locations by':'Paikkatiedot',
- 'Widget editor':'Pienoisohjelman muokkaus','Background':'Tausta','Clear':'Läpinäkyvä','Smoked':'Tumma','Black':'Musta','Gold border':'Kultareunus',
- 'Temperature color':'Lämpötilan väri','Gold':'Kulta','White':'Valkoinen','Extra information':'Lisätiedot',
+ 'Choose what appears below the temperature on the home screen.':'Valitse, mitkä tiedot näkyvät etusivulla lämpötilan alla.',
+ 'selected':'valittu','Forecast Details':'Ennusteen tiedot','High / Low':'Ylin / Alin','Feels Like':'Tuntuu kuin',
+ 'Precipitation Chance':'Sateen todennäköisyys','Wind Direction':'Tuulen suunta',
+ 'Wind Gusts':'Puuskat','Air Pressure':'Ilmanpaine','Cloud Cover':'Pilvisyys',
+ 'Restore Defaults':'Palauta oletukset','No details':'Ei lisätietoja',
+ 'Widget Settings':'Pienoisohjelman asetukset','Background':'Tausta','Clear':'Läpinäkyvä','Smoked':'Tumma','Black':'Musta','Gold Border':'Kultareunus',
+ 'Temperature Color':'Lämpötilan väri','Gold':'Kulta','White':'Valkoinen','Extra Information':'Lisätiedot',
  'Tomorrow':'Huomenna','Conditions':'Säätila','High and low':'Ylin ja alin','Hidden':'Piilotettu',
- 'Location':'Sijainti','Weather icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
+ 'Location':'Sijainti','Weather Icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
  'Reset':'Palauta','Apply to all widgets':'Käytä kaikissa','Could not save widget settings.':'Tallennus epäonnistui.',
  '4 × 1 preview · Narrow widgets may hide extra information.':'4 × 1 -esikatselu · Kapeassa koossa lisätiedot voivat jäädä piiloon.',
  'Widget updated':'Pienoisohjelma päivitetty','Search locations':'Hae paikkakuntia','Refresh weather':'Päivitä sää','Locations':'Paikkakunnat',
@@ -49,6 +71,7 @@ function statusMessage(fn){
 }
 function localize(){
  document.documentElement.lang=locale();
+ $('#share').setAttribute('aria-label',tr('Share Forecast'));
  $('#settings').setAttribute('aria-label',tr('Settings'));
  $('#languageLabel').textContent=tr('Language');
  $('#english').setAttribute('aria-pressed',lang==='en');
@@ -64,8 +87,10 @@ function localize(){
 }
 Object.assign(finnish,{
  'Font':'Fontti','Device':'Laite','Metric':'Metrinen','Imperial':'Imperial','Units':'Yksiköt',
+ 'Done':'Valmis','Choose details below the temperature.':'Valitse lämpötilan alla näkyvät tiedot.',
+ 'Reorder':'Vaihda järjestystä','Hold and drag to reorder. Tap the handle for arrows.':'Pidä pohjassa ja vedä. Näet nuolet napauttamalla kahvaa.',
  'Move up':'Siirrä ylös','Move down':'Siirrä alas','Manage Foreca key':'Hallitse Foreca-avainta',
- 'App updates':'Sovelluspäivitykset','Check for updates':'Tarkista päivitykset','Checking…':'Tarkistetaan…',
+ 'Download APK':'Lataa APK','Check Updates':'Tarkista päivitykset','Check Now':'Tarkista nyt','Checking…':'Tarkistetaan…',
  'You’re up to date.':'Käytössäsi on uusin versio.','Couldn’t check for updates.':'Päivitysten tarkistus epäonnistui.',
  'Update available':'Päivitys saatavilla','Later':'Myöhemmin','View on GitHub':'Avaa GitHubissa',
  'Checks GitHub daily when the app is open.':'Tarkistaa päivitykset GitHubista päivittäin sovelluksen ollessa auki.','Use my location':'Käytä sijaintiani',
@@ -76,8 +101,8 @@ Object.assign(finnish,{
  'Location unavailable. Turn on location services or search for a city.':'Sijaintia ei saatu. Ota sijaintipalvelut käyttöön tai hae paikkakuntaa.'
 });
 Object.assign(finnish,{
- 'Settings':'Asetukset','Refresh intervals':'Päivitysvälit','App':'Sovellus','Widget':'Pienoisohjelma','Manual':'Manuaalinen',
- 'Weather animations':'Sääanimaatiot','Saved at ':'Tallennettu ',
+ 'Settings':'Asetukset','Refresh Intervals':'Päivitysvälit','App':'Sovellus','Widget':'Pienoisohjelma','Manual':'Manuaalinen',
+ 'Weather Animations':'Sääanimaatiot','Saved at ':'Tallennettu ',
  'Motion also follows your device’s reduced motion setting.':'Animaatiot noudattavat myös laitteen liikkeen vähentämisen asetusta.',
  'The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.':'Sovellus päivittyy ollessaan auki. Android voi viivästyttää pienoisohjelman päivityksiä akun säästämiseksi. Sovelluksen päivitys päivittää myös pienoisohjelman.',
  'Could not save this interval. Try again.':'Päivitysvälin tallennus epäonnistui. Yritä uudelleen.'
