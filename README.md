@@ -4,19 +4,25 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.42](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.42/Weather-by-Legitti-2.42.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.42)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.45](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.45/Weather-by-Legitti-2.45.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.45)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.42
+## New in v2.45
 
-| Home screen | Choose readings | Shared forecast |
+| Home screen without icons | Show Icons | Shared hour |
 |:---:|:---:|:---:|
-| ![Gold thermometer beside Feels Like](docs/images/home-242.png) | ![Home Screen Details](docs/images/settings-242.png) | ![Hourly and weekly share card](docs/images/share-242.png) |
+| ![Text-only readings](docs/images/home-245.png) | ![Home Screen Details](docs/images/settings-245.png) | ![Share card with selected forecast time](docs/images/share-245.png) |
 
-- **Feels Like** now has a gold thermometer on the home screen and in hourly previews.
+- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.
+- Share a selected hour to include its local forecast time in the image. The header stays time-free for **Now** and weekly-only cards.
+- Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
+- **Wintry Mix** now fits on one line in Today’s Details.
+
+## Features
+
 - **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
 - **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
 - **Weekly forecasts** on shared cards show temperature ranges on a common scale. Rain probabilities now get a gold drop at 50% and above.
@@ -63,6 +69,8 @@ City searches go to Open-Meteo. Forecast providers receive the selected coordina
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Valitse **Asetukset → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
 
 Tuntuu kuin -lukeman vieressä näkyy nyt kultainen lämpömittari. Voit valita ja järjestää aloitusnäytön tiedot, säätää tekstin kokoa ja jakaa ennusteen kuvana. Sijainnin voi piilottaa kuvasta. Sovellus muistaa valintasi.
 

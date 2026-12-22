@@ -83,7 +83,9 @@
   ctx.fillStyle=glow;ctx.fillRect(0,0,360,275);
   ctx.strokeStyle='#F9B42099';ctx.lineWidth=1.7;
   ctx.stroke();
-  const day=model.days[0],stamp=main?day.date:s.data.days[0].date;
+  const selectedHour=model!==s.data&&(main||hours.length>0);
+  const stamp=selectedHour?model.time.slice(0,10):s.data.days[0].date;
+  const clock=selectedHour?time(model.time):'';
   const dayName=weekday(stamp,'long');
   const unit='°'+(f?'F':'C');
   // Keep the date next to its weekday and give the place a full line.
@@ -92,7 +94,9 @@
   const date=showDate?fullDate(stamp):'';
   const face=size=>'700 '+size+'px Comfortaa, sans-serif';
   ctx.font=face(13);
-  const available=314-(showUnit?32:0)-(date?ctx.measureText(date).width+26:0);
+  const right=showUnit?305:337;
+  const clockWidth=clock?ctx.measureText(clock).width+30:0;
+  const available=right-23-clockWidth-(date?ctx.measureText(date).width+26:0);
   let daySize=(name?24:27)+(showDate?0:3);
   ctx.font=face(daySize);
   while(daySize>16&&ctx.measureText(dayName).width>available)ctx.font=face(--daySize);
@@ -103,6 +107,16 @@
    ctx.arc(end+12,baseline-7,2,0,Math.PI*2);
    ctx.fillStyle=gold;ctx.fill();
    text(date,end+24,baseline-2,13,gold,'left',100,700);
+  }
+  if(clock){
+   const symbol=$('#fa-clock'),scale=13/symbol.viewBox.baseVal.height;
+   ctx.save();
+   ctx.translate(right-clockWidth+11,baseline-14);
+   ctx.scale(scale,scale);
+   ctx.fillStyle=gold;
+   ctx.fill(new Path2D(symbol.querySelector('path').getAttribute('d')));
+   ctx.restore();
+   text(clock,right,baseline-2,13,white,'right',clockWidth-25,700);
   }
   if(showUnit)text(unit,337,baseline-2,13,muted,'right',26,700);
   if(name){

@@ -133,8 +133,8 @@ function hourly(list,current=false){
  }).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
-function displayName(p){if(p.alias)return p.alias;if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?tr('Saved location'):p.name}
-function shortName(p){return p.device&&!p.alias?(lang==='fi'?'Oma sijainti':'My location'):displayName(p)}
+function displayName(p){if(p.alias)return p.alias;if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?tr('My Location'):p.name}
+const shortName=displayName;
 // Keep the forecast independent of the Android launcher and canvas.
 function syncWidget(){
  try{
@@ -304,6 +304,14 @@ function fieldTitle(id){
 function mainControls(){
  const list=$('#mainChoices'),order=$('#orderMain');
  $('#mainTitle').textContent=tr('Home Screen Details');
+ $('#homeIconsRow span').textContent=tr('Show Icons');
+ $('#homeIconsRow').hidden=ordering;
+ const icons=$('#homeIcons');
+ icons.checked=store.homeIcons!=='off';
+ icons.onchange=()=>{
+  store.homeIcons=icons.checked?'on':'off';
+  saveMain();
+ };
  $('#detailsHelp').textContent=tr(ordering?'Hold and drag to reorder. Tap the handle for arrows.':'Choose details below the temperature.');
  mainSummary();
  list.classList.toggle('choosing',!ordering);
@@ -352,7 +360,7 @@ function mainControls(){
  reset.textContent=tr('Restore Defaults');
  reset.onclick=()=>{
   ordering=false;fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
-  selectedFields=new Set(defaults);saveMain();redraw();
+  delete store.homeIcons;selectedFields=new Set(defaults);saveMain();redraw();
  };
 }
 function pressureText(value){
@@ -372,16 +380,23 @@ function forecastValues(model){
 }
 function mainReadings(model){
  const readings=forecastValues(model),d=model.days[0];
- readings.range=()=>`${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}`;
+ const showIcons=store.homeIcons!=='off';
+ if(showIcons)readings.range=()=>`${icon('high',12)} ${deg(d.max)} &nbsp; ${icon('low',12)} ${deg(d.min)}`;
  readings.feels=()=>model.feels==null?'':tr('Feels Like')+' '+deg(model.feels);
- readings.rain=()=>probability(model===data?data.hours[data.start]:model);
+ if(showIcons)readings.rain=()=>probability(model===data?data.hours[data.start]:model);
  return fieldOrder.map(id=>{
   const label=fieldTitle(id),symbol=mainFields[id][1];
   if(!selectedFields.has(id))return '';
   const value=readings[id]();
   if(!value)return '';
   const solar=id==='rise'||id==='set';
-  const prefix=['range','rain'].includes(id)?'':(solar?icon('sun',14):'')+icon(symbol,solar?10:15);
+  let prefix='';
+  if(showIcons){
+   if(!['range','rain'].includes(id))prefix=(solar?icon('sun',14):'')+icon(symbol,solar?10:15);
+  }else if(['rain','humidity','clouds','gusts','rise','set'].includes(id)){
+   const caption=id==='rain'&&lang==='fi'?'Saderiski':todayLabel(label);
+   prefix=`<span class="readingLabel">${caption}</span>`;
+  }
   const cls=id==='wind'?'heroWind':id==='feels'?'apparent':'';
   return `<span class="${cls}" data-field="${id}" title="${tr(label)}">${prefix}${value}</span>`;
  }).join('');
@@ -448,6 +463,10 @@ function detailLabel(key){
   'Precip. chance':'Sade','Peak UV Index':'UV-indeksi (max)','Humidity':'Kosteus'
  })[key]||tr(key);
 }
+function todayLabel(key){
+ if(lang==='en'&&key==='Wintry Mix Chance')return 'Wintry Mix';
+ return detailLabel(key);
+}
 function renderForecast(){
  const {days,hours,start,humidity,wind}=data,d=days[0];
  const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
@@ -457,7 +476,7 @@ function renderForecast(){
  <article><h2 class="today-title">${icon('wind')}${tr("Today's Details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%','Wind Speed':speed(wind),'Peak UV Index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind Direction':windFrom(data.direction,wind),'Wind Gusts':speed(data.gusts),
  'Air Pressure':pressureText(data.pressure),
- 'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small>${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${detailLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
+ 'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small aria-label="${tr(k)}">${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${todayLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
  <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
 
  const rows=[...document.querySelectorAll('.row')];
@@ -747,8 +766,9 @@ function rows(container,items,removable){
  }
  for(const p of items){
  const row=document.createElement('div'),b=document.createElement('button'),sub=document.createElement('small');
- row.className='location';b.textContent=displayName(p);sub.textContent=[p.admin1,p.country].filter(Boolean).join(', ');
- b.append(sub);if(key(p)===key(place))b.className='selected';
+ row.className='location';b.textContent=displayName(p);sub.textContent=p.device?(p.alias?tr('My Location'):''):[p.admin1,p.country].filter(Boolean).join(', ');
+ if(sub.textContent&&sub.textContent!==b.textContent)b.append(sub);
+ if(key(p)===key(place))b.className='selected';
  b.classList.add('placeName');
  b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
  if(removable){
@@ -782,7 +802,7 @@ function editLocation(row,p){
  <div><button type="button">${tr('Cancel')}</button><button type="submit">${tr('Save')}</button></div>`;
  row.replaceWith(editor);enter(editor);
  const input=editor.querySelector('input');
- input.placeholder=p.device?tr('Saved location'):p.name;input.value=p.alias||'';
+ input.placeholder=p.device?tr('My Location'):p.name;input.value=p.alias||'';
  const finish=()=>rows($('#saved'),saved,true);
  editor.querySelector('button').onclick=finish;
  editor.onsubmit=e=>{
@@ -1165,7 +1185,7 @@ function locationResult(lat,lon){
   $('#locinfo').textContent=tr(lat==='denied'?'Location permission denied. Allow it in Android settings or search for a city.':'Location unavailable. Turn on location services or search for a city.');
   return;
  }
- const next={device:true,latitude:lat,longitude:lon,admin1:lat.toFixed(2)+', '+lon.toFixed(2)};
+ const next={device:true,latitude:lat,longitude:lon};
  if($('#renameForm'))rows($('#saved'),saved,true);
  closePanel();scrollTo(0,0);
  load(next,true);

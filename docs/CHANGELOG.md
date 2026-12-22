@@ -2,6 +2,13 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.45](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.45)
+
+- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Accent Icons** setting.
+- Share a selected hour to include its local forecast time in the image. The header stays time-free for **Now** and weekly-only cards.
+- Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
+- **Wintry Mix** now fits on one line in Today’s Details.
+
 ## [v2.42](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.42)
 
 - **Feels Like** now has a gold thermometer on the home screen and in hourly previews.

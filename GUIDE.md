@@ -1,6 +1,6 @@
-# Weather by Legitti 2.42
+# Weather by Legitti 2.45
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.42/Weather-by-Legitti-2.42.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.45/Weather-by-Legitti-2.45.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -38,13 +38,13 @@ Open **Settings → Accessibility → Text Size** to adjust app text from 90% to
 
 Tap the share icon beside Refresh to preview a PNG. The entire preview stays pinned while you scroll through the options. Tall cards scale to fit the screen without changing the exported image. Expand **Forecast Details** to select readings for this image. Weekly gold bars show each day’s low-to-high range on a common scale. A dot means the high and low are equal. **High / Low** adds separate daily high and low temperatures. **Accent Icons** toggles gold icons beside the values and saves your preference for future shares. The first preview uses your home screen readings and any expanded day. **Use Home Screen Details** restores the readings without closing the preview. Hide the location or main forecast, add 6 or 12 hours, or choose individual days. The app saves your choices as you edit, even if you leave without sharing. Selected days follow their position in the forecast, so tomorrow always means the next day.
 
-The card header shows the weekday without a refresh time. Turn off **Date** to hide calendar dates. Turn off **Hourly Times** to replace hourly clock times with offsets. You can select **Sunrise** and **Sunset** independently in **Forecast Details**. Turn off **Weather Source** to hide the provider and center the Weather by Legitti credit.
+Select an hour before sharing to show its local forecast time beside the weekday on main or hourly cards. **Now** and weekly-only cards omit the time. **Hourly Times** controls the hourly row labels independently. Turn off **Date** to hide calendar dates. Turn off **Hourly Times** to replace hourly clock times with offsets. You can select **Sunrise** and **Sunset** independently in **Forecast Details**. Turn off **Weather Source** to hide the provider and center the Weather by Legitti credit.
 
 Tap **Share Image** to choose an Android app. The picture is rendered locally and includes the place label only if enabled. No coordinates or API keys are attached. A temporary copy stays in the app cache. Sharing again clears copies older than a day.
 
 ## Settings
 
-The menu below the general preferences keeps one section expanded at a time. Open **Home Screen Details** below **Widget Settings** to choose which readings appear below the current conditions. Tap a tile to show or hide a reading. With two or more selected, tap **Reorder** to see just those readings. Drag a handle or tap it for arrows, then tap **Done**. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
+The menu below the general preferences keeps one section expanded at a time. Open **Home Screen Details** below **Widget Settings** to choose which readings appear below the current conditions. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide their icons, including in hourly previews. This setting is independent of **Accent Icons** in Share Forecast. With two or more selected, tap **Reorder** to see just those readings. Drag a handle or tap it for arrows, then tap **Done**. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
 - **Language** switches between English and Suomi. Finnish day length uses Finnish hour and minute forms.
 - **Font** defaults to bundled Comfortaa. Select Device to use your system font in the app.
@@ -95,4 +95,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.42.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.45.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

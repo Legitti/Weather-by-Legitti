@@ -11,6 +11,7 @@ const finnish={
  'Update installed.':'Päivitys asennettu.','Hourly Times':'Kellonajat',
 
  'Home Screen Details':'Aloitusnäytön tiedot',
+ 'Show Icons':'Näytä kuvakkeet',
  'Accent Icons':'Korostusväriset kuvakkeet','High':'Ylin','Low':'Alin',
  'Use Home Screen Details':'Käytä etusivun tietoja',
  'Date':'Päiväys','Time':'Aika',
@@ -94,7 +95,7 @@ Object.assign(finnish,{
  'You’re up to date.':'Käytössäsi on uusin versio.','Couldn’t check for updates.':'Päivitysten tarkistus epäonnistui.',
  'Update available':'Päivitys saatavilla','Later':'Myöhemmin','View on GitHub':'Avaa GitHubissa',
  'Checks GitHub daily when the app is open.':'Tarkistaa päivitykset GitHubista päivittäin sovelluksen ollessa auki.','Use my location':'Käytä sijaintiani',
- 'Saved location':'Tallennettu sijainti',
+ 'My Location':'Oma sijainti',
  'Saves your approximate location once. No background tracking.':'Likimääräinen sijaintisi tallennetaan kerran. Ei taustaseurantaa.',
  'Finding your location…':'Haetaan sijaintiasi…',
  'Location permission denied. Allow it in Android settings or search for a city.':'Sijaintilupaa ei myönnetty. Salli sijainti Androidin asetuksista tai hae paikkakuntaa.',

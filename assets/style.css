@@ -85,10 +85,10 @@ canvas{-webkit-mask-image:linear-gradient(#0009,#000 16%,#000 85%,transparent);m
 #options #rateError{color:var(--gold)}
 #options #rateError:empty{display:none}
 .rateButton{font:inherit;color:var(--gold);background:#000;border:1px solid var(--card-border);border-radius:22px;padding:0 8px;height:44px}
-:is(#motion,#widgetControls input,#shareList input){appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;background:#444;border-radius:14px;margin:0;padding:4px}
-:is(#motion,#widgetControls input,#shareList input):checked{background:var(--gold)}
-:is(#motion,#widgetControls input,#shareList input):before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
-:is(#motion,#widgetControls input,#shareList input):checked:before{transform:translateX(20px);background:black}
+:is(#motion,#homeIcons,#widgetControls input,#shareList input){appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;background:#444;border-radius:14px;margin:0;padding:4px}
+:is(#motion,#homeIcons,#widgetControls input,#shareList input):checked{background:var(--gold)}
+:is(#motion,#homeIcons,#widgetControls input,#shareList input):before{content:'';display:block;width:20px;height:20px;background:white;border-radius:50%}
+:is(#motion,#homeIcons,#widgetControls input,#shareList input):checked:before{transform:translateX(20px);background:black}
 main>header{gap:4px}
 @media(max-width:395px){#place{font-size:calc(17px * var(--text,1));gap:3px}#place svg:last-child{display:none}}
 @media(max-width:355px){#place svg:first-child{display:none}#place{font-size:calc(15px * var(--text,1))}#options label,.rateButton{font-size:calc(12px * var(--text,1))}}
@@ -128,8 +128,8 @@ html,#panel{scroll-padding-top:72px}
  :root:not(.still) button:not(.row){transition:transform .16s ease,opacity .16s ease,background-color .14s ease,border-color .14s ease,color .14s ease}
  :root:not(.still) button:not(.row):not(.hour):not(.returnNow):active{transform:scale(.94)}
  :root:not(.still) .row>svg:last-child{transition:transform .15s ease,color .15s ease}
- :root:not(.still) :is(#motion,#widgetControls input,#shareList input){transition:background-color .14s}
- :root:not(.still) :is(#motion,#widgetControls input,#shareList input):before{transition:transform .14s ease,background-color .14s}
+ :root:not(.still) :is(#motion,#homeIcons,#widgetControls input,#shareList input){transition:background-color .14s}
+ :root:not(.still) :is(#motion,#homeIcons,#widgetControls input,#shareList input):before{transition:transform .14s ease,background-color .14s}
  :root:not(.still) #settings:active svg{transform:rotate(32deg)}
  :root:not(.still) #settings svg{transition:transform .14s ease}
 }
@@ -442,7 +442,10 @@ html{touch-action:pan-x pan-y}
 .pair>[data-field=range]{display:inline-block}
 .pair>[data-field=rise] svg+svg,.pair>[data-field=set] svg+svg{margin-left:-3px}
 .pair>[data-field]:only-child{margin-inline:auto}
-#options #detailsHelp{margin:0 0 12px;color:#ccc}
+#options #detailsHelp{margin:0 0 2px;color:#ccc}
+#options #homeIconsRow{min-height:48px;margin-bottom:6px}
+#options #homeIconsRow[hidden]{display:none}
+.pair .readingLabel{font-size:.87em;color:var(--gray)}
 .readingOption{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
 .readingOption>span{grid-column:1/-1;grid-row:1;padding:10px 0 10px 38px;overflow-wrap:anywhere}
 .readingOption .grip{grid-column:1;grid-row:1;justify-self:start;z-index:1}
