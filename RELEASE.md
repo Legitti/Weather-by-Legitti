@@ -1,19 +1,21 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.67/Weather-by-Legitti-2.67.apk)** · Android 8.0 or later
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.69/Weather-by-Legitti-2.69.apk)** · Android 8.0 or later
 
-## What's new since v2.52
+## What's new since v2.67
 
-- In **Share Forecast**, use **Today's Date** to control the date badge and **Show Location** to include or hide the place name. Your existing choices carry over.
-- Scroll to the bottom of the options and tap **Save Image** for a full-resolution PNG or **Share** to send the same image to another app. On Android 10 and newer, saved images appear in **Pictures → Weather by Legitti**. Android 8 and 9 open a file picker.
-- Open **Locations → Choose on Map** to select a point without GPS access. Tap the map or drag it under the gold pin, name the location and save it.
+- The app icon appears on the loading screen and below the **Weather by Legitti** link at the bottom of the forecast.
+- **Hourly Forecast** and expanded days now use one gold curve for precipitation probability. Temperatures appear in white. Read the expected amount in millimeters or inches below each percentage. Refresh once after updating to fetch amounts for cached forecasts.
+- Rain icons show at least two drops at 50% and three at 80%. Gold drops under a cloud indicate heavy rain.
+- **Share Forecast** adds **Skyline**, a waterfront scene that changes with the forecast. Classic is now **Dynamic**. **Show Date**, **Show Icons** and **Show °C or °F** let you customize the image. The unit switch works even with Main Forecast off.
+- Find **Weather Animations** under **Accessibility** and widget controls under **Widget Editor → Icons**. Finnish settings have updated capitalization, and day length uses a shorter format.
 
-<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.67/docs/images/share-267.png" width="270" alt="Date and location controls in Share Forecast"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.67/docs/images/save-267.png" width="270" alt="Save Image and Share at the end of forecast options">
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.69/docs/images/loading-269.png" width="220" alt="Loading screen with the moon and cloud app icon"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.69/docs/images/footer-269.png" width="220" alt="App icon below the Weather by Legitti link">
 
 ## Suomeksi
 
-Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän päivämäärä** ja **Näytä sijainti**. Valitse alareunasta **Tallenna kuva** tai **Jaa**. Voit myös valita ennustepaikan kartalta ilman GPS-paikannusta.
+Sovelluksen kuvake näkyy latausnäytössä ja ennusteen alareunassa. Tuntiennusteen kultainen käyrä näyttää sateen todennäköisyyden. Sademäärä näkyy prosenttiluvun alla. Päivitä ennuste kerran asennuksen jälkeen. Voit valita ennustekuvan taustaksi Skylinen ja piilottaa lämpötilan yksikön myös silloin, kun pääennuste on pois käytöstä.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.67/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.67/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.69/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.69/docs/CHANGELOG.md)
 
 **APK SHA-256**
 
-`8aef2685b9364a194b60659887aee52c442e20daccc784482d05ae7c9f856968`
+`e56a51d6baff922e340f4dff763429c061be0a5906a70bd3319cf9b74dc6ef36`

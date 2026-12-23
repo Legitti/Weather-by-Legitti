@@ -40,7 +40,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.67 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.69 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -120,6 +120,9 @@ public class Main extends Activity {
                             conn.setInstanceFollowRedirects(false);
                             if(conn.getResponseCode()!=200){conn.disconnect();throw new IOException();}
                             return new WebResourceResponse("application/json","UTF-8",conn.getInputStream());
+                        }
+                        if(path.equals("icon.png")){
+                            return new WebResourceResponse("image/png",null,getResources().openRawResource(R.drawable.icon));
                         }
                         if(path.matches("[a-z]+\\.(html|js|css|wasm|ttf)")){
                             String type=path.endsWith("ttf")?"font/ttf":path.endsWith("wasm")?"application/wasm":path.endsWith("js")?"application/javascript":path.endsWith("css")?"text/css":"text/html";

@@ -20,7 +20,7 @@ pub extern "C" fn forecast(f: bool) -> usize {
         v.len()
     })
 }
-fn sky(code: &V, day: bool) -> V {
+fn sky(code: &V, day: bool, chance: &V) -> V {
     let (label, icon) = match code.as_i64() {
         Some(0) => {
             if day {
@@ -48,7 +48,13 @@ fn sky(code: &V, day: bool) -> V {
         Some(55 | 57 | 65 | 67 | 75 | 82 | 86) => 3,
         _ => 2,
     };
-    json!([label, icon, amount])
+    // Keep intensity for color and animation. Only the rain glyph count uses probability.
+    let marks = match (icon, chance.as_f64()) {
+        ("rain", Some(p)) if p >= 80. => 3,
+        ("rain", Some(p)) if p >= 50. => amount.max(2),
+        _ => amount,
+    };
+    json!([label, icon, amount, marks])
 }
 fn model(x: &V, f: bool) -> Option<V> {
     let c = &x["current"];
@@ -67,23 +73,24 @@ fn model(x: &V, f: bool) -> Option<V> {
     for (i, t) in h["time"].as_array()?.iter().enumerate() {
         let t = t.as_str()?;
         hours.push(json!({
+            "precipMm":h["precipitation"][i].as_f64().filter(|mm| *mm >= 0.),
             "direction":h["wind_direction_10m"][i],"gusts":mps(&h["wind_gusts_10m"][i]),
             "pressure":h["pressure_msl"][i],"clouds":h["cloud_cover"][i],
-            "humidity":h["relative_humidity_2m"][i],"time":t,"feels":temp(&h["apparent_temperature"][i]),"daylight":h["is_day"][i],"wind":mps(&h["wind_speed_10m"][i]),"temp":temp(&h["temperature_2m"][i]),"sky":sky(&h["weather_code"][i],h["is_day"][i]==1),"rain":h["precipitation_probability"][i]}));
+            "humidity":h["relative_humidity_2m"][i],"time":t,"feels":temp(&h["apparent_temperature"][i]),"daylight":h["is_day"][i],"wind":mps(&h["wind_speed_10m"][i]),"temp":temp(&h["temperature_2m"][i]),"sky":sky(&h["weather_code"][i],h["is_day"][i]==1,&h["precipitation_probability"][i]),"rain":h["precipitation_probability"][i]}));
     }
     let start = hours
         .iter()
         .rposition(|v| v["time"].as_str().unwrap() <= now)?;
     for (i, t) in d["time"].as_array()?.iter().enumerate() {
         let t = t.as_str()?;
-        days.push(json!({"date":t,"max":temp(&d["temperature_2m_max"][i])?,"min":temp(&d["temperature_2m_min"][i])?,"rain":d["precipitation_probability_max"][i],"sky":sky(&d["weather_code"][i],true),"rise":d["sunrise"][i],"set":d["sunset"][i],"uv":d["uv_index_max"][i]}));
+        days.push(json!({"date":t,"max":temp(&d["temperature_2m_max"][i])?,"min":temp(&d["temperature_2m_min"][i])?,"rain":d["precipitation_probability_max"][i],"sky":sky(&d["weather_code"][i],true,&d["precipitation_probability_max"][i]),"rise":d["sunrise"][i],"set":d["sunset"][i],"uv":d["uv_index_max"][i]}));
     }
     if days.len() != 7 || hours.len() < start + 24 {
         return None;
     }
     Some(json!({
         "time":now, "day":c["is_day"]==1, "temp":temp(&c["temperature_2m"])?,
-        "feels":temp(&c["apparent_temperature"]), "sky":sky(&c["weather_code"],c["is_day"]==1),
+        "feels":temp(&c["apparent_temperature"]), "sky":sky(&c["weather_code"],c["is_day"]==1,&h["precipitation_probability"][start]),
         "humidity":c["relative_humidity_2m"], "wind":mps(&c["wind_speed_10m"]),
         "gusts":mps(&c["wind_gusts_10m"]), "direction":c["wind_direction_10m"],
         "pressure":c["pressure_msl"], "clouds":c["cloud_cover"],

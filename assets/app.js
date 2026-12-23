@@ -4,12 +4,12 @@ const $=s=>document.querySelector(s),store=localStorage;
 function icon(name,n=18){
  return `<svg width="${n}" height="${n}" fill="currentColor" aria-hidden="true"><use href="#fa-${name}"/></svg>`
 }
-function sky([label,k,intensity=2],n=36){
+function sky([label,k,intensity=2,marks=intensity],n=36){
  const fill=['sun','moon','storm'].includes(k)?'url(#sun)':'url(#cloud)';
  const wet=k==='rain'||k==='snow',mixed=label==='Sleet';
  let shapes=`<use href="#fa-${wet?'wet':k}" width="100" height="100"/>`;
  if(wet){
-  const count=mixed?intensity+1:intensity;
+  const count=mixed?intensity+1:marks;
   for(let i=0;i<count;i++){
    const flake=k==='snow'&&(!mixed||i%2===1);
    const size=flake||count===3?28:25;
@@ -23,10 +23,7 @@ let saved=JSON.parse(store.saved||'[]'),place=JSON.parse(store.place||'null')||{
 let f=store.unit==='F',raw,data,last,seq=0,searchId=0;
 const key=p=>p.latitude+','+p.longitude,deg=t=>t==null?'—':t+'°';
 function precipitation(v){
- const [label,kind]=v.sky||[];
- if(kind==='snow')return {color:'#FFFFFF',symbol:'snow'};
- if(label==='Freezing rain'||label==='Freezing drizzle')return {color:'#A6EBFF',symbol:'drop'};
- return {color:'#49B4FF',symbol:'drop'};
+ return {symbol:v.sky?.[1]==='snow'?'snow':'drop'};
 }
 // The daily maximum covers all precipitation types, including changes within the day.
 function chanceLabel(day,hours){
@@ -77,65 +74,71 @@ async function parse(raw){
  result.offset=utc_offset_seconds;
  return result;
 }
-function trend(list,field,min,range){
- const wet=field==='rain',width=62*list.length;
+function precipitationTrend(list){
+ const width=62*list.length;
  const segments=[];
  let segment=[];
- const yFor=value=>(wet?31:36)-(wet?25:29)*Math.min(1,Math.max(0,(value-min)/range));
+ const yFor=value=>38-32*Math.min(1,Math.max(0,value/100));
  list.forEach((v,i)=>{
-  const value=v[field];
-  if(!Number.isFinite(value)||(wet&&value<10)){segment=[];return}
+  const value=v.rain;
+  if(!Number.isFinite(value)||value<10){segment=[];return}
   if(!segment.length)segments.push(segment);
   segment.push({x:31+62*i,y:yFor(value),i});
  });
  if(!segments.length)return '';
  const paths=segments.map(points=>{
-  let paint='currentColor',defs='';
   const curve=points.slice();
-  if(wet){
-   const id='precip'+(++chartId);
-   paint='url(#'+id+')';
-   // Ease toward the adjacent sub-threshold reading. At the edge of the
-   // forecast or a data gap, fade horizontally without inventing a value.
-   function tail(point,dir){
-    const value=list[point.i+dir]?.rain;
-    const valid=Number.isFinite(value);
-    return {x:point.x+dir*(valid?62:31),y:valid?yFor(value):point.y,i:point.i,fade:true};
-   }
-   curve.unshift(tail(points[0],-1));
-   curve.push(tail(points[points.length-1],1));
-   const left=curve[0].x,span=curve[curve.length-1].x-left;
-   const stops=curve.map(({x,i,fade})=>{
-    const opacity=fade?0:Math.min(1,.55+(list[i].rain-10)*.03);
-    return `<stop offset="${(x-left)/span}" stop-color="${precipitation(list[i]).color}" stop-opacity="${opacity}"/>`;
-   });
-   defs=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${left+span}" y1="0" y2="0">${stops.join('')}</linearGradient></defs>`;
+  const id='precip'+(++chartId);
+  const paint='url(#'+id+')';
+  // Ease toward the adjacent sub-threshold reading. At the edge of the
+  // forecast or a data gap, fade horizontally without inventing a value.
+  function tail(point,dir){
+   const value=list[point.i+dir]?.rain;
+   const valid=Number.isFinite(value);
+   return {x:point.x+dir*(valid?62:31),y:valid?yFor(value):point.y,i:point.i,fade:true};
   }
+  curve.unshift(tail(points[0],-1));
+  curve.push(tail(points[points.length-1],1));
+  const left=curve[0].x,span=curve[curve.length-1].x-left;
+  const stops=curve.map(({x,i,fade})=>{
+   const opacity=fade?0:Math.min(1,.55+(list[i].rain-10)*.03);
+   return `<stop offset="${(x-left)/span}" stop-color="currentColor" stop-opacity="${opacity}"/>`;
+  });
+  const defs=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${left+span}" y1="0" y2="0">${stops.join('')}</linearGradient></defs>`;
   // Limit tangents at local extrema so the curve never overshoots a forecast.
   const slopes=curve.map((p,i)=>{
-   if(!wet||!i||i===curve.length-1)return 0;
+   if(!i||i===curve.length-1)return 0;
    const a=curve[i-1],b=curve[i+1];
    const before=(p.y-a.y)/(p.x-a.x),after=(b.y-p.y)/(b.x-p.x);
    return before*after>0?2*before*after/(before+after):0;
   });
   let line=`M${curve[0].x} ${curve[0].y}`;
   for(let i=1;i<curve.length;i++){
-   const a=curve[i-1],b=curve[i],dx=(b.x-a.x)/(wet?3:2);
+   const a=curve[i-1],b=curve[i],dx=(b.x-a.x)/3;
    line+=` C${a.x+dx} ${a.y+dx*slopes[i-1]} ${b.x-dx} ${b.y-dx*slopes[i]} ${b.x} ${b.y}`;
   }
-  const dots=points.map(({x,y,i})=>`<circle cx="${x}" cy="${y}" color="${wet?precipitation(list[i]).color:'#F9B420'}" r="${wet?2.45:3}" fill="currentColor"/>`).join('');
-  return `${defs}<path fill="${wet?paint:'url(#mist)'}" ${wet?'mask="url(#precipFade)"':''} d="${line} V44 H${curve[0].x} Z"/><path d="${line}" stroke="${paint}" stroke-width="2" fill="none"/>${dots}`;
+  const dots=points.map(({x,y})=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('');
+  return `${defs}<path fill="${paint}" mask="url(#precipFade)" d="${line} V44 H${curve[0].x} Z"/><path d="${line}" stroke="${paint}" stroke-width="2" fill="none"/>${dots}`;
  }).join('');
- return `<svg class="chart ${field}-chart" aria-hidden="true" width="${width}" height="44" viewBox="0 0 ${width} 44" preserveAspectRatio="none">${paths}</svg>`;
+ return `<svg class="chart rain-chart" aria-hidden="true" width="${width}" height="44" viewBox="0 0 ${width} 44" preserveAspectRatio="none">${paths}</svg>`;
+}
+function hourlyPrecip(v){
+ const mm=v.precipMm,known=Number.isFinite(mm);
+ const value=f?mm/25.4:mm,step=f ? .01 : .1;
+ const format=n=>n.toLocaleString(locale(),{maximumFractionDigits:f?2:1});
+ const amount=known?((value>0&&value<step?'&lt;'+format(step):format(value))+(f?' in':' mm')):'—';
+ const chance=v.rain==null?'—':v.rain+'%';
+ return `<span class="hourPrecip" role="img" aria-label="${tr('Precipitation Chance')} ${chance}, ${tr('Hourly Amount')} ${amount}">
+  ${probability(v)}<span class="hourAmount${mm>0?' wet':''}">${amount}</span></span>`;
 }
 function hourly(list,current=false){
- const temps=list.map(v=>v.temp).filter(Number.isFinite),min=Math.min(...temps),range=Math.max(...temps)-min||1;
+ const chart=precipitationTrend(list);
  const columns=list.map((v,i)=>{
   const now=current&&i===0;
   const index=now?-1:data.hours.indexOf(v);
-  return `<button class="hour" data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${probability(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
+  return `<button class="hour" data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${hourlyPrecip(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
  }).join('');
- return `<div class="scrollFrame"><div class="scroll"><div class="hours">${columns}${trend(list,'rain',0,100)}${trend(list,'temp',min,range)}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
+ return `<div class="scrollFrame"><div class="scroll"><div class="hours${chart?'':' dry'}">${columns}${chart}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
 function displayName(p){if(p.alias)return p.alias;if(p.isDefault)return lang==='fi'?'Oletussijainti':'Default location';return p.device?tr('My Location'):p.name}
 const shortName=displayName;
@@ -199,8 +202,7 @@ function daylightGraph(day,model){
  }
  const duration=end-start;
  const hours=Math.floor(duration/60),mins=duration%60;
- const length=lang==='fi'?`${hours} ${hours===1?'tunti':'tuntia'} ${mins} ${mins===1?'minuutti':'minuuttia'}`:
-  hours+' h '+String(mins).padStart(2,'0')+' min';
+ const length=hours+(lang==='fi'?' t ':' h ')+String(mins).padStart(2,'0')+' min';
  const x=m=>6+288*m/1440;
  const inside=now>=start&&now<end;
  const height=Math.min(45,duration/9);
@@ -213,8 +215,8 @@ function daylightGraph(day,model){
  const arc=points.length?'M'+points.join(' L'):'';
  const ticks=[0,6,12,18,24];
  const labels=ticks.map(h=>time(day.date+'T'+String(h%24).padStart(2,'0')+':00',true));
- return `<div class="daylight">
- <div class="dayLength">${icon('sun',15)}${tr('Day Length')}<b>${length}</b></div>
+ return `<small class="dayLength">${icon('sun',14)}${tr('Day Length')}</small><b class="dayDuration">${length}</b>
+ <div class="daylight">
  <svg viewBox="0 0 300 67" aria-hidden="true">
  <defs><linearGradient id="sunlight" x2="0" y2="1"><stop stop-color="#F9B420" stop-opacity=".42"/><stop offset="1" stop-color="#F9B420" stop-opacity=".02"/></linearGradient></defs>
  <path d="M6 55H294" stroke="#ffffff36" stroke-linecap="round" stroke-width="2"/>
@@ -535,6 +537,12 @@ function todayLabel(key){
  if(lang==='en'&&key==='Wintry Mix Chance')return 'Wintry Mix';
  return detailLabel(key);
 }
+function gridLabel(key){
+ if(lang==='fi'&&(key==='Sunrise'||key==='Sunset')){
+  return `<span><span class="solarPrefix">Auringon</span>${key==='Sunrise'?'nousu':'lasku'}</span>`;
+ }
+ return todayLabel(key);
+}
 function renderForecast(){
  const {days,hours,start,humidity,wind}=data,d=days[0];
  const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
@@ -544,7 +552,7 @@ function renderForecast(){
  <article><h2 class="today-title">${icon('wind')}${tr("Today's Details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%','Wind Speed':speed(wind),'Peak UV Index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind Direction':windFrom(data.direction,wind),'Wind Gusts':speed(data.gusts),
  'Air Pressure':pressureText(data.pressure),
- 'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small aria-label="${tr(k)}">${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${todayLabel(k)}</small>${v}</div>`).join('')}</div>${daylightGraph(d,data)}</article>
+ 'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small aria-label="${tr(k)}">${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${gridLabel(k)}</small>${v}</div>`).join('')}${daylightGraph(d,data)}</div></article>
  <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
 
  const rows=[...document.querySelectorAll('.row')];
@@ -1250,7 +1258,7 @@ function chooseFont(value){
  for(const id of ['systemfont','comfort'])$('#'+id).setAttribute('aria-pressed',id===value);
 }
 function labelWidgetButton(){
- $('#editWidget').innerHTML=icon('edit',17)+tr('Widget Settings')+icon('down',15);
+ $('#editWidget').innerHTML=icon('edit',17)+tr('Widget Editor')+icon('down',15);
 }
 function panelLabels(){
  $('#clockLabel').textContent=tr('Time Format');

@@ -29,7 +29,7 @@
   ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['sunrise','Sunrise'],['sunset','Sunset'],
    ['solar','Sunrise & Sunset'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
  ];
- const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['accentIcons','Accent Icons'],['unit','Show °C or °F']];
+ const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['accentIcons','Icons'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
@@ -160,7 +160,7 @@
   clearTimeout(warmup);
   prepare();
   draft={...savedStyle};
-  $('#editorTitle').textContent=tr('Widget Settings');
+  $('#editorTitle').textContent=tr('Widget Editor');
   $('#sampleNote').textContent=tr('4 × 1 preview · Narrow widgets may hide extra information.');
   $('#resetWidget').textContent=tr('Reset');
   $('#saveWidget').textContent=tr('Apply to all widgets');

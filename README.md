@@ -4,23 +4,25 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.67](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.67/Weather-by-Legitti-2.67.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.67)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.69](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.69/Weather-by-Legitti-2.69.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.69)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.67
+## New in v2.69
 
-- In **Share Forecast**, use **Today's Date** to control the date badge and **Show Location** to include or hide the place name. Your existing choices carry over.
-- Scroll to the bottom of the options and tap **Save Image** for a full-resolution PNG or **Share** to send the same image to another app. On Android 10 and newer, saved images appear in **Pictures → Weather by Legitti**. Android 8 and 9 open a file picker.
-- Open **Locations → Choose on Map** to select a point without GPS access. Tap the map or drag it under the gold pin, name the location and save it.
+- The app icon appears on the loading screen and below the **Weather by Legitti** link at the bottom of the forecast.
+- **Hourly Forecast** and expanded days now use one gold curve for precipitation probability. Temperatures appear in white. Read the expected amount in millimeters or inches below each percentage. Refresh once after updating to fetch amounts for cached forecasts.
+- Rain icons show at least two drops at 50% and three at 80%. Gold drops under a cloud indicate heavy rain.
+- **Share Forecast** adds **Skyline**, a waterfront scene that changes with the forecast. Classic is now **Dynamic**. **Show Date**, **Show Icons** and **Show °C or °F** let you customize the image. The unit switch works even with Main Forecast off.
+- Find **Weather Animations** under **Accessibility** and widget controls under **Widget Editor → Icons**. Finnish settings have updated capitalization, and day length uses a shorter format.
 
-<img src="docs/images/share-267.png" width="270" alt="Date and location controls in Share Forecast"> <img src="docs/images/save-267.png" width="270" alt="Save Image and Share at the end of forecast options">
+<img src="docs/images/loading-269.png" width="220" alt="Loading screen with the moon and cloud app icon"> <img src="docs/images/footer-269.png" width="220" alt="App icon below the Weather by Legitti link">
 
 ## Features
 
-- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Gold Detail Icons** setting.
+- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
 - Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
@@ -34,13 +36,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 | Hourly preview | Weekly forecast | Today's details in Finnish |
 |:---:|:---:|:---:|
-| ![Heavy rain selected at 02:00](docs/images/hourly-235.png) | ![One day expanded into hours](docs/images/weekly-235.png) | ![Wind, sunrise and day length](docs/images/finnish-235.png) |
+| ![Hourly precipitation and temperature](docs/images/hourly-269.png) | ![One day expanded into hours](docs/images/weekly-235.png) | ![Wind, sunrise and day length](docs/images/finnish-235.png) |
 
 *Screenshots use sample forecasts.*
 
 - **Preview an hour.** Tap an hour in the next 24 hours or expand a day in the weekly forecast. The temperature, wind and mountain sky follow your choice. Tap **Now** to return. Opening another day closes the previous one.
-- **Read the icons.** One, two or three drops or flakes indicate light, moderate or heavy precipitation. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 50% or higher. Even light rain can be very likely.
-- **Read the chart.** Gold tracks temperature, blue shows rain probability, white shows snow and pale cyan marks freezing precipitation. Below 10%, the curve fades and the percentage stays visible.
+- **Read the icons.** Rain icons show at least two drops from 50% and three from 80%. Heavy rain always shows three drops. Snowflake count follows intensity. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 50% or higher. Even light rain can be very likely.
+- **Read the chart.** The gold curve tracks precipitation probability for rain, snow and mixed weather. Temperatures appear in white. Below 10%, the curve fades and the percentage stays visible. Hourly amounts appear below the percentages in millimeters or inches.
 - **Plan around daylight.** Today's details includes wind direction, gusts, pressure, UV, sunrise, sunset and a daylight curve. It stays on today while you preview other hours.
 
 ## Make it yours
@@ -71,6 +73,8 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Sovelluksen kuvake näkyy latausnäytössä ja ennusteen alareunassa. Tuntiennusteen kultainen käyrä näyttää sateen todennäköisyyden. Sademäärä näkyy prosenttiluvun alla. Päivitä ennuste kerran asennuksen jälkeen. Voit valita ennustekuvan taustaksi Skylinen ja piilottaa lämpötilan yksikön myös silloin, kun pääennuste on pois käytöstä.
 
 Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän päivämäärä** ja **Näytä sijainti**. Valitse alareunasta **Tallenna kuva** tai **Jaa**. Voit myös valita ennustepaikan kartalta ilman GPS-paikannusta.
 

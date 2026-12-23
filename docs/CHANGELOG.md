@@ -2,6 +2,14 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.69](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.69)
+
+- The app icon appears on the loading screen and below the **Weather by Legitti** link at the bottom of the forecast.
+- **Hourly Forecast** and expanded days now use one gold curve for precipitation probability. Temperatures appear in white. Read the expected amount in millimeters or inches below each percentage. Refresh once after updating to fetch amounts for cached forecasts.
+- Rain icons show at least two drops at 50% and three at 80%. Gold drops under a cloud indicate heavy rain.
+- **Share Forecast** adds **Skyline**, a waterfront scene that changes with the forecast. Classic is now **Dynamic**. **Show Date**, **Show Icons** and **Show °C or °F** let you customize the image. The unit switch works even with Main Forecast off.
+- Find **Weather Animations** under **Accessibility** and widget controls under **Widget Editor → Icons**. Finnish settings have updated capitalization, and day length uses a shorter format.
+
 ## [v2.67](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.67)
 
 - In **Share Forecast**, use **Today's Date** to control the date badge and **Show Location** to include or hide the place name. Your existing choices carry over.

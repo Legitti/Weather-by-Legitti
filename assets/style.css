@@ -24,17 +24,19 @@ h2{font-size:calc(15px * var(--text,1));gap:9px;margin:17px 17px 13px}h2 small{m
 .hours{display:flex;position:relative;width:max-content}
 .hour{width:62px;text-align:center;font-size:calc(13px * var(--text,1));color:var(--gray);border-radius:18px;padding:10px 0}
 .hour>svg{display:block;margin:6px auto}.hour b{display:block;color:white;font-size:calc(17px * var(--text,1));margin-bottom:49px}
-.hour .rain{display:block;line-height:18px}
+.hourPrecip{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.hour .rain{display:flex;align-items:center;justify-content:center;gap:3px;height:20px;font-size:calc(13px * var(--text,1))}
+.hourAmount{display:block;height:var(--amount-row);font-size:calc(11px * var(--text,1));line-height:var(--amount-row);white-space:nowrap;color:#999}
+.hourAmount.wet{color:#eee;font-weight:700}
+.hourWind{margin-top:4px}
 .rain.likely{font-weight:700}
 .rain.drop.likely svg{color:var(--gold)}
 .chart{position:absolute;left:0;pointer-events:none;color:var(--gold)}
-.hours{--wind-row:24px}
+.hours{--wind-row:24px;--amount-row:calc(19px * var(--text,1))}
 .hourWind{display:block;height:var(--wind-row);line-height:var(--wind-row);white-space:nowrap;color:#ddd;font-size:calc(12px * var(--text,1));font-variant-numeric:tabular-nums}
-.chart{bottom:calc(31px + var(--wind-row))}
-.rain-chart{color:#49B4FF}
+.chart{bottom:calc(37px + var(--wind-row) + var(--amount-row))}
 .rain-chart circle{stroke:currentColor;stroke-width:1.6px;fill:#000}
-.temp-chart circle{r:2.5px}
-.hour b{color:var(--gold)}
+.hours.dry .hour b{margin-bottom:8px}
 .rain{font-size:calc(12px * var(--text,1));color:#fff;white-space:nowrap}
 .row{width:calc(100% - 32px);margin:auto;height:56px;gap:5px;font-size:calc(14px * var(--text,1))}
 .row span:first-child{width:20%;text-align:left}.row b{width:35px;font-weight:normal;text-align:right}.row b:first-of-type{color:var(--gray)}
@@ -236,10 +238,9 @@ html{touch-action:pan-x pan-y}
 @media(prefers-reduced-motion:no-preference){
  :root:not(.still) #opening{animation:breathe 1.15s ease-in-out infinite alternate}
 }
-.daylight{padding:0 19px 21px;color:var(--gold)}
-.dayLength{display:flex;align-items:center;gap:7px;color:var(--gray);font-size:calc(13px * var(--text,1))}
-.dayLength svg{color:var(--gold)}
-.dayLength b{margin-left:auto;color:#fff;font-size:calc(14px * var(--text,1));font-weight:700}
+.grid small.dayLength{margin:0;align-self:center}
+.dayDuration{align-self:center;color:#fff;font-weight:700;white-space:nowrap}
+.daylight{grid-column:1/-1;color:var(--gold);margin-top:-15px}
 .daylight>svg{display:block;width:100%;margin-top:5px}
 .dayAxis{display:flex;justify-content:space-between;position:relative;color:var(--gray);font-size:calc(11px * var(--text,1));font-variant-numeric:tabular-nums}
 .dayAxis span:nth-child(2),.dayAxis span:nth-child(3),.dayAxis span:nth-child(4){position:absolute;transform:translateX(-50%)}
@@ -272,7 +273,7 @@ html{touch-action:pan-x pan-y}
 .booting #intro{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:no-preference){
  :root:not(.still) #intro{transition:opacity .26s ease,visibility .26s}
- :root:not(.still) .booting #intro svg{animation:markIn .22s ease-out both}
+ :root:not(.still) .booting #intro .appIcon{animation:markIn .22s ease-out both}
 }
 @keyframes markIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 
@@ -359,8 +360,6 @@ html{touch-action:pan-x pan-y}
 
 :lang(fi) .grid small{font-size:clamp(11px,3.2vw,13px);gap:5px}
 :lang(fi) .grid{padding-inline:13px;column-gap:8px}
-:lang(fi) .dayLength{flex-wrap:wrap}
-:lang(fi) .dayLength b{font-size:clamp(11px,3.3vw,14px)}
 @media(max-width:350px){
  html:lang(fi) .grid small{gap:4px;font-size:calc(10.5px * var(--text,1))}
  html:lang(fi) .grid small svg{width:12px}
@@ -551,11 +550,13 @@ html{touch-action:pan-x pan-y}
 #releasePrompt article{max-height:90vh;overflow:auto}
 [aria-disabled=true]{opacity:.62;pointer-events:none}
 #sampleNote{margin:0;text-align:center;padding:12px 0 4px;flex:none}
-#intro{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+#intro{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
 .weatherBrand{display:flex;align-items:center;justify-content:center;gap:.32em;font-size:calc(15px * var(--text,1));line-height:1.5;color:var(--gold);font-weight:700}
 .weatherBrand span,.weatherBrand svg{color:#fff}
 #intro .weatherBrand{font-size:calc(19px * var(--text,1))}
-#opening .weatherBrand{padding-top:16px}
+.appIcon{display:block;object-fit:contain;pointer-events:none}
+#opening .appIcon{margin:16px auto 6px}
+#credit .appIcon{margin-top:-6px}
 #credit{flex-direction:column;gap:4px}
 #scaleControls{display:flex;align-items:center;gap:12px}
 #scaleControls button{color:var(--gold);border:1px solid #444;border-radius:22px}
@@ -649,3 +650,16 @@ html{touch-action:pan-x pan-y}
 #widgetSample .extra svg{color:var(--gold)}
 #widgetSample .extra span{white-space:pre-line;overflow:visible}
 #widgetSample .extra .windLine span{white-space:nowrap}
+@media(max-width:350px){
+ .largeText .grid .solarPrefix{display:none}
+ .largeText .grid small>span::first-letter{text-transform:uppercase}
+}
+/* Title case only menu controls, leaving explanatory prose and weather data alone. */
+html:lang(fi) :is(#options,#shareList,#widgetControls) :is(label,summary,button,b,strong,h2,.choice>span),
+html:lang(fi) :is(#panel>section>header strong,#editorTitle,#styleTitle,#shareHoursTitle,#shareDaysTitle){
+ text-transform:capitalize
+}
+html:lang(fi) :is(#options,#shareList,#widgetControls) :is(p,small,input,#clock12,#clock24,.rateButton,#shareHours button,#normalSize){text-transform:none}
+@media(max-width:410px){
+ html:lang(fi) #cardStyles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

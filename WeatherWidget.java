@@ -76,7 +76,17 @@ public class WeatherWidget extends AppWidgetProvider {
             default: return 0;
         }
     }
-    static String weather(int code,boolean day,boolean fi,RemoteViews v){
+    static int currentChance(JSONObject data,String now){
+        JSONObject h=data.optJSONObject("hourly");
+        if(h==null)return -1;
+        JSONArray times=h.optJSONArray("time"),prob=h.optJSONArray("precipitation_probability");
+        if(times!=null&&prob!=null)for(int j=times.length()-1;j>=0;j--){
+            String t=times.optString(j,"");
+            if(!t.isEmpty()&&t.compareTo(now)<=0)return prob.optInt(j,-1);
+        }
+        return -1;
+    }
+    static String weather(int code,boolean day,boolean fi,RemoteViews v,int chance){
         int i=code==0?(day?0:1):code<=2?2:code==3?3:code<50?4:code<60?5:code<68?6:code<80?7:code<85?8:code<90?7:9;
         int[] icons={R.drawable.fa_sun,R.drawable.fa_moon,day?R.drawable.fa_part:R.drawable.fa_night,
             R.drawable.fa_cloud,R.drawable.fa_fog,R.drawable.fa_rain,R.drawable.fa_rain,
@@ -87,7 +97,9 @@ public class WeatherWidget extends AppWidgetProvider {
             boolean heavy=code==55||code==57||code==65||code==67||code==75||code==82||code==86;
             if(code==68||code==69)drawable=code==68?R.drawable.fa_sleet2:R.drawable.fa_sleet3;
             else if(i==7)drawable=light?R.drawable.fa_snowfall1:heavy?R.drawable.fa_snowfall3:R.drawable.fa_snowfall2;
-            else drawable=light?R.drawable.fa_rain1:heavy?R.drawable.fa_rain3:R.drawable.fa_rain2;
+            else if(heavy)drawable=R.drawable.fa_rain3;
+            else if(chance>=80)drawable=R.drawable.fa_rain_likely;
+            else drawable=light&&chance<50?R.drawable.fa_rain1:R.drawable.fa_rain2;
         }
         v.setImageViewResource(R.id.condition,drawable);
         if(code==68||code==69)return fi?"Räntää":"Sleet";
@@ -161,7 +173,7 @@ public class WeatherWidget extends AppWidgetProvider {
         try {
             JSONObject data=new JSONObject(p.getString("raw",""));
             JSONObject now=data.getJSONObject("current"),daily=data.getJSONObject("daily");
-            String sky=weather(now.getInt("weather_code"),now.getInt("is_day")==1,fi,v);
+            String sky=weather(now.getInt("weather_code"),now.getInt("is_day")==1,fi,v,currentChance(data,now.optString("time")));
             v.setContentDescription(R.id.condition,sky);
             boolean old=System.currentTimeMillis()-p.getLong("when",0)>Math.max(7200000L,p.getInt("interval",60)*90000L);
             String city=p.getString("name","Weather by Legitti");

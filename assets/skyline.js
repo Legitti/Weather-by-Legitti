@@ -1,0 +1,97 @@
+// A 360-unit waterfront panorama. Everything is drawn locally at the PNG scale.
+function drawTampere(ctx,model,horizon){
+ const [,kind,strength=2]=model.sky;
+ const wet=['snow','rain','storm'].includes(kind);
+ const cloudy=wet||['cloud','fog'].includes(kind);
+ const night=!model.day;
+ const minutes=t=>t?+t.slice(11,13)*60 + +t.slice(14,16):NaN;
+ const now=minutes(model.time),{rise,set}=model.days[0];
+ const dusk=[rise,set].some(t=>Math.abs(now-minutes(t))<65);
+ // The forecast symbol is the only sun or moon. Light the whole horizon evenly.
+ const sky=dusk?['#211b32','#754353','#ffa34e']:
+  night?(cloudy?['#101520','#222d3c','#49505c']:['#0b1326','#1b2b48','#5c5865']):
+  cloudy?['#182638','#475970','#9fa7ad']:['#163152','#4279a2','#f6cc92'];
+ const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ const path=(d,c)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))};
+ const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
+ let seed=127;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ ctx.save();
+ ctx.translate(0,horizon);
+ const gradient=ctx.createLinearGradient(0,-horizon,0,0);
+ gradient.addColorStop(0,'#000');gradient.addColorStop(.38,'#06070c');
+ gradient.addColorStop(.64,sky[0]);gradient.addColorStop(.84,sky[1]);gradient.addColorStop(1,sky[2]);
+ rect(0,-horizon,360,horizon,gradient);
+ if(night&&!cloudy)for(let i=0;i<60;i++){
+  const x=rand()*360,y=-40-rand()*102;
+  if(x<176&&y<-72)continue;
+  dot(x,y,.15+rand()*.36,'#dbe9ff91');
+ }
+ if(cloudy)for(let i=0;i<28;i++){
+  const cx=rand()*360,cy=-32-rand()*57;
+  ctx.beginPath();ctx.ellipse(cx,cy,20+rand()*67,rand()*6,0,0,Math.PI*2);
+  ctx.fillStyle='#bdcad00c';ctx.fill();
+ }
+ // Distant ridge and apartment blocks.
+ path('M0 -34 Q58 -41 125 -18 Q192 -12 255 -26 T360 -31 V0 H0Z','#10132966');
+ for(let i=0;i<360;i+=6)rect(i,-9-rand()*19,7,30,'#17152277');
+ const ink='#0b0b12',light='#ffbd60';
+ function block(x,w,h,color=ink){
+  rect(x,-h,w,h,color);
+  for(let i=x+2;i<x+w-2;i+=3.8)for(let j=4;j<h-1;j+=4)
+   rect(i,-j,1.35,2,rand()<(night ? .47 : .19)?light:'#ffffff16');
+ }
+ // Finlayson mill roofs and tapered brick chimneys.
+ for(const [a,h] of [[24,60],[59,72],[84,49]]){
+  ctx.save();ctx.translate(a,-h);
+  path('M-3 72 L-1.6 0 H1.6 L3 72Z','#251617');
+  rect(-2.2,0,4.4,2,ink);rect(-1.6,3,.7,h-8,'#da885a88');
+  ctx.restore();
+ }
+ for(let a=-4;a<108;a+=16){
+  block(a,16,22,'#25191a');
+  path(`M${a} -22 l8 -5 8 5Z`,'#100e13');
+ }
+ // Cathedral spires and the stepped silhouette of Hotel Torni.
+ path('M167 0V-21L173 -39L177 -23H183V-34L188 -55L193 -34V-23H197L201 -37L206 -21V0Z',ink);
+ rect(187,-33,2,6,light);
+ block(225,19,44);block(229,15,49);rect(225,-44,2,35,'#c7985555');
+ // Näsinneula observation tower with an antenna and illuminated viewing decks.
+ ctx.save();ctx.translate(290,0);
+ path('M-3 0L-1.5 -77H1.5L3 0Z',ink);
+ rect(-.55,-111,1.1,37,ink);dot(0,-111,1,'#ffbb44');
+ rect(-1.4,-93,2.8,13,ink);
+ path('M-6 -83H6L10 -78V-71L3 -66H-3L-10 -71V-78Z',ink);
+ for(const y of [-78,-74])rect(-9,y,18,1,light);
+ for(let a=-8;a<=8;a+=4)rect(a,-79,.6,7,ink);
+ rect(-5,-63,10,2,ink);ctx.restore();
+ for(let a=0;a<360;a+=13)block(a,14,6+rand()*8);
+ // Arch bridge and broken reflections on the lake.
+ rect(0,0,360,46,'#06070a');
+ for(let i=0;i<3;i++){
+  const a=98+i*25;
+  path(`M${a} 1v-10h25V1h-2q-10 -15 -21 0Z`,'#463129');
+  rect(a,-10,25,1,light);
+ }
+ // Reflect the actual shoreline in rippled strips at both preview and export scales.
+ const scale=ctx.canvas.width/360;
+ for(let row=0;row<64;row++){
+  const y=row*.625,shift=(rand()-.5)*(2+y*.38);
+  ctx.globalAlpha=(1-y/40)*(.23+rand()*.42);
+  ctx.drawImage(ctx.canvas,0,(horizon-1-y*2)*scale,360*scale,scale,shift,y,360,.68);
+ }
+ for(let i=0;i<240;i++){
+  const y=rand()*35;
+  ctx.globalAlpha=(1-y/35)*rand()*.52;
+  rect(rand()*360,y,1+rand()*6,.35+rand()*.4,'#acc8ed88');
+ }
+ ctx.globalAlpha=1;
+ const fade=ctx.createLinearGradient(0,4,0,44);
+ fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');rect(0,4,360,42,fade);
+ if(wet)for(let i=0;i<55*strength;i++){
+  const a=rand()*360,b=-95+rand()*107;
+  if(kind==='snow')dot(a,b,rand()*.95,'#ffffffaa');
+  else path(`M${a} ${b}l-1.5 5h.5Z`,'#e3efff52');
+ }
+ ctx.restore();
+}

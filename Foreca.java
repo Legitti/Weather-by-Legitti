@@ -62,7 +62,7 @@ final class Foreca {
         c.put("pressure_msl",n.opt("pressure"));
         c.put("relative_humidity_2m",percent(n,"relHumidity"));
         c.put("cloud_cover",percent(n,"cloudiness"));
-        for(String k:new String[]{"time","temperature_2m","apparent_temperature","is_day","weather_code","wind_speed_10m","wind_direction_10m","wind_gusts_10m","pressure_msl","cloud_cover","relative_humidity_2m","precipitation_probability"})h.put(k,new JSONArray());
+        for(String k:new String[]{"time","temperature_2m","apparent_temperature","is_day","weather_code","wind_speed_10m","wind_direction_10m","wind_gusts_10m","pressure_msl","cloud_cover","relative_humidity_2m","precipitation_probability","precipitation"})h.put(k,new JSONArray());
         for(int i=0;i<hours.length();i++){
             JSONObject o=hours.getJSONObject(i);
             String t=o.getString("time").substring(0,16);
@@ -79,6 +79,7 @@ final class Foreca {
             h.getJSONArray("cloud_cover").put(percent(o,"cloudiness"));
             h.getJSONArray("relative_humidity_2m").put(percent(o,"relHumidity"));
             h.getJSONArray("precipitation_probability").put(percent(o,"precipProb"));
+            h.getJSONArray("precipitation").put(o.isNull("precipAccum")?JSONObject.NULL:o.opt("precipAccum"));
         }
         for(String k:new String[]{"time","temperature_2m_min","temperature_2m_max","weather_code","precipitation_probability_max","sunrise","sunset","uv_index_max"})d.put(k,new JSONArray());
         for(int i=0;i<7;i++){

@@ -48,16 +48,16 @@
   }
   return artwork.get(key);
  }
- const styles=['Classic','Black','Eclipse','Alpine'];
- function paintCard(ctx,s,main,height){
+ const styles=['Dynamic','Skyline','Black','Eclipse'];
+ function paintCard(ctx,s,main,height,thumbnail=false){
   // The same renderer supplies thumbnails, the full preview and the exported PNG.
   ctx.beginPath();
   const radius=s.style==='Black'?12:22;
   if(ctx.roundRect)ctx.roundRect(.5,.5,359,height-1,radius);else ctx.rect(.5,.5,359,height-1);
   ctx.clip();
-  ctx.fillStyle=s.style==='Classic'?'#050506':'#000';
+  ctx.fillStyle=s.style==='Dynamic'?'#050506':'#000';
   ctx.fillRect(0,0,360,height);
-  if(s.style==='Classic'){
+  if(s.style==='Dynamic'){
    if(main)ctx.drawImage(s.scene,0,0,360,270);
    const haze=ctx.createLinearGradient(0,0,0,main?248:135);
    haze.addColorStop(0,'#00000099');haze.addColorStop(.52,'#00000033');haze.addColorStop(1,'#050506');
@@ -95,25 +95,7 @@
    fade.addColorStop(.66,'#0000');fade.addColorStop(1,'#000');
    ctx.fillStyle=fade;ctx.fillRect(0,0,360,height);
   }else{
-   const horizon=main?203:80;
-   const sky=ctx.createLinearGradient(0,0,0,horizon);
-   sky.addColorStop(0,'#080810');sky.addColorStop(.5,'#26212b');sky.addColorStop(1,'#bc7424');
-   ctx.fillStyle=sky;ctx.fillRect(0,0,360,horizon);
-   ctx.fillStyle='#fff9';
-   for(let i=1;i<=53;i++){
-    ctx.beginPath();ctx.arc(i*137%360,(i*i*13%97)*horizon/149,.3+i%4*.13,0,Math.PI*2);ctx.fill();
-   }
-   for(const [layer,color] of ['#493734','#261e21','#100f14','#000'].entries()){
-    ctx.beginPath();ctx.moveTo(0,horizon);
-    for(let x=0;x<=360;x+=3){
-     const peak=Math.abs(Math.sin(x*.021+layer*4))+Math.sin(x*.057+layer)*.19+Math.cos(x*3)*.035;
-     ctx.lineTo(x,horizon*(.83+layer*.065-peak*(.27-layer*.048)));
-    }
-    ctx.lineTo(360,horizon);ctx.fillStyle=color;ctx.fill();
-   }
-   const shade=ctx.createLinearGradient(0,0,330,0);
-   shade.addColorStop(0,'#000a');shade.addColorStop(1,'#0001');
-   ctx.fillStyle=shade;ctx.fillRect(0,0,360,horizon);
+   drawTampere(ctx,s.model,thumbnail?183:main?245:179);
   }
   ctx.restore();
   ctx.beginPath();
@@ -130,9 +112,9 @@
    const sample=document.createElement('canvas');
    sample.width=360;sample.height=218;sample.setAttribute('aria-hidden','true');
    const ctx=sample.getContext('2d');
-   paintCard(ctx,{style,scene:session.scene},true,218);
-   ctx.fillStyle='#fff';ctx.font='700 75px sans-serif';ctx.fillText(deg(session.model.temp),30,136,157);
-   ctx.fillStyle=gold;ctx.fillRect(33,161,80,7);
+   paintCard(ctx,{style,scene:session.scene,model:session.model},true,218,true);
+   ctx.fillStyle='#fff';ctx.font='700 75px sans-serif';ctx.fillText(deg(session.model.temp),30,style==='Skyline'?88:136,157);
+   ctx.fillStyle=gold;ctx.fillRect(33,style==='Skyline'?104:161,80,7);
    button.prepend(sample);
    return button;
   }));
@@ -204,14 +186,15 @@
   const hero=main?(fields.length?149:151)+rows.length*36:0;
   const strip=hours.length?42+Math.ceil(hours.length/6)*93:0;
   const week=days.length?44+days.length*43:0;
-  const height=72+hero+strip+week+44;
-  return {rows,hero,strip,week,height};
+  const panorama=s.style==='Skyline'?(main?75:146):0;
+  const height=72+panorama+hero+strip+week+44;
+  return {rows,hero,strip,week,height,panorama};
  }
  function picture(s,hours,days,main,name,showSource){
   const {model}=s;
   const showWeeklyDates=$('#includeWeeklyDates').checked;
   const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
-  const {rows,hero,strip,week,height}=s.layout;
+  const {rows,hero,strip,week,height,panorama}=s.layout;
   const canvas=document.createElement('canvas');
   canvas.width=1080;canvas.height=height*3;
   const ctx=canvas.getContext('2d');
@@ -259,9 +242,9 @@
   const stamp=selectedHour?model.time.slice(0,10):s.data.days[0].date;
   const clock=selectedHour?time(model.time):'';
   const dayName=weekday(stamp,'long');
-  const unit='°'+(f?'F':'C');
+  const suffix=$('#includeUnit').checked?(f?'F':'C'):'';
+  const unit=suffix?'°'+suffix:'';
   // Reserve the right edge for the calendar so switching days keeps it aligned.
-  const showUnit=!main&&!showSource;
   const baseline=name||local?37:46;
   const date=fullDate(stamp);
   const face=size=>'700 '+size+'px Comfortaa, sans-serif';
@@ -276,7 +259,7 @@
   }
   const cy=baseline-9;
   let right=337;
-  if(showUnit){
+  if(unit&&!main&&!showSource){
    text(unit,right,cy+5,13,muted,'right',26,700);
    right-=32;
   }
@@ -341,13 +324,14 @@
    }
    text(title,40,60,14,'#dedede','left',width,700);
   }
-  let y=72;
+  let y=72+panorama;
   if(main){
-   text(deg(model.temp)+(f?'F':'C'),20,155,60,white,'left',182,500);
-   mark(model.sky,271,131,144);
-   text(tr(model.sky[0]),23,197,19,white,'left',310,700);
+   text(deg(model.temp)+(model.temp!=null?suffix:''),20,panorama?130:155,panorama?52:60,white,'left',182,500);
+   if(panorama)mark(model.sky,227,111,85);
+   else mark(model.sky,271,131,144);
+   text(tr(model.sky[0]),23,panorama?159:197,panorama?16:19,white,'left',panorama?234:310,700);
    rows.forEach((row,index)=>{
-    const top=223+index*36;
+    const top=223+panorama+index*36;
     let x=23;
     for(const {label,value,width,symbols,offset} of row){
      text(label,x,top,10,muted,'left',width-9);
@@ -436,7 +420,7 @@
   const left=start+21;
   text('Weather',left,y+24,12,'#FFFFFF','left',166,700);
   text('by Legitti',left+weatherWidth,y+24,12,gold,'left',166,700);
-  if(showSource)text(s.source+(main?'':'  ·  '+unit),337,y+24,10,muted,'right',140);
+  if(showSource)text(s.source+(!main&&unit?'  ·  '+unit:''),337,y+24,10,muted,'right',140);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
    if(!blob)return reject(Error('PNG'));
    const reader=new FileReader();
@@ -567,8 +551,8 @@
   }
  };
  const shareLabels={
-  Date:"Today's Date",WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
-  Source:'Weather Provider',Icons:'Gold Detail Icons'
+  Unit:'Show °C or °F',Date:'Show Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
+  Source:'Weather Provider',Icons:'Show Icons'
  };
  const shareOptions=Object.keys(shareLabels);
  // Preserve the old shared date preference once, then save each switch separately.
@@ -631,8 +615,9 @@
   ]);
   let saved={};
   try{saved=JSON.parse(store.shareLayout||'{}')||{}}catch{}
+  if(saved.style==='Alpine')saved.style='Skyline';
   const selected=[...document.querySelectorAll('.deck .row')].findIndex(b=>b.getAttribute('aria-expanded')==='true');
-  session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Classic',selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
+  session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Dynamic',selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
    hours:saved.hours===24?12:[6,12].includes(saved.hours)?saved.hours:0,start:previewIndex<0?data.start:previewIndex,days:new Set(Array.isArray(saved.days)?saved.days.filter(i=>data.days[i]):selected<0?[]:[selected])};
   styleChoices();
   $('#localTimeRow').hidden=!session.local;
