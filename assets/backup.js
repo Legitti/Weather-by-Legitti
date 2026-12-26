@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const pick=(en,fi)=>lang==='fi'?fi:en;
- const card=$('#backupCard details'),status=$('#backupStatus'),review=$('#backupReview');
+ const card=$('#backupCard details'),review=$('#backupReview');
  const places=$('#restorePlaces'),prefs=$('#restorePrefs'),apply=$('#applyBackup');
  const format='Weather by Legitti',covers=['Dynamic','Skyline','Black','Eclipse'];
  const choices={
@@ -75,7 +75,7 @@
  const names=ids=>ids.map(id=>sources[id][0]).join(' · ');
  function busy(on){
   exportBtn.disabled=importBtn.disabled=include.disabled=on;
-  if(on)status.textContent=pick('Working…','Käsitellään…');
+  if(on)feedback('backup',pick('Working…','Käsitellään…'),'busy');
  }
  function keyUI(){
   const keys=present();
@@ -96,12 +96,12 @@
   exportBtn.innerHTML=locked?pick('Unlock','Avaa'):icon('low',14)+pick('Export','Vie');
   importBtn.innerHTML=locked?pick('Cancel','Peruuta'):icon('high',14)+pick('Import','Tuo');
  }
- include.onchange=()=>{pass.value=confirm.value='';status.textContent='';keyUI()};
+ include.onchange=()=>{pass.value=confirm.value='';dismissNotice('backup');keyUI()};
  function reset(){
   if(ticket)Solis.finishKeys(ticket,false);
   ticket=locked=pass.value=confirm.value='';providers=[];
   include.checked=restore.checked=false;
-  pending=null;review.hidden=true;$('#backupButtons').hidden=false;status.textContent='';
+  pending=null;review.hidden=true;$('#backupButtons').hidden=false;dismissNotice('backup');
   busy(false);keyUI();
  }
  card.addEventListener('toggle',()=>{if(!card.open)reset()});
@@ -123,13 +123,13 @@
   $('#cancelBackup').textContent=pick('Cancel','Peruuta');
   apply.textContent=pick('Restore','Palauta');
  };
- function error(){status.textContent=pick('Could not process this file. Check the file and try again.','Tiedoston käsittely epäonnistui. Tarkista tiedosto ja yritä uudelleen.')}
+ function error(){feedback('backup',pick('Could not process this file. Check the file and try again.','Tiedoston käsittely epäonnistui. Tarkista tiedosto ja yritä uudelleen.'),'error')}
  exportBtn.onclick=()=>{
-  status.textContent='';
+  dismissNotice('backup');
   try{
    if(!locked&&!include.checked){Solis.exportBackup(JSON.stringify(snapshot(),null,2));return}
    if(pass.value.length<12||(!locked&&pass.value!==confirm.value)){
-    status.textContent=pick('Enter at least 12 characters and check your password.','Anna vähintään 12 merkkiä ja tarkista salasana.');
+    feedback('backup',pick('Enter at least 12 characters and check your password.','Anna vähintään 12 merkkiä ja tarkista salasana.'),'error');
     return;
    }
    busy(true);
@@ -145,15 +145,15 @@
  places.onchange=prefs.onchange=restore.onchange=warn;
  window.backupResult=(state,encoded)=>{
   if(state==='cancel'){reset();return}
-  if($('#panel').hidden||$('#options').hidden)openPanel(true);
+  if($('#panel').hidden||$('#options').hidden)openPanel('Settings');
   card.open=true;
   if(state==='locked'){
    busy(false);keyUI();
-   status.textContent=pick('Incorrect password or damaged backup.','Väärä salasana tai vioittunut varmuuskopio.');
+   feedback('backup',pick('Incorrect password or damaged backup.','Väärä salasana tai vioittunut varmuuskopio.'),'error');
    return;
   }
   reset();
-  if(state==='saved')status.textContent=pick('Backup saved.','Varmuuskopio tallennettu.');
+  if(state==='saved')feedback('backup',pick('Backup saved.','Varmuuskopio tallennettu.'),'done');
   else if(state==='loaded'||state==='unlocked'){
    try{
     const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
@@ -173,7 +173,7 @@
      $('#keysText').textContent=pick('API Keys','API-avaimet')+' · '+names(providers);
      places.checked=prefs.checked=true;
      restore.checked=!!ticket;
-     warn();keyUI();review.hidden=false;$('#backupButtons').hidden=true;
+     warn();keyUI();feedback('backup',pick('Backup ready to review.','Varmuuskopio valmis tarkistettavaksi.'));review.hidden=false;$('#backupButtons').hidden=true;
     }
    }catch(e){reset();error()}
   }else error();
@@ -203,11 +203,12 @@
   }catch(e){
    for(const [k,v] of [...previous].reverse())if(v===null)store.removeItem(k);else store.setItem(k,v);
    if(changed){Solis.setWidgetMinutes(oldWidget.minutes);Solis.saveWidgetStyle(JSON.stringify(oldWidget.style))}
-   status.textContent=pick('Restore failed. Check your storage and try again.','Palautus epäonnistui. Tarkista tallennustila ja yritä uudelleen.');
+   feedback('backup',pick('Restore failed. Check your storage and try again.','Palautus epäonnistui. Tarkista tallennustila ja yritä uudelleen.'),'error');
    return;
   }
   ++seq;
   apply.disabled=true;
+  sessionStorage.setItem('backupRestored','1');
   window.location.reload();
  };
  if(window.pendingBackup)window.backupResult(...window.pendingBackup);

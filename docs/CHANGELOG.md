@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.80](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.80)
+
+- Tap the **edit icon** between Share and Settings to open **Appearance**. Preview the home cover, choose a font, show weekly dates and rearrange the readings below the temperature.
+- **Pull down to refresh** at the top of the forecast. Release when the gold ring fills. The indicator stays the same width as you pull, and the forecast glides back into place. The edit icon replaces the old refresh button.
+- **Floating notifications** confirm when a backup is saved, ready to review or restored. Sharing, widget changes and update checks use the same style. Longer errors wrap and stay visible longer.
+
 ## [v2.78](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.78)
 
 - **Pull to refresh** at the top of the forecast. Release when the gold ring fills to fetch the latest weather, or release early to cancel. You can still use the refresh button.

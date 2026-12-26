@@ -3,7 +3,7 @@
  const editor=$('#editor'),sample=$('#widgetSample'),controls=$('#widgetControls');
  const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,accentIcons:false,wind:false};
  window.widgetDefaults=Object.freeze({...defaults});
- let draft,confirmation,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow,compactTomorrow;
+ let draft,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow,compactTomorrow;
  // Read native preferences and compute the outlook once, outside the normal tap path.
  function prepare(){
   if(!savedStyle){
@@ -140,7 +140,7 @@
   if(source==='accu')sample.querySelector('.extra').insertAdjacentHTML('beforeend',
    '<a href="https://www.accuweather.com/"><img width="74" src="accuweather.png" alt="AccuWeather"></a>');
   fitSample();
-  $('#editorError').textContent='';
+  dismissNotice('widget');
  }
  function updateDropdown(){
   const menu=$('#widgetDetail');
@@ -222,13 +222,10 @@
  $('#saveWidget').onclick=()=>{
   try{
    if(!window.Solis?.saveWidgetStyle?.(JSON.stringify(draft)))throw Error();
-  }catch(e){$('#editorError').textContent=tr('Could not save widget settings.');return}
+  }catch(e){feedback('widget',tr('Could not save widget settings.'),'error');return}
   savedStyle={...draft};
   close();
-  const button=$('#editWidget');
-  clearTimeout(confirmation);
-  button.textContent=tr('Widget updated');
-  confirmation=setTimeout(labelWidgetButton,1500);
+  feedback('widget',tr('Widget updated'));
  };
  $('#editWidget').onclick=()=>{
   if($('#panel').classList.contains('closing'))return;

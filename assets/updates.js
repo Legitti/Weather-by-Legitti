@@ -13,7 +13,8 @@
   for(const a of downloads)a.setAttribute('aria-disabled',String(installing));
   check.disabled=installing||checking;
   const label=percent?tr('Downloading…')+' '+state+'%':tr(progressLabels[state]||'');
-  for(const el of document.querySelectorAll('.installState'))el.textContent=label;
+  const kind=installing?'busy':state==='done'?'done':state==='cancel'?'info':'error';
+  feedback('install',label,kind);
  };
  for(const a of downloads)a.onclick=e=>{
   if(!window.Solis?.installUpdate)return;
@@ -22,7 +23,7 @@
   updateProgress('start');
   try{if(!Solis.installUpdate(a.href))updateProgress('error')}catch{updateProgress('error')}
  };
- let message='',checking=false,lastFocus,resetTimer;
+ let checking=false,lastFocus;
  function setDownload(tag,url){
   const prefix='https://github.com/Legitti/Weather-by-Legitti/releases/download/'+tag+'/';
   const valid=typeof url==='string'&&url.startsWith(prefix)&&/^[A-Za-z0-9][A-Za-z0-9._-]*[.]apk$/.test(url.slice(prefix.length));
@@ -41,8 +42,7 @@
   $('#updates h2').textContent=tr('Check Updates');
   check.classList.toggle('checking',checking);
   check.setAttribute('aria-busy',String(checking));
-  check.classList.toggle('result',!!message);
-  check.innerHTML=(message?'':icon('refresh',17))+'<span>'+tr(checking?'Checking…':message||'Check Now')+'</span>';
+  check.innerHTML=icon('refresh',17)+'<span>'+tr(checking?'Checking…':'Check Now')+'</span>';
   helpText.textContent=tr(help);
   for(const a of downloads)a.innerHTML=icon('low',15)+tr(window.Solis?.installUpdate?'Install Update':'Download APK');
   notesRow(patch,tr('Patch Notes'),'v'+appVersion);
@@ -59,8 +59,8 @@
  link.onclick=dismiss;
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
-  en:['Pull down at the top of the forecast and release when the gold ring fills to refresh the weather.','Look for the document icon to read patch notes and the history icon to back up or restore your settings.'],
-  fi:['Vedä ennustetta alaspäin sivun yläreunassa ja vapauta, kun kultainen rengas täyttyy.','Julkaisutiedot tunnistat asiakirjakuvakkeesta ja varmuuskopioinnin historiakuvakkeesta.']
+  en:['Backup, sharing and other actions now use the same notifications as weather refreshes.','Tap the edit icon in the header to change the cover, font, weekly dates and home screen details. Pull down to refresh the forecast.','Pull to refresh now follows your finger more smoothly. The indicator stays the same width and the forecast eases back into place when you release.'],
+  fi:['Varmuuskopioinnin, jakamisen ja muiden toimintojen ilmoitukset näyttävät nyt samalta kuin sään päivitysilmoitukset.','Vaihda kansikuvaa, fonttia, viikkoennusteen päivämääriä ja aloitusnäytön tietoja yläpalkin muokkauskuvakkeesta. Päivitä ennuste vetämällä alaspäin.','Ennuste seuraa nyt sormeasi pehmeämmin. Päivitysilmaisimen leveys pysyy samana ja ennuste liukuu takaisin paikalleen, kun nostat sormen.']
  };
  let offer=null,viewingUpdate=false;
  function extractNotes(body){
@@ -126,8 +126,8 @@
    const elapsed=Date.now()-Number(store.releaseChecked||0);
    if(elapsed>=0&&elapsed<86400000)return;
   }
-  clearTimeout(resetTimer);
-  updateProgress('');checking=true;check.disabled=true;message='';updateLabels();
+  if(manual)feedback('check',tr('Checking…'),'busy');
+  updateProgress('');checking=true;check.disabled=true;updateLabels();
   try{
    const [r]=await Promise.all([fetch('release',{cache:'no-store'}),manual&&motionAllowed()?delay(240):null]);
    if(!r.ok)throw Error();
@@ -136,20 +136,16 @@
    const available=newer(tag);
    offer=available?{tag,notes}:null;
    setDownload(tag,available?apk:null);
-   if(manual&&!available)message='You’re up to date.';
+   if(manual)feedback('check',available?'':tr('You’re up to date.'));
    if(available&&!manual&&(!$('#panel').hidden||document.hidden))return;
    store.releaseChecked=Date.now();
    if(available&&prompt.hidden)show(true);
   }catch(e){
-   if(manual)message='Couldn’t check for updates.';
+   if(manual)feedback('check',tr('Couldn’t check for updates.'),'error');
    // Back off for an hour on network errors. Manual checks always bypass this.
    store.releaseChecked=Date.now()-23*3600000;
   }finally{
    checking=false;check.disabled=false;updateLabels();
-   if(message){
-    transition(check.querySelector('span'),[{opacity:0},{opacity:1}],120);
-    resetTimer=setTimeout(()=>{message='';updateLabels()},3000);
-   }
   }
  }
  check.onclick=()=>run(true);

@@ -314,7 +314,8 @@ function mainSummary(){
  $('#readingCount').textContent=selectedCount()+' / '+availableFields().length;
  const model=data&&previewModel();
  $('#readingPreview').innerHTML=model?mainReadings(model):'';
- if(model)for(const el of document.querySelectorAll('.coverScene span'))el.textContent=deg(model.temp)+(store.homeUnit==='on'&&model.temp!=null?(f?'F':'C'):'');
+ const temp=model?.temp??(f?68:20),condition=model?.sky||['Clear','part'];
+ $('#sampleWeather').innerHTML='<div>'+heroTemperature(temp)+'<small>'+tr(condition[0])+'</small></div>'+sky(condition,78);
 }
 function saveMain(){
  store.mainFields=[...selectedFields].join(',');
@@ -399,7 +400,7 @@ function locationClock(model=data,location=place,now=new Date()){
 }
 function tickLocationClock(){
  if(document.hidden||!data)return;
- if(!$('#panel').hidden&&!$('#options').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
+ if(!$('#panel').hidden&&!$('#appearanceBody').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
   mainControls();
  }
  const hero=$('.hero .pair');
@@ -584,7 +585,7 @@ const sources={
  noaa:['NOAA','US GFS model','Yhdysvaltain GFS-malli']
 };
 let source=Object.keys(sources).includes(store.source)?store.source:'auto';
-let pendingSource='',sourceFailed=false;
+let pendingSource='';
 function sourceName(id){return id==='fmi'&&lang==='fi'?'Ilmatieteenlaitos':sources[id][0]}
 let keyProvider='foreca';
 const hasKey=id=>id==='accu'?window.Solis?.hasAccuKey?.():window.Solis?.hasForecaKey?.();
@@ -614,15 +615,17 @@ async function selectSource(id,force=false){
  $('#apiKey').value='';
  if(id===source&&!force)return;
  pendingSource=id;
- sourceFailed=false;
+ feedback('source',tr('Updating ')+sourceName(id)+'…','busy');
  sourceControls();
  const previous=last;
  try{await load(place,false,false,id)}
  finally{
   pendingSource='';
-  sourceFailed=source!==id||(force&&last===previous);
+  const sourceFailed=source!==id||(force&&last===previous);
   sourceControls();
-  if(sourceFailed&&keyed)$('#sourceStatus').textContent=tr(id==='accu'?'Check your AccuWeather key, plan and connection.':'Check your Foreca key and connection.');
+  if(sourceFailed)feedback('source',tr(!keyed?'Source unavailable here. Kept your previous source.':
+   id==='accu'?'Check your AccuWeather key, plan and connection.':'Check your Foreca key and connection.'),'error');
+  else feedback('source',tr('Weather Source')+' · '+sourceName(source));
  }
 }
 function sourceControls(){
@@ -643,7 +646,6 @@ function sourceControls(){
  $('#sourceCard summary small').textContent=tr('Provider')+' · '+sourceName(source);
  const help={fmi:tr('Nordic forecasts with Open-Meteo data.'),accu:tr('12 hours · 5 days · 4 requests per refresh.'),foreca:tr('Personal API key')};
  $('#sourceHelp').textContent=help[source]||sources[source][lang==='fi'?2:1]+(source==='auto'||source==='accu'?'':' · Open-Meteo');
- $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sourceName(pendingSource)+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
  $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
   const button=document.createElement('button');
   button.dataset.source=id;
@@ -661,12 +663,12 @@ $('#keyForm').onsubmit=async e=>{
  const key=$('#apiKey').value.trim(),id=keyProvider;
  $('#apiKey').value='';
  if(!key||!putKey(id,key)){
-  $('#sourceStatus').textContent=tr('Invalid API key.');return;
+  feedback('source',tr('Invalid API key.'),'error');return;
  }
  await selectSource(id,true);
 };
 $('#removeKey').onclick=()=>{
- if(source===keyProvider||pendingSource){$('#sourceStatus').textContent=tr('Select another source before removing the key.');return}
+ if(source===keyProvider||pendingSource){feedback('source',tr('Select another source before removing the key.'),'error');return}
  if(putKey(keyProvider,'')){
   $('#forecaSetup').hidden=true;
   $('#apiKey').value='';
@@ -680,13 +682,31 @@ function cachedForecast(p){
 }
 let lastAttempt=0;
 const notice=$('#refreshNotice');
-let noticeTimer;
-function refreshNotice(message,done=false){
+// Only the action that owns the current notice may clear it.
+let noticeTimer,noticeOwner,noticeDuration;
+function dismissNotice(owner){
+ if(owner!==noticeOwner)return;
  clearTimeout(noticeTimer);
- notice.hidden=!message;
+ notice.hidden=true;
+ notice.querySelector('span').textContent='';
+ noticeOwner=null;
+}
+function timeNotice(){
+ clearTimeout(noticeTimer);
+ if(noticeDuration&&!notice.hidden&&!document.hidden)
+  noticeTimer=setTimeout(dismissNotice,noticeDuration,noticeOwner);
+}
+document.addEventListener('visibilitychange',timeNotice);
+function feedback(owner,message,kind='done'){
+ if(!message)return dismissNotice(owner);
+ const entering=notice.hidden||owner!==noticeOwner||kind!==notice.className;
+ noticeOwner=owner;
+ notice.className=kind;
  notice.querySelector('span').textContent=message;
- notice.classList.toggle('done',done);
- if(done)noticeTimer=setTimeout(()=>refreshNotice(''),1400);
+ notice.hidden=false;
+ if(entering)transition(notice,[{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translate(-50%,0)'}],150);
+ noticeDuration=kind==='busy'?0:kind==='error'?Math.max(4500,message.length*65):owner==='weather'?1400:2600;
+ timeNotice();
 }
 let loading=false;
 async function load(...args){
@@ -699,9 +719,9 @@ async function loadForecast(id,p,save=false,manual=false,requested=source,replac
  lastAttempt=Date.now();
  if(!await engine){statusMessage(()=>tr('Update Android System WebView and reopen Weather by Legitti to load forecasts.'));return}
  if(id!==seq)return;
- $('#refresh').classList.toggle('updating',manual);
  const notify=save;
- refreshNotice(notify?tr('Updating ')+displayName(p)+'…':'');
+ if(notify)feedback('weather',tr('Updating ')+displayName(p)+'…','busy');
+ else dismissNotice('weather');
  if(!data)statusMessage(()=>'');
  let cache=false,entry,model;
  try{
@@ -716,9 +736,11 @@ async function loadForecast(id,p,save=false,manual=false,requested=source,replac
  entry=cachedForecast(p);model=await parse(entry.raw);cache=true;
  }catch(e){
  if(id!==seq)return;
- $('#refresh').classList.remove('updating');
- refreshNotice('');
- statusMessage(()=>tr('Couldn’t update ')+displayName(p)+tr('. Check your connection and tap refresh or choose a city.'));return
+ const problem=()=>tr('Couldn’t update ')+displayName(p)+tr('. Check your connection and pull down to refresh or choose a city.');
+ dismissNotice('weather');
+ if(!data)statusMessage(problem);
+ else if(!pendingSource)feedback('weather',problem(),'error');
+ return
  }}
  if(id!==seq)return;
  if(!replaceAlias)p.alias=saved.find(item=>key(item)===key(p))?.alias??p.alias??'';
@@ -734,8 +756,8 @@ async function loadForecast(id,p,save=false,manual=false,requested=source,replac
  store.place=JSON.stringify(p);
  for(const k of Object.keys(store))if(k.startsWith('cache')&&k!=='cache'+key(p)&&!saved.some(v=>k==='cache'+key(v)))store.removeItem(k);
  try{store['cache'+key(p)]=JSON.stringify(entry)}catch(e){}
- $('#refresh').classList.remove('updating');
- refreshNotice(manual&&!cache?tr('Weather information updated'):'',true);
+ if(manual&&!cache)feedback('weather',tr('Weather information updated'));
+ else dismissNotice('weather');
  statusMessage(()=>cache?tr('Offline'):'');
  heading();
  if(save){draw();enter($('#forecast'))}
@@ -917,14 +939,16 @@ function editLocation(row,p){
 let timer;
 async function search(){
  const term=$('#query').value.trim(),box=$('#results'),id=++searchId;
- box.textContent='';if(term.length<2){if(term)box.textContent=tr('Enter at least two characters.');return}
- box.textContent=tr('Searching…');
+ box.textContent='';dismissNotice('search');
+ if(term.length<2){if(term)feedback('search',tr('Enter at least two characters.'),'info');return}
+ feedback('search',tr('Searching…'),'busy');
  try{
  const r=await fetch('search?name='+encodeURIComponent(term)+'&count=8&language='+lang);
  const items=(await r.json()).results||[];
  if(id!==searchId)return;
- rows(box,items,false);if(!items.length)box.textContent=tr('No matches. Try another spelling.');
- }catch(e){if(id===searchId)box.textContent=tr('Search unavailable. Try again.')}
+ dismissNotice('search');rows(box,items,false);
+ if(!items.length)feedback('search',tr('No matches. Try another spelling.'),'info');
+ }catch(e){if(id===searchId)feedback('search',tr('Search unavailable. Try again.'),'error')}
 }
 const motionAllowed=()=>store.motion!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function transition(el,frames,duration=150){
@@ -946,14 +970,18 @@ function collapseSettings(){
  }
  cancelHomeDrag();
 }
-function openPanel(settings,sharing=false){
+function openPanel(page){
+ const settings=page==='Settings',sharing=page==='Share Forecast',appearance=page==='Appearance';
+ $('#appearanceBody').hidden=!appearance;
  $('#shareBody').hidden=!sharing;
  $('#verticalThumb').classList.remove('active');
  const panel=$('#panel');
- $('#options').hidden=!settings;$('#locationsBody').hidden=settings||sharing;
- $('#panel strong').textContent=tr(sharing?'Share Forecast':settings?'Settings':'Locations');
+ $('#options').hidden=!settings;$('#locationsBody').hidden=page!=='Locations';
+ panel.dataset.page=page;
+ $('#panel strong').textContent=tr(page);
  panelLabels();
- if(settings){collapseSettings();$('#forecaSetup').hidden=true;$('#apiKey').value='';sourceFailed=false;refreshControls();window.prepareWidgetEditor?.()}
+ if(settings){collapseSettings();$('#forecaSetup').hidden=true;$('#apiKey').value='';refreshControls();window.prepareWidgetEditor?.()}
+ else if(appearance){appearanceControls();mainControls()}
  else if(!sharing){
   $('#query').value='';$('#results').textContent='';
   rows($('#saved'),saved,true);
@@ -979,6 +1007,7 @@ function closePanel(){
  if($('#renameForm')){rows($('#saved'),saved,true);return true}
  if($('#locate').disabled&&window.Solis)Solis.cancel();
  $('#locate').disabled=false;
+ dismissNotice('gps');dismissNotice('search');
  clearTimeout(timer);searchId++;$('#query').blur();
  $('#verticalThumb').classList.remove('active');
  const finish=()=>{
@@ -997,15 +1026,16 @@ function closePanel(){
 $('#query').oninput=()=>{clearTimeout(timer);searchId++;timer=setTimeout(search,350)};
 $('#locationsBody form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);search();$('#query').blur()};
 $('#find').innerHTML=icon('search');
+$('#appearance').innerHTML=icon('pen-to-square',19);
+$('#appearance').onclick=()=>openPanel('Appearance');
 $('#settings').innerHTML=icon('gear');
-$('#settings').onclick=()=>openPanel(true);
-$('#place').onclick=()=>openPanel(false);
+$('#settings').onclick=()=>openPanel('Settings');
+$('#place').onclick=()=>openPanel('Locations');
 $('#close').innerHTML=icon('close');
 $('#close').onclick=closePanel;
 function refreshCurrent(){
  if(!loading&&!pendingSource)return load(place,false,true);
 }
-$('#refresh').innerHTML=icon('refresh');$('#refresh').onclick=refreshCurrent;
 function updateClockButtons(){
  $('#clock24').setAttribute('aria-pressed',!use12Hour);
  $('#clock12').setAttribute('aria-pressed',use12Hour);
@@ -1054,26 +1084,29 @@ $('#larger').onclick=()=>applyTextSize(textSize+5);
 $('#smaller').onclick=()=>applyTextSize(textSize-5);
 $('#normalSize').onclick=()=>applyTextSize(100);
 applyTextSize(textSize);
+function previewCover(name,animate=false){
+ const scene=$('#sampleSky');
+ scene.style.backgroundImage=name==='Black'?'none':'url(cover-'+name+'.webp)';
+ if(animate)transition(scene,[{opacity:.3},{opacity:1}],180);
+}
 function appearanceControls(){
  const cover=store.cover||'Dynamic';
- $('#appearanceTitle').textContent=tr('Appearance');
+ previewCover(cover);
  $('#coverTitle').textContent=tr('Home Cover');
- $('#appearanceCard small').textContent=tr('Home Cover')+' · '+tr(cover);
  $('#weeklyLabel').textContent=tr('Show Weekly Dates');
  $('#weeklyDates').checked=store.weeklyDates==='on';
  $('#coverChoices').replaceChildren(...['Dynamic','Skyline','Black','Eclipse'].map(name=>{
   const b=document.createElement('button');
-  const model=data?previewModel():null;
   b.dataset.cover=name;
   b.innerHTML='<span class="coverScene" aria-hidden="true">'+
-   (name==='Black'?'':'<img alt="" src="cover-'+name+'.webp">')+
-   '<span>'+deg(model?.temp??(f?68:20))+'</span>'+sky(model?.sky||['Clear','part'],40)+'</span>'+
+   (name==='Black'?'':'<img alt="" src="cover-'+name+'.webp">')+'</span>'+
    '<span class="coverName">'+tr(name)+'</span>';
   b.setAttribute('aria-pressed',name===cover);
   b.onclick=()=>{
+   if(b.getAttribute('aria-pressed')==='true')return;
    store.cover=name;
    for(const el of b.parentNode.children)el.setAttribute('aria-pressed',el===b);
-   $('#appearanceCard small').textContent=tr('Home Cover')+' · '+tr(name);
+   previewCover(name,true);
    if(data)landscape(previewModel());
   };
   return b;
@@ -1085,14 +1118,12 @@ $('#weeklyDates').onchange=e=>{
 };
 function refreshControls(){
  window.backupLabels?.();
- appearanceControls();
  $('#accessTitle').textContent=tr('Accessibility');
  $('#sizeLabel span').textContent=tr('Text Size');
  $('#normalSize').textContent=tr('Default Size')+' · 100%';
  $('#smaller').setAttribute('aria-label',tr('Decrease text size'));
  $('#larger').setAttribute('aria-label',tr('Increase text size'));
  applyTextSize(textSize);
- mainControls();
  sourceControls();
  $('#autoTitle').textContent=tr('Refresh Intervals');
  $('#appTitle').textContent=tr('App');
@@ -1101,12 +1132,12 @@ function refreshControls(){
  $('#motionHelp').textContent=tr('Motion also follows your device’s reduced motion setting.');
  $('#motion').checked=store.motion!=='off';
  $('#rateHelp').textContent=tr('The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.');
- $('#rateError').textContent='';
+ dismissNotice('rate');
  showInterval($('#appRate'),appMinutes);
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['appearanceCard','calendar'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','clock-rotate-left']]){
+for(const [id,symbol] of [['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','clock-rotate-left']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
@@ -1116,7 +1147,6 @@ for(const [id,symbol] of [['appearanceCard','calendar'],['accessCard','gear'],['
   for(const other of document.querySelectorAll('#settingsList details[open]')){
    if(other!==details&&!other.contains(details)&&!details.contains(other)&&!other.closing)animateFold(other,false);
   }
-  if(id==='appearanceCard')cancelHomeDrag();
   animateFold(details,opening);
  });
 }
@@ -1163,12 +1193,12 @@ function dismissRates(restore=true){
 function saveInterval(minutes){
  const button=rateTrigger;
  dismissRates();
- $('#rateError').textContent='';
+ dismissNotice('rate');
  if(button.id==='appRate'){
   appMinutes=minutes;
   store.appMinutes=minutes;
  }else if(!window.Solis?.setWidgetMinutes?.(minutes)){
-  $('#rateError').textContent=tr('Could not save this interval. Try again.');
+  feedback('rate',tr('Could not save this interval. Try again.'),'error');
   return;
  }
  showInterval(button,minutes);
@@ -1315,14 +1345,14 @@ $('#systemfont').onclick=()=>changeFont('systemfont');
 $('#comfort').onclick=()=>changeFont('comfort');
 $('#locate').onclick=()=>{
  $('#locate').disabled=true;
- $('#locinfo').textContent=tr('Finding your location…');
+ feedback('gps',tr('Finding your location…'),'busy');
  if(window.Solis)Solis.locate();else locationResult('unavailable');
 };
 function locationResult(lat,lon){
  if($('#panel').hidden||!$('#locate').disabled)return;
  $('#locate').disabled=false;
  if(!Number.isFinite(lat)||!Number.isFinite(lon)){
-  $('#locinfo').textContent=tr(lat==='denied'?'Location permission denied. Allow it in Android settings or search for a city.':'Location unavailable. Turn on location services or search for a city.');
+  feedback('gps',tr(lat==='denied'?'Location permission denied. Allow it in Android settings or search for a city.':'Location unavailable. Turn on location services or search for a city.'),'error');
   return;
  }
  const next={device:true,latitude:lat,longitude:lon};
@@ -1343,6 +1373,10 @@ async function boot(){
  if(motionAllowed())await Promise.all([ready,delay(180),Promise.race([weather,delay(850)])]);
  document.body.classList.remove('booting');
  transition($('main'),[{opacity:0},{opacity:1}],200);
+ if(sessionStorage.getItem('backupRestored')){
+  sessionStorage.removeItem('backupRestored');
+  feedback('backup',lang==='fi'?'Varmuuskopio palautettu.':'Backup restored.');
+ }
 }
 boot().catch(()=>document.body.classList.remove('booting'));
 
@@ -1407,25 +1441,45 @@ surface.addEventListener('touchend',event=>{
  const threshold=88;
  let gesture=null,busy=false;
  const atTop=()=>scrollY<=0&&$('#panel').hidden&&$('#releasePrompt').hidden&&!document.hidden;
- function paint(distance,phase){
+ const readings=[$('#status'),$('#forecast'),$('main > footer')];
+ let frame=0,lastFrame=0,target=0,distance=0;
+ function phase(next){
+  if(pill.dataset.phase===next)return;
+  const previous=pill.dataset.phase;
+  pill.dataset.phase=next;
+  label.textContent=tr(next==='busy'?'Refreshing…':next==='ready'?'Release to refresh':'Pull to refresh');
+  if(previous)transition(label,[{opacity:.45},{opacity:1}],130);
+ }
+ function position(offset){
+  for(const el of readings)el.style.transform=offset?'translateY('+offset+'px)':'';
+ }
+ function paint(progress){
+  pill.style.setProperty('--progress',progress);
+  ring.style.strokeDashoffset=100*(1-progress);
+ }
+ function follow(now){
+  // Time-based smoothing gives 60 Hz and 120 Hz displays the same response.
+  const dt=Math.max(1,now-lastFrame);
+  lastFrame=now;
+  distance+=(target-distance)*(1-Math.exp(-dt/24));
+  if(Math.abs(target-distance)<.1)distance=target;
   const progress=Math.min(1,distance/threshold);
-  const motion=motionAllowed();
-  const offset=motion?Math.round(54*progress+16*(1-Math.exp(-Math.max(0,distance-threshold)/60))):54;
-  surface.classList.toggle('pulling',phase!=='busy');
-  surface.classList.add('pullVisible');
-  surface.style.setProperty('--pull-offset',offset+'px');
-  pill.style.setProperty('--progress',motion?progress:1);
-  ring.style.strokeDashoffset=100-100*progress;
-  if(pill.dataset.phase!==phase){
-   pill.dataset.phase=phase;
-   label.textContent=tr(phase==='busy'?'Refreshing…':phase==='ready'?'Release to refresh':'Pull to refresh');
-  }
+  // Match the slopes on both sides of the release point, then resist overpull.
+  const extra=Math.max(0,distance-threshold);
+  position(54*progress+18*(1-Math.exp(-extra*3/threshold)));
+  paint(progress);
+  frame=distance===target?0:requestAnimationFrame(follow);
+ }
+ function stopTracking(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  gesture=null;
+  surface.classList.remove('pulling');
  }
  function clear(){
-  gesture=null;
-  surface.classList.remove('pulling','pullVisible');
-  surface.style.removeProperty('--pull-offset');
-  pill.style.removeProperty('--progress');
+  stopTracking();
+  surface.classList.remove('pullVisible');
+  position(0);
   pill.dataset.phase='';
  }
  surface.addEventListener('touchstart',e=>{
@@ -1444,17 +1498,31 @@ surface.addEventListener('touchend',event=>{
    if(dy<=1.35*dx){gesture=null;return}
    gesture.locked=true;
    swipe=null;
+   gesture.motion=motionAllowed();
+   distance=0;
+   lastFrame=performance.now();
+   label.dataset.longest=tr('Release to refresh');
+   paint(gesture.motion?0:1);
+   surface.classList.add('pulling','pullVisible');
   }
   e.preventDefault();
+  target=Math.max(0,dy);
   gesture.ready=dy>=threshold;
-  paint(Math.max(0,dy),gesture.ready?'ready':'pull');
+  phase(gesture.ready?'ready':'pull');
+  if(!gesture.motion){
+   position(54);
+   ring.style.strokeDashoffset=100*(1-Math.min(1,target/threshold));
+  }else if(!frame)frame=requestAnimationFrame(follow);
  },{passive:false});
  surface.addEventListener('touchend',async e=>{
   if(!gesture?.locked){gesture=null;return}
   if(e.cancelable)e.preventDefault();
   if(!gesture.ready||e.touches.length||loading||!atTop())return clear();
-  gesture=null;busy=true;
-  paint(threshold,'busy');
+  stopTracking();
+  busy=true;
+  phase('busy');
+  position(54);
+  paint(1);
   try{await refreshCurrent()}finally{busy=false;clear()}
  },{passive:false});
  surface.addEventListener('touchcancel',()=>{if(gesture)clear()});

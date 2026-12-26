@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.78](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.78/Weather-by-Legitti-2.78.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.78)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.80](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.80/Weather-by-Legitti-2.80.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.80)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,17 +12,17 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.78
+## New in v2.80
 
-- **Pull to refresh** at the top of the forecast. Release when the gold ring fills to fetch the latest weather, or release early to cancel. You can still use the refresh button.
-- **Settings → Check Updates → Patch Notes** now shows a document icon and the installed version. When an update is available, **What’s New** opens its notes separately.
-- Look for the new history icon beside **Backup & Restore**.
+- Tap the **edit icon** between Share and Settings to open **Appearance**. Preview the home cover, choose a font, show weekly dates and rearrange the readings below the temperature.
+- **Pull down to refresh** at the top of the forecast. Release when the gold ring fills. The indicator stays the same width as you pull, and the forecast glides back into place. The edit icon replaces the old refresh button.
+- **Floating notifications** confirm when a backup is saved, ready to review or restored. Sharing, widget changes and update checks use the same style. Longer errors wrap and stay visible longer.
 
-<img src="docs/images/refresh-278.png" width="230" alt="Pull down until the gold ring fills"> <img src="docs/images/settings-278.png" width="230" alt="Settings with the installed version beside Patch Notes"> <img src="docs/images/patch-278.png" width="230" alt="Patch notes for v2.78">
+<img src="docs/images/refresh-280.png" width="230" alt="Pull to refresh and the new edit icon"> <img src="docs/images/appearance-280.png" width="230" alt="Appearance with a live home cover preview"> <img src="docs/images/backup-280.png" width="230" alt="Backup saved notification">
 
 ## Features
 
-- Turn off **Settings → Appearance → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
+- Turn off **Appearance → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
 - Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
@@ -74,7 +74,11 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 
 ## Suomeksi
 
-Päivitä sää vetämällä ennustenäkymän yläreunasta alaspäin. Vapauta, kun kultainen rengas täyttyy. Jos vapautat aiemmin, päivitys peruuntuu.
+Avaa **Ulkoasu** napauttamalla yläpalkin muokkauskuvaketta. Voit esikatsella kansikuvaa, vaihtaa fonttia, näyttää viikkoennusteen päivämäärät ja järjestää lämpötilan alla näkyvät tiedot.
+
+Päivitä sää vetämällä ennustenäkymän yläreunasta alaspäin. Vapauta, kun kultainen rengas täyttyy. Ennuste seuraa sormeasi pehmeämmin ja liukuu takaisin paikalleen.
+
+Näet näytön alareunassa ilmoituksen, kun varmuuskopio on tallennettu, valmis tarkistettavaksi tai palautettu. Myös jakaminen, pienoisohjelman muutokset ja päivitysten tarkistus käyttävät samoja ilmoituksia.
 
 Kohdassa **Asetukset → Tarkista päivitykset → Julkaisutiedot** näkyy nyt asennetun version numero. Kun päivitys on saatavilla, voit lukea uuden version tiedot erikseen. Tunnistat **Varmuuskopiointi ja palautus** -valikon uudesta historiakuvakkeesta.
 
@@ -84,7 +88,7 @@ Kun piilotat viikonpäivän jaettavasta ennustekuvasta, sijainnin nimi näkyy ot
 
 Sovelluksen kuvake on nyt Weather by Legitti -linkin yläpuolella. Tuntiennusteen sininen aalto kuvaa vesisateen, valkoinen lumisateen ja vaaleansininen rännän todennäköisyyttä. Kuivalla säällä ennuste vie vähemmän tilaa.
 
-Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot**. Valitse tieto napauttamalla tai siirrä sitä pitämällä ruutua painettuna ja vetämällä. Jaettavan ennustekuvan tiedot voi järjestää erikseen.
+Valitse **Ulkoasu → Aloitusnäytön tiedot**. Valitse tieto napauttamalla tai siirrä sitä pitämällä ruutua painettuna ja vetämällä. Jaettavan ennustekuvan tiedot voi järjestää erikseen.
 
 Voit myös muuttaa pienoisohjelman esikatselun kokoa ja varmuuskopioida sijainnit sekä asetukset. Jos valitset **Sisällytä API-avaimet**, koko tiedosto salataan salasanalla.
 
@@ -92,7 +96,7 @@ Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän
 
 Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
 
-Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
+Valitse **Ulkoasu → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
 
 Tuntuu kuin -lukeman vieressä näkyy nyt kultainen lämpömittari. Voit valita ja järjestää aloitusnäytön tiedot, säätää tekstin kokoa ja jakaa ennusteen kuvana. Sijainnin voi piilottaa kuvasta. Sovellus muistaa valintasi.
 

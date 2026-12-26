@@ -3,30 +3,26 @@
  const preview=$('#cardPreview'),send=$('#sendCard'),message=$('#shareAction p');
  const gold='#F9B420',muted='#c4c4ca',white='#fafafa';
  const save=$('#saveCard'),saveText=$('#saveCard span');
- let session,revision=0,saving=false,saveTimer,saveRevision;
+ let session,revision=0,saving=false;
  function saveLabel(){
-  clearTimeout(saveTimer);
-  save.classList.remove('saved');
   save.disabled=send.disabled||saving;
-  saveText.textContent=tr(saving?'Saving…':'Save Image');
+  saveText.textContent=tr('Save Image');
  }
  window.cardSaved=status=>{
   saving=false;
   saveLabel();
-  if(!session||revision!==saveRevision||status==='cancel')return;
+  dismissNotice('image');
+  if(status==='cancel')return;
   if(status==='error'){
-   message.textContent=tr('Could not save the image. Check available storage and try again.');
+   feedback('image',tr('Could not save the image. Check available storage and try again.'),'error');
    return;
   }
-  save.classList.add('saved');
-  saveText.textContent=tr('Saved');
-  save.disabled=true;
-  saveTimer=setTimeout(saveLabel,1800);
+  feedback('image',tr('Saved'));
  };
  save.onclick=()=>{
   if(save.disabled||send.disabled||saving)return;
   message.textContent='';
-  saving=true;saveRevision=revision;saveLabel();
+  saving=true;saveLabel();feedback('image',tr('Saving…'),'busy');
   try{
    if(!window.Solis?.saveCard(preview.src.split(',')[1]))window.cardSaved('error');
   }catch{window.cardSaved('error')}
@@ -438,7 +434,7 @@
    reader.readAsDataURL(blob);
   },'image/png'));
  }
- window.shareFailed=()=>{message.textContent=tr('Unable to share the image.')};
+ window.shareFailed=()=>{feedback('image',tr('Unable to share the image.'),'error')};
  // Decode first so only the newest, complete PNG enters the transition.
  // An empty canvas supplies intrinsic dimensions without loading an image.
  const space=document.createElement('canvas');
@@ -678,7 +674,7 @@
   updateDays();
   setupDetails();preview.alt=tr('Forecast image');preview.hidden=true;
   send.replaceChildren($('#share svg').cloneNode(true),tr('Share'));
-  openPanel(false,true);refresh();
+  openPanel('Share Forecast');refresh();
  };
  window.syncShareClock=()=>{
   if(!session||$('#panel').hidden)return;

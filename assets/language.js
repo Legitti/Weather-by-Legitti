@@ -76,14 +76,14 @@ const finnish={
  'Location':'Sijainti','Weather Icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
  'Reset':'Palauta','Apply to all widgets':'Käytä kaikissa','Could not save widget settings.':'Tallennus epäonnistui.',
  '4 × 1 preview · Narrow widgets may hide extra information.':'4 × 1 -esikatselu · Kapeassa koossa lisätiedot voivat jäädä piiloon.',
- 'Widget updated':'Pienoisohjelma päivitetty','Search locations':'Hae paikkakuntia','Refresh weather':'Päivitä sää','Locations':'Paikkakunnat',
+ 'Widget updated':'Pienoisohjelma päivitetty','Search locations':'Hae paikkakuntia','Locations':'Paikkakunnat',
  'Close':'Sulje','Search city or town':'Hae paikkakuntaa','Search':'Hae','Saved locations':'Tallennetut paikkakunnat',
  'Forget ':'Poista ','Enter at least two characters.':'Kirjoita vähintään kaksi merkkiä.','Searching…':'Haetaan…',
  'No matches. Try another spelling.':'Ei tuloksia. Kokeile toista kirjoitusasua.',
  'Search unavailable. Try again.':'Haku ei onnistu. Yritä uudelleen.',
  'Update Android System WebView and reopen Weather by Legitti to load forecasts.':'Päivitä Android System WebView ja avaa Weather by Legitti uudelleen.',
  'Updating ':'Päivitetään · ','Couldn’t update ':'Päivitys epäonnistui · ',
- '. Check your connection and tap refresh or choose a city.':'. Tarkista verkkoyhteys ja päivitä sää tai valitse paikkakunta.',
+ '. Check your connection and pull down to refresh or choose a city.':'. Tarkista verkkoyhteys ja päivitä sää vetämällä alaspäin tai valitse paikkakunta.',
  'Offline · Saved ':'Ei yhteyttä · Tallennettu ','Temperature':'Lämpötila'
 };
 const tr=s=>{if(s==='Skyline')s='City';return lang==='fi'?(finnish[s]??s):s};
@@ -101,10 +101,10 @@ function localize(){
  $('#languageLabel').textContent=tr('Language');
  $('#english').setAttribute('aria-pressed',lang==='en');
  $('#finnish').setAttribute('aria-pressed',lang==='fi');
- for(const [id,key] of Object.entries({place:'Search locations',refresh:'Refresh weather',close:'Close',query:'Search city or town',find:'Search'}))
+ for(const [id,key] of Object.entries({place:'Search locations',appearance:'Appearance',close:'Close',query:'Search city or town',find:'Search'}))
   $('#'+id).setAttribute('aria-label',tr(key));
  $('#query').placeholder=tr('Search city or town');
- $('#panel strong').textContent=tr($('#options').hidden?'Locations':'Settings');
+ $('#panel strong').textContent=tr($('#panel').dataset.page||'Locations');
  $('#weather').textContent=tr('Weather by');
  $('#locations').textContent=tr('Locations by');
 
