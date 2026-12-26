@@ -18,10 +18,11 @@ final class Forecast {
         c.setReadTimeout(15000);
         c.setInstanceFollowRedirects(false);
         c.setUseCaches(false);
-        c.setRequestProperty("User-Agent","WeatherByLegitti/2.7 (Android)");
+        c.setRequestProperty("User-Agent","WeatherByLegitti/2.73 (Android)");
         return c;
     }
     static String fetch(String coords,String source,String key) throws Exception {
+        if("accu".equals(source))return AccuWeather.fetch(coords,key);
         if("foreca".equals(source))return Foreca.fetch(coords,key);
         String model;
         switch(source){

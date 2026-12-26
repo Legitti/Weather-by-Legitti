@@ -169,8 +169,17 @@ public class WeatherWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.widgetWind,wind?show:hide);
         v.setTextViewText(R.id.widgetWind,"—");
         v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT));
-        int extraIcon=0;
+        boolean accu="accu".equals(p.getString("source","auto"));
+        if(accu){
+            if(!tall)v.setViewVisibility(R.id.infoBlock,show);
+            v.setViewVisibility(R.id.providerLogo,show);
+            android.content.Intent site=new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://www.accuweather.com/"));
+            v.setOnClickPendingIntent(R.id.providerLogo,PendingIntent.getActivity(c,2,site,PendingIntent.FLAG_IMMUTABLE));
+        }else v.setViewVisibility(R.id.providerLogo,hide);
+        int extraIcon=0,headerIcon=0;
+        String header=null;
         try {
+            if(accu&&System.currentTimeMillis()-p.getLong("when",0)>14L*86400000)throw new JSONException("Expired forecast");
             JSONObject data=new JSONObject(p.getString("raw",""));
             JSONObject now=data.getJSONObject("current"),daily=data.getJSONObject("daily");
             String sky=weather(now.getInt("weather_code"),now.getInt("is_day")==1,fi,v,currentChance(data,now.optString("time")));
@@ -191,11 +200,30 @@ public class WeatherWidget extends AppWidgetProvider {
             }
             if(!old){
                 if(extra&&accent)extraIcon=detailIcon(detail);
+                if(extra&&accent&&"tomorrow".equals(detail)){
+                    header=fi?"Huomenna":"Tomorrow";
+                    headerIcon=R.drawable.detail_calendar;
+                    extraIcon=0;
+                    message=Outlook.compact(code,chance,fi);
+                }
+                if(extra&&accent&&"current".equals(detail)){
+                    int current=now.getInt("weather_code");
+                    if(current<=1)extraIcon=now.getInt("is_day")==1?R.drawable.detail_sun:R.drawable.detail_moon;
+                    else if(current>=95)extraIcon=R.drawable.detail_storm;
+                    else if(current>=51)extraIcon=(current==68||current==69||current>=71&&current<=77||current==85||current==86)?R.drawable.detail_snow:R.drawable.detail_drop;
+                }
                 boolean twelve=p.getBoolean("twelve",false);
                 switch(detail){
                     case "sunrise": message=(accent?"↑ ":fi?"Auringonnousu ":"Sunrise ")+solarTime(daily,"sunrise",twelve);break;
                     case "sunset": message=(accent?"↓ ":fi?"Auringonlasku ":"Sunset ")+solarTime(daily,"sunset",twelve);break;
-                    case "solar": message="↑ "+solarTime(daily,"sunrise",twelve)+"\n↓ "+solarTime(daily,"sunset",twelve);break;
+                    case "solar":
+                        if(extra&&accent){
+                            header="↑ "+solarTime(daily,"sunrise",twelve);
+                            headerIcon=R.drawable.detail_sun;
+                            message="↓ "+solarTime(daily,"sunset",twelve);
+                            break;
+                        }
+                        message="↑ "+solarTime(daily,"sunrise",twelve)+"\n↓ "+solarTime(daily,"sunset",twelve);break;
                     case "feels":
                         double feels=now.optDouble("apparent_temperature");
                         message=(fi?"Tuntuu kuin ":"Feels like ")+(Double.isFinite(feels)?degree(feels,f):"—");break;
@@ -222,6 +250,9 @@ public class WeatherWidget extends AppWidgetProvider {
             v.setImageViewResource(R.id.condition,R.drawable.fa_cloud);
             v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");
         }
+        v.setViewVisibility(R.id.detailHeader,header==null?hide:show);
+        v.setTextViewText(R.id.detailHeader,header);
+        v.setTextViewCompoundDrawablesRelative(R.id.detailHeader,headerIcon,0,0,0);
         // Clear both drawables explicitly when the launcher reuses an existing view.
         v.setTextViewCompoundDrawablesRelative(R.id.next,extraIcon,0,0,0);
         v.setTextViewCompoundDrawablesRelative(R.id.widgetWind,wind&&accent?R.drawable.detail_wind:0,0,0,0);

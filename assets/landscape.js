@@ -22,7 +22,8 @@ function landscape(model){
  const c=document.querySelector('canvas');
  const {phase,light,warm,x}=skyLight(model),kind=model.sky[1];
  const amount=model.sky[2]||2;
- const scene=[phase,light,warm,x,kind,amount,model.sky[0]].join('/');
+ const cover=localStorage.cover||"Dynamic";
+ const scene=[cover,phase,light,warm,x,kind,amount,model.sky[0]].join('/');
  if(c.dataset.scene===scene)return;
  let previousSky=null;
  if(c.dataset.scene&&localStorage.motion!=='off'&&!reduced.matches){
@@ -98,6 +99,28 @@ function landscape(model){
  }
  // Bake the expensive ridges once. Only the sky layers and particles move.
  const mountains=g.canvas;
+ // Alternate covers are rasterized once per forecast, behind the same moving weather.
+ let coverImage;
+ if(cover!=='Dynamic'){
+  coverImage=layer();
+  const ctx=coverImage.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,1200,900);
+  ctx.scale(1200/360,1200/360);
+  if(cover==='Skyline'){
+   drawTampere(ctx,model,206,false);
+   const veil=ctx.createLinearGradient(0,90,0,260);
+   veil.addColorStop(0,'#0005');veil.addColorStop(.58,'#0007');veil.addColorStop(1,'#0002');
+   ctx.fillStyle=veil;ctx.fillRect(0,0,360,270);
+  }else if(cover==='Eclipse'){
+   const halo=ctx.createRadialGradient(350,265,186,350,265,300);
+   for(const [at,color] of [[0,'#ffdd8e'],[.02,'#F9B420aa'],[.19,'#ec921333'],[1,'#0000']])halo.addColorStop(at,color);
+   ctx.beginPath();ctx.rect(0,0,360,270);ctx.arc(350,265,186,0,2*Math.PI);
+   ctx.fillStyle=halo;ctx.fill('evenodd');
+   const fade=ctx.createLinearGradient(0,155,0,270);
+   fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
+   ctx.fillStyle=fade;ctx.fillRect(0,0,360,270);
+  }
+ }
  g=c.getContext('2d');
  const mixed=model.sky[0]==='Sleet';
  const density=[0,.3,.62,1][amount];
@@ -113,6 +136,11 @@ function landscape(model){
  shade.addColorStop(0,'#0009');shade.addColorStop(1,'#0000');
  function paintSky(t,still){
   g.clearRect(0,0,1200,900);
+  if(coverImage)g.drawImage(coverImage,0,0);
+  else paintMountains(t,still);
+  crossfade(t,still);
+ }
+ function paintMountains(t,still){
   g.drawImage(base,0,0);
   const wave=Math.sin(t*.38);
   glow(x+wave*60,480-150*light,430,200,gold,(.08+.05*wave)*(1-cloudiness));
@@ -150,6 +178,8 @@ function landscape(model){
   if(fog)for(let i=0;i<6;i++){
    glow(665+330*Math.sin(t*.17+i*3),330+i*42+12*Math.sin(t*.31+i),780,44,ice,.17);
   }
+ }
+ function crossfade(t,still){
   if(still)previousSky=null;
   if(previousSky){
    const blend=ease(t/.48);

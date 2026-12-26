@@ -32,6 +32,13 @@
  <!-- Center both lines together. Only the forecast shrinks if space is tight. -->
  <LinearLayout android:id="@+id/infoBlock" android:orientation="vertical" android:gravity="center_vertical"
   android:layout_width="0dp" android:layout_weight="39" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:paddingEnd="3dp" android:layout_marginStart="5dp">
+ <TextView android:id="@+id/detailHeader" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  android:layout_gravity="end" android:gravity="center_vertical" android:fontFamily="@font/comfortaa" android:textColor="#FFFFFF"
+  android:drawablePadding="4dp" android:textSize="11sp" android:includeFontPadding="false" android:maxLines="1"
+  android:ellipsize="end" android:visibility="gone" android:shadowColor="#E6000000" android:shadowRadius="3"/>
+ <ImageView android:id="@+id/providerLogo" android:layout_width="74dp" android:layout_height="11dp"
+  android:layout_gravity="end" android:contentDescription="AccuWeather" android:visibility="gone"
+  android:src="@drawable/accuweather" android:scaleType="fitCenter"/>
  <TextView android:fontFamily="@font/comfortaa" android:id="@+id/next" android:textColor="#FFFFFF" android:textSize="13sp"
   android:layout_width="wrap_content" android:layout_gravity="end" android:drawablePadding="4dp" android:layout_weight="1" android:layout_height="wrap_content"
   android:gravity="center_vertical|end" android:maxLines="2" android:ellipsize="end"

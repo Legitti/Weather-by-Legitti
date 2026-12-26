@@ -19,6 +19,10 @@ public class Main extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,android.content.Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==EXPORT_JSON||request==IMPORT_JSON){
+            finishBackup(request,result==RESULT_OK&&intent!=null?intent.getData():null);
+            return;
+        }
         if(request==SAVE_PNG){
             finishDocument(result==RESULT_OK&&intent!=null?intent.getData():null);
             return;
@@ -30,6 +34,7 @@ public class Main extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null){
+            pendingBackup=state.getString("pendingBackup");
             pendingCard=state.getString("pendingCard");
             savingCard.set(pendingCard!=null);
         }
@@ -40,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.7 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.73 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -53,7 +58,7 @@ public class Main extends Activity {
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
                 if(link.equals("https://www.openstreetmap.org/copyright")||link.matches(APK_URL)||link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
-                   link.equals("https://business.foreca.com/weather-api/free-weather-api")||
+                   link.equals("https://developer.accuweather.com/")||link.equals("https://www.accuweather.com/")||link.equals("https://business.foreca.com/weather-api/free-weather-api")||
                    link.equals("https://www.foreca.com/")||link.equals("https://en.ilmatieteenlaitos.fi/open-data")){
                     try {startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,r.getUrl()));}
                     catch(android.content.ActivityNotFoundException ignored){}
@@ -108,7 +113,7 @@ public class Main extends Activity {
                             double lat=Double.parseDouble(u.getQueryParameter("latitude"));
                             double lon=Double.parseDouble(u.getQueryParameter("longitude"));
                             if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw new IOException();
-                            String json=Forecast.fetch("latitude="+lat+"&longitude="+lon,u.getQueryParameter("source"),WeatherWidget.prefs(Main.this).getString("forecaKey",""));
+                            String json=Forecast.fetch("latitude="+lat+"&longitude="+lon,u.getQueryParameter("source"),WeatherWidget.prefs(Main.this).getString("accu".equals(u.getQueryParameter("source"))?"accuKey":"forecaKey",""));
                             return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(json.getBytes("UTF-8")));
                         }
                         if(path.equals("search")){
@@ -121,6 +126,9 @@ public class Main extends Activity {
                             if(conn.getResponseCode()!=200){conn.disconnect();throw new IOException();}
                             return new WebResourceResponse("application/json","UTF-8",conn.getInputStream());
                         }
+                        if(path.matches("cover-(Dynamic|Skyline|Eclipse)[.]webp"))
+                            return new WebResourceResponse("image/webp",null,getAssets().open(path));
+                        if(path.equals("accuweather.png"))return new WebResourceResponse("image/png",null,getResources().openRawResource(R.drawable.accuweather));
                         if(path.equals("icon.png")){
                             return new WebResourceResponse("image/png",null,getResources().openRawResource(R.drawable.icon));
                         }
@@ -186,6 +194,7 @@ public class Main extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
+        if(pendingBackup!=null)state.putString("pendingBackup",pendingBackup);
         if(pendingCard!=null)state.putString("pendingCard",pendingCard);
     }
     private void saveResult(final String status){
@@ -257,7 +266,109 @@ public class Main extends Activity {
             finally{file.delete();saveResult(status);}
         }}).start();
     }
+    private static final int EXPORT_JSON=720, IMPORT_JSON=721, MAX_BACKUP=131072;
+    private String pendingBackup;
+    private void backupResult(final String status,final String contents){
+        handler.post(new Runnable(){public void run(){
+            if(isDestroyed()||isFinishing())return;
+            String payload=android.util.Base64.encodeToString(contents.getBytes(java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
+            String args="['"+status+"','"+payload+"']";
+            web.evaluateJavascript("window.backupResult?window.backupResult(..."+args+"):window.pendingBackup="+args,null);
+        }});
+    }
+    private void pickBackup(final String json){
+        handler.post(new Runnable(){public void run(){
+            if(isDestroyed()||isFinishing())return;
+            boolean save=json!=null;
+            pendingBackup=json;
+            android.content.Intent picker=new android.content.Intent(save?android.content.Intent.ACTION_CREATE_DOCUMENT:android.content.Intent.ACTION_OPEN_DOCUMENT);
+            picker.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            picker.setType("application/json");
+            if(save)picker.putExtra(android.content.Intent.EXTRA_TITLE,"Weather-by-Legitti-"+java.time.LocalDate.now()+".json");
+            try{startActivityForResult(picker,save?EXPORT_JSON:IMPORT_JSON);}
+            catch(Exception e){pendingBackup=null;backupResult("error","");}
+        }});
+    }
+    private void finishBackup(final int request,final Uri uri){
+        final String json=pendingBackup;
+        pendingBackup=null;
+        if(uri==null){backupResult("cancel","");return;}
+        new Thread(new Runnable(){public void run(){
+            try{
+                if(!"content".equals(uri.getScheme()))throw new IOException();
+                if(request==EXPORT_JSON){
+                    if(json==null)throw new IOException();
+                    try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                        if(out==null)throw new IOException();
+                        out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                    backupResult("saved","");
+                }else{
+                    ByteArrayOutputStream buf=new ByteArrayOutputStream();
+                    try(InputStream in=getContentResolver().openInputStream(uri)){
+                        if(in==null)throw new IOException();
+                        byte[] chunk=new byte[4096];
+                        int n;
+                        while((n=in.read(chunk))!=-1){
+                            if(buf.size()+n>MAX_BACKUP)throw new IOException();
+                            buf.write(chunk,0,n);
+                        }
+                    }
+                    backupResult("loaded",java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(buf.toByteArray())).toString());
+                }
+            }catch(Exception e){backupResult("error","");}
+        }}).start();
+    }
     public final class Bridge {
+        private String ticket;
+        private org.json.JSONObject staged;
+        private final java.util.concurrent.atomic.AtomicBoolean working=new java.util.concurrent.atomic.AtomicBoolean();
+        @JavascriptInterface public boolean secureBackup(final String json,final String password,final boolean reading){
+            if(json==null||json.length()>MAX_BACKUP||password==null||!working.compareAndSet(false,true))return false;
+            new Thread(new Runnable(){public void run(){
+                try{
+                    if(reading){
+                        org.json.JSONObject doc=BackupCrypto.open(json,password);
+                        org.json.JSONObject keys=doc.getJSONObject("keys");
+                        doc.remove("keys");
+                        org.json.JSONArray providers=new org.json.JSONArray();
+                        for(String key:new String[]{"foreca","accu"})if(keys.has(key)){
+                            if(!keys.getString(key).matches("[!-~]{1,4096}"))throw new IOException();
+                            providers.put(key);
+                        }
+                        if(providers.length()==0)throw new IOException();
+                        String id=java.util.UUID.randomUUID().toString();
+                        synchronized(Bridge.this){ticket=id;staged=keys;}
+                        backupResult("unlocked",doc.put("ticket",id).put("providers",providers).toString());
+                    }else{
+                        SharedPreferences p=WeatherWidget.prefs(Main.this);
+                        org.json.JSONObject keys=new org.json.JSONObject();
+                        for(String key:new String[]{"foreca","accu"})if(p.contains(key+"Key"))keys.put(key,p.getString(key+"Key",""));
+                        if(keys.length()==0)throw new IOException();
+                        String wrapped=BackupCrypto.seal(new org.json.JSONObject(json).put("keys",keys).toString(),password);
+                        if(wrapped.length()>MAX_BACKUP)throw new IOException();
+                        pickBackup(wrapped);
+                    }
+                }catch(Exception e){backupResult(reading?"locked":"error","");}
+                finally{working.set(false);}
+            }}).start();
+            return true;
+        }
+        @JavascriptInterface public synchronized boolean finishKeys(String id,boolean restore){
+            if(ticket==null||!ticket.equals(id))return false;
+            if(restore){
+                SharedPreferences.Editor edit=WeatherWidget.prefs(Main.this).edit();
+                for(String key:new String[]{"foreca","accu"})if(staged.has(key))edit.putString(key+"Key",staged.optString(key));
+                if(!edit.commit())return false;
+            }
+            ticket=null;staged=null;return true;
+        }
+
+        @JavascriptInterface public void exportBackup(String json){
+            if(json==null||json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>MAX_BACKUP){backupResult("error","");return;}
+            pickBackup(json);
+        }
+        @JavascriptInterface public void importBackup(){pickBackup(null);}
         @JavascriptInterface public boolean installUpdate(String url){return updater.start(url);}
         @JavascriptInterface public boolean saveCard(final String png){
             if(png==null||png.length()>12000000||!png.startsWith("iVBORw0KGgo")||!savingCard.compareAndSet(false,true))return false;
@@ -305,8 +416,20 @@ public class Main extends Activity {
             if(!value.matches("[!-~]{1,4096}"))return false;
             return edit.putString("forecaKey",value).commit();
         }
+        @JavascriptInterface public boolean hasAccuKey(){
+            return WeatherWidget.prefs(Main.this).contains("accuKey");
+        }
+        @JavascriptInterface public boolean saveAccuKey(String value){
+            SharedPreferences.Editor edit=WeatherWidget.prefs(Main.this).edit();
+            if(value.isEmpty())return edit.remove("accuKey").commit();
+            if(!value.matches("[!-~]{1,4096}"))return false;
+            return edit.putString("accuKey",value).commit();
+        }
         @JavascriptInterface public String widgetStyle(){
             return WeatherWidget.prefs(Main.this).getString("style","{}");
+        }
+        @JavascriptInterface public String compactTomorrow(int code,int chance,boolean fi){
+            return Outlook.compact(code,chance,fi);
         }
         @JavascriptInterface public String tomorrowText(int code,int chance,boolean fi){
             return Outlook.tomorrow(code,chance,fi);

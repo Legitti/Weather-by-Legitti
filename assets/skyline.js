@@ -1,5 +1,5 @@
 // A 360-unit waterfront panorama. Everything is drawn locally at the PNG scale.
-function drawTampere(ctx,model,horizon){
+function drawTampere(ctx,model,horizon,particles=true){
  const [,kind,strength=2]=model.sky;
  const wet=['snow','rain','storm'].includes(kind);
  const cloudy=wet||['cloud','fog'].includes(kind);
@@ -65,14 +65,25 @@ function drawTampere(ctx,model,horizon){
  for(const y of [-78,-74])rect(-9,y,18,1,light);
  for(let a=-8;a<=8;a+=4)rect(a,-79,.6,7,ink);
  rect(-5,-63,10,2,ink);ctx.restore();
- for(let a=0;a<360;a+=13)block(a,14,6+rand()*8);
- // Arch bridge and broken reflections on the lake.
+ // The distant riverbank shows through the arches. Keep foreground
+ // buildings out of the channel and embed both ends in the quay.
+ for(let a=0;a<360;a+=13)if(a<92||a>=182)block(a,14,6+rand()*8);
  rect(0,0,360,46,'#06070a');
- for(let i=0;i<3;i++){
-  const a=98+i*25;
-  path(`M${a} 1v-10h25V1h-2q-10 -15 -21 0Z`,'#463129');
-  rect(a,-10,25,1,light);
+ const bridge=new Path2D('M88 1V-8Q137 -14 188 -8V1H176 C174 -9 157 -9 155 1H151 C149 -11 129 -11 127 1H123 C121 -9 104 -9 102 1Z');
+ ctx.fillStyle=ink;ctx.fill(bridge);
+ ctx.strokeStyle='#ab815c88';ctx.lineWidth=.65;
+ ctx.stroke(new Path2D('M89 -8Q137 -14 187 -8'));
+ for(const x of [100,113,126,139,152,165,178]){
+  const y=-11+Math.pow((x-138)/50,2)*3;
+  rect(x,y-2.7,.55,3,ink);
+  if(night||dusk){
+   const lamp=ctx.createRadialGradient(x,y-3,0,x,y-3,3.8);
+   lamp.addColorStop(0,'#ffc06155');lamp.addColorStop(1,'#ffb04000');
+   rect(x-4,y-7,8,8,lamp);
+  }
+  dot(x,y-3,.65,night||dusk?light:'#c8ab81');
  }
+ rect(82,-3,20,4,ink);rect(176,-3,20,4,ink);
  // Reflect the actual shoreline in rippled strips at both preview and export scales.
  const scale=ctx.canvas.width/360;
  for(let row=0;row<64;row++){
@@ -88,7 +99,7 @@ function drawTampere(ctx,model,horizon){
  ctx.globalAlpha=1;
  const fade=ctx.createLinearGradient(0,4,0,44);
  fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');rect(0,4,360,42,fade);
- if(wet)for(let i=0;i<55*strength;i++){
+ if(wet&&particles)for(let i=0;i<55*strength;i++){
   const a=rand()*360,b=-95+rand()*107;
   if(kind==='snow')dot(a,b,rand()*.95,'#ffffffaa');
   else path(`M${a} ${b}l-1.5 5h.5Z`,'#e3efff52');

@@ -190,7 +190,7 @@
   const height=72+panorama+hero+strip+week+44;
   return {rows,hero,strip,week,height,panorama};
  }
- function picture(s,hours,days,main,name,showSource){
+ function picture(s,hours,days,main,name,showSource,showIcon){
   const {model}=s;
   const showWeeklyDates=$('#includeWeeklyDates').checked;
   const showDate=$('#includeDate').checked,showTime=$('#includeTime').checked;
@@ -326,10 +326,13 @@
   }
   let y=72+panorama;
   if(main){
-   text(deg(model.temp)+(model.temp!=null?suffix:''),20,panorama?130:155,panorama?52:60,white,'left',182,500);
-   if(panorama)mark(model.sky,227,111,85);
-   else mark(model.sky,271,131,144);
-   text(tr(model.sky[0]),23,panorama?159:197,panorama?16:19,white,'left',panorama?234:310,700);
+   const align=showIcon?'left':'center';
+   text(deg(model.temp)+(model.temp!=null?suffix:''),showIcon?20:180,panorama?130:155,panorama?52:60,white,align,showIcon?182:310,500);
+   if(showIcon){
+    if(panorama)mark(model.sky,227,111,85);
+    else mark(model.sky,271,131,144);
+   }
+   text(tr(model.sky[0]),showIcon?23:180,panorama?159:197,panorama?16:19,white,align,panorama&&showIcon?234:310,700);
    rows.forEach((row,index)=>{
     const top=223+panorama+index*36;
     let x=23;
@@ -420,7 +423,10 @@
   const left=start+21;
   text('Weather',left,y+24,12,'#FFFFFF','left',166,700);
   text('by Legitti',left+weatherWidth,y+24,12,gold,'left',166,700);
-  if(showSource)text(s.source+(!main&&unit?'  ·  '+unit:''),337,y+24,10,muted,'right',140);
+  if(s.accu){
+   ctx.drawImage(s.accu,337-112-(!main&&unit?27:0),y+9,112,16);
+   if(!main&&unit)text(unit,337,y+24,10,muted,'right',24);
+  }else if(showSource)text(s.source+(!main&&unit?'  ·  '+unit:''),337,y+24,10,muted,'right',140);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
    if(!blob)return reject(Error('PNG'));
    const reader=new FileReader();
@@ -476,9 +482,11 @@
  async function refresh(){
   const s=session,token=++revision;
   const main=$('#includeMain').checked,name=$('#includeName').checked,showSource=$('#includeSource').checked;
+  $('#weatherIconRow').hidden=!main;
+  const showIcon=main&&$('#includeWeatherIcon').checked;
   $('#shareDetails').hidden=!main;
   if(main)syncDetails();
-  store.shareLayout=JSON.stringify({name,main,style:s.style,localTime:$("#includeLocalTime").checked,hours:s.hours,days:[...s.days],fields:[...s.selected]});
+  store.shareLayout=JSON.stringify({name,main,style:s.style,localTime:$("#includeLocalTime").checked,hours:s.hours,days:[...s.days],order:s.fields.map(field=>field[2]),fields:[...s.selected]});
   const days=s.data.days.filter((_,i)=>s.days.has(i));
   const hours=s.data.hours.slice(s.start,s.start+s.hours);
   send.disabled=true;saveLabel();message.textContent='';
@@ -494,11 +502,11 @@
    space.hidden=false;
   }
   try{
-   await Promise.all([document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
-    ...[...(main?[s.model]:[]),...hours,...days].map(async v=>s.icons.set(v.sky,await weatherIcon(v.sky)))]);
+   await Promise.all([s.accu?.decode(),document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
+    ...[...(showIcon?[s.model]:[]),...hours,...days].map(async v=>s.icons.set(v.sky,await weatherIcon(v.sky)))]);
    if(token!==revision)return;
    if(!fontsReady)s.layout=cardLayout(s,hours,days,main);
-   const uri=await picture(s,hours,days,main,name,showSource);
+   const uri=await picture(s,hours,days,main,name,showSource,showIcon);
    if(token!==revision)return;
    const ready=new Image();
    ready.src=uri;
@@ -551,7 +559,7 @@
   }
  };
  const shareLabels={
-  Unit:'Show °C or °F',Date:'Show Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
+  WeatherIcon:'Weather Icon',Unit:'Show °C or °F',Date:'Show Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
   Source:'Weather Provider',Icons:'Show Icons'
  };
  const shareOptions=Object.keys(shareLabels);
@@ -575,15 +583,25 @@
   }
   $('#shareDetails summary small').textContent=count+' '+tr('selected');
  }
+ const tiles=$('#shareFields');
+ function reorderTiles(order){
+  const byId=new Map(session.fields.map(field=>[field[2],field]));
+  session.fields=[...new Set([...order,...byId.keys()])].filter(id=>byId.has(id)).map(id=>byId.get(id));
+  const buttons=new Map([...tiles.children].map(b=>[b.dataset.field,b]));
+  tiles.replaceChildren(...session.fields.map(field=>buttons.get(field[2])));
+  refresh();
+ }
+ const finishDrag=sortableTiles(tiles,list,reorderTiles);
  function setupDetails(){
   const details=$('#shareDetails');
   details.open=false;
   details.querySelector('b').textContent=tr('Weather Details');
+  $('#tileHint').textContent=lang==='fi'?'Järjestä pitämällä ruutua painettuna ja vetämällä.':'Hold and drag a tile to reorder.';
   $('#resetShareFields').textContent=tr('Use Home Screen Details');
   $('#resetShareFields').onclick=()=>{
    session.selected=new Set(selectedFields);
    $('#includeLocalTime').checked=selectedFields.has('localTime');
-   refresh();
+   reorderTiles(fieldOrder);
   };
   $('#shareFields').replaceChildren(...session.fields.map(([label,value,id])=>{
    const button=chip(label,session.selected.has(id),()=>{
@@ -615,6 +633,10 @@
   ]);
   let saved={};
   try{saved=JSON.parse(store.shareLayout||'{}')||{}}catch{}
+  if(Array.isArray(saved.order)){
+   const order=[...new Set([...saved.order,...fieldOrder])];
+   fields.sort((a,b)=>order.indexOf(a[2])-order.indexOf(b[2]));
+  }
   if(saved.style==='Alpine')saved.style='Skyline';
   const selected=[...document.querySelectorAll('.deck .row')].findIndex(b=>b.getAttribute('aria-expanded')==='true');
   session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Dynamic',selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
@@ -632,6 +654,12 @@
   for(const key of shareOptions){
    $('#include'+key).checked=store['share'+key]!=='off';
    $('#share'+key+'Title').textContent=tr(shareLabels[key]);
+  }
+  $('#includeSource').disabled=source==='accu';
+  if(source==='accu'){
+   $('#includeSource').checked=true;
+   session.accu=new Image();
+   session.accu.src='accuweather.png';
   }
   const sample=document.createElement('small');
   sample.textContent=fullDate(data.days[0].date).slice(0,5);
@@ -663,7 +691,7 @@
  };
  new MutationObserver(()=>{
   if($('#panel').hidden&&session){
-   revision++;clearPreviewMotion();space.hidden=true;session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
+   finishDrag();revision++;clearPreviewMotion();space.hidden=true;session=null;artwork.clear();preview.removeAttribute('src');preview.hidden=true;
   }
  }).observe($('#panel'),{attributes:true,attributeFilter:['hidden']});
 })();

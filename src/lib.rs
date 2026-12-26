@@ -85,7 +85,11 @@ fn model(x: &V, f: bool) -> Option<V> {
         let t = t.as_str()?;
         days.push(json!({"date":t,"max":temp(&d["temperature_2m_max"][i])?,"min":temp(&d["temperature_2m_min"][i])?,"rain":d["precipitation_probability_max"][i],"sky":sky(&d["weather_code"][i],true,&d["precipitation_probability_max"][i]),"rise":d["sunrise"][i],"set":d["sunset"][i],"uv":d["uv_index_max"][i]}));
     }
-    if days.len() != 7 || hours.len() < start + 24 {
+    if x["provider"] == "accu" {
+        if days.len() != 5 || hours.len() < start + 12 {
+            return None;
+        }
+    } else if days.len() != 7 || hours.len() < start + 24 {
         return None;
     }
     Some(json!({

@@ -15,7 +15,7 @@ public class RefreshJob extends JobService {
             String source=p.getString("source","auto");
             boolean retry=false;
             try{
-                String body=Forecast.fetch(coords,source,p.getString("forecaKey",""));
+                String body=Forecast.fetch(coords,source,p.getString("accu".equals(source)?"accuKey":"forecaKey",""));
                 synchronized(WeatherWidget.class){
                     if(running==params&&p.getInt("interval",60)>0&&source.equals(p.getString("source","auto"))&&coords.equals(p.getString("coords",""))){
                         p.edit().putString("raw",body).putLong("when",System.currentTimeMillis()).apply();

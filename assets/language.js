@@ -1,6 +1,16 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
+ 'Appearance':'Ulkoasu','Home Cover':'Kansikuva','Show Weekly Dates':'Näytä viikkoennusteen päivämäärät',
+ 'Readings':'Tiedot','Provider':'Palvelu','Personal API key':'Henkilökohtainen API-avain',
+ 'Manage key':'Hallitse avainta','Invalid API key.':'Virheellinen API-avain.',
+ 'AccuWeather developer portal':'AccuWeatherin kehittäjäportaali','AccuWeather API key':'AccuWeatherin API-avain',
+ 'Requires a license covering this app and Core Weather access. 12 hours · 5 days · 4 requests per refresh.':'Edellyttää sovelluksen kattavaa lisenssiä ja Core Weather -käyttöoikeutta. 12 h · 5 päivää · 4 pyyntöä päivitystä kohti.',
+ '12 hours · 5 days · 4 requests per refresh.':'12 h · 5 päivää · 4 pyyntöä päivitystä kohti.',
+ 'Check your AccuWeather key, plan and connection.':'Tarkista AccuWeatherin avain, tilaus ja yhteys.',
+ 'Next 12 Hours':'Seuraavat 12 h','5-Day Forecast':'5 päivän ennuste',
+ 'No hourly data for this day.':'Tälle päivälle ei ole tuntiennustetta.',
+ 'Nordic forecasts with Open-Meteo data.':'Pohjoismainen ennuste ja Open-Meteon lisätiedot.',
  'Save Image':'Tallenna kuva','Saving…':'Tallennetaan…','Saved':'Tallennettu',
  'Could not save the image. Check available storage and try again.':'Kuvan tallennus epäonnistui. Tarkista vapaa tila ja yritä uudelleen.',
  'Choose on Map':'Valitse kartalta','Map location':'Karttasijainti','Save Location':'Tallenna sijainti',

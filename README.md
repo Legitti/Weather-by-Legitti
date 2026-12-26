@@ -4,30 +4,34 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.7](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.7/Weather-by-Legitti-2.7.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.7)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.73](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.73/Weather-by-Legitti-2.73.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.73)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-**Upgrading from v2.69 or 2.70-BETA?** Download the APK above and install it over the existing app. The older update checker reads the shorter v2.7 tag as an earlier release. Android recognizes build 112 as newer and keeps your saved locations and settings.
+Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.7
+## New in v2.73
 
-- The app icon now sits above the **Weather by Legitti** link at the bottom of the main forecast.
-- **Hourly Forecast** and expanded days use a compact wave for precipitation probability. Blue shows rain, white shows snow and pale blue shows sleet.
-- Dry hours use narrower columns. As you scroll, the wave and amount row collapse when the visible hours have no precipitation to show. Percentages and wind speeds stay visible.
+- **Home Screen Details** now uses the same gesture as **Share Forecast**. Tap a tile to select it, or hold and drag to move it. Each screen remembers its own order. The preview updates when you drop a tile.
+- **Appearance** brings together the detail tiles, optional weekly dates and four home covers. Try Dynamic, Skyline, Black or Eclipse with your current temperature and weather icon.
+- **Widget Editor** lets you drag the preview corner to try different sizes. Narrow layouts hide extra readings when space is limited.
+- **Backup & Restore** saves locations, app preferences, widget settings and share layouts to a JSON file. By default, the file contains readable coordinates and excludes API keys. Turn on **Include API Keys** to encrypt the whole file with a password.
+- **Share Forecast** can hide the large weather icon while keeping the hourly and daily icons. Skyline has a redesigned bridge and waterfront reflections.
+- **Hourly Forecast** resizes more smoothly and hides amounts below 0.1 mm or 0.01 in.
+- **Weather Source** has a compact layout and optional AccuWeather support for 12 hours and five days. It requires your own key and a license covering this use. Open-Meteo remains the default.
 
-<img src="docs/images/footer-27.png" width="220" alt="App icon above the Weather by Legitti link"> <img src="docs/images/waves-27.png" width="300" alt="Hourly precipitation wave and compact dry forecast">
+<img src="docs/images/details-273.png" width="235" alt="Home screen readings with Wind Speed first"> <img src="docs/images/widget-273.png" width="235" alt="Resizable widget preview"> <img src="docs/images/backup-273.png" width="235" alt="Encrypted backup options">
 
 ## Features
 
-- Turn off **Settings → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
+- Turn off **Settings → Appearance → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
 - Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
 
-- **Home Screen Details** lets you select readings and reorder them by dragging or using the arrows. Accessibility settings let you adjust text size from 90% to 130%.
+- **Home Screen Details** lets you select readings and hold and drag tiles to reorder them. Accessibility settings let you adjust text size from 90% to 130%.
 - **Share Forecast** creates a PNG with your choice of current conditions, 6 or 12 hours and individual days. You can hide the location, date, hourly times or source. The app remembers your selections.
 - **Weekly forecasts** on shared cards show temperature ranges on a common scale. Rain probabilities now get a gold drop at 50% and above.
 - **Check Updates** can download a newer GitHub APK and verify its version, package and signing certificate. Android asks you to confirm installation.
@@ -66,7 +70,7 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 ## Weather data and privacy
 
-Open-Meteo works without a key. Choose Best Match, ECMWF, ICON or GFS, or try the Finnish Meteorological Institute (FMI) in its coverage area. Foreca requires your own API key. Provider terms and usage limits apply.
+Open-Meteo works without a key. Choose Best Match, ECMWF, ICON or GFS, or try the Finnish Meteorological Institute (FMI) in its coverage area. Foreca and AccuWeather require personal API keys. AccuWeather also requires a license covering this use. Provider terms and usage limits apply.
 
 Opening the map requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). City searches go to Open-Meteo. Forecast providers receive the selected coordinates over HTTPS. FMI forecasts also use Open-Meteo for supplemental data. Approximate location is optional and requested only when you tap the location action. The app saves places and forecasts locally and never tracks your location in the background.
 
@@ -76,13 +80,15 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 
 Sovelluksen kuvake on nyt Weather by Legitti -linkin yläpuolella. Tuntiennusteen sininen aalto kuvaa vesisateen, valkoinen lumisateen ja vaaleansininen rännän todennäköisyyttä. Kuivalla säällä ennuste vie vähemmän tilaa.
 
-Jos käytössäsi on v2.69 tai 2.70-BETA, lataa APK-tiedosto ja asenna se nykyisen sovelluksen päälle. Vanha päivitystarkistus tulkitsee lyhyen versionumeron väärin.
+Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot**. Valitse tieto napauttamalla tai siirrä sitä pitämällä ruutua painettuna ja vetämällä. Jaettavan ennustekuvan tiedot voi järjestää erikseen.
+
+Voit myös muuttaa pienoisohjelman esikatselun kokoa ja varmuuskopioida sijainnit sekä asetukset. Jos valitset **Sisällytä API-avaimet**, koko tiedosto salataan salasanalla.
 
 Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän päivämäärä** ja **Näytä sijainti**. Valitse alareunasta **Tallenna kuva** tai **Jaa**. Voit myös valita ennustepaikan kartalta ilman GPS-paikannusta.
 
 Avaa ennustekuva koko näytölle napauttamalla esikatselua. Voit suurentaa kuvaa kahdella sormella, kaksoisnapautuksella tai pluspainikkeella. Napauta prosenttilukua, niin koko kuva mahtuu näytölle. Palaa muokkaukseen takaisin-painikkeella.
 
-Valitse **Asetukset → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
+Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot → Näytä kuvakkeet**, jos haluat näyttää tai piilottaa kuvakkeet lämpötilan alla. Valinta ei vaikuta jaettaviin kuviin. Valitun tunnin kellonaika näkyy nyt ennustekuvassa, ja sijaintiluettelossa koordinaattien tilalla lukee **Oma sijainti**.
 
 Tuntuu kuin -lukeman vieressä näkyy nyt kultainen lämpömittari. Voit valita ja järjestää aloitusnäytön tiedot, säätää tekstin kokoa ja jakaa ennusteen kuvana. Sijainnin voi piilottaa kuvasta. Sovellus muistaa valintasi.
 

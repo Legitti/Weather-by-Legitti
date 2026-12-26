@@ -74,8 +74,9 @@ async function parse(raw){
  result.offset=utc_offset_seconds;
  return result;
 }
+const showAmount=mm=>Number.isFinite(mm)&&mm>=(f ? .254 : .1);
 function hourWidth(v){
- const wet=v.rain>=10||v.precipMm>0;
+ const wet=v.rain>=10||showAmount(v.precipMm);
  const windWidth=6+speed(v.wind).length*6.4;
  return Math.ceil(Math.max(wet?62:54,windWidth,use12Hour?60:0,f&&wet?66:0));
 }
@@ -134,11 +135,12 @@ function fitHourly(area){
 window.addEventListener('resize',()=>document.querySelectorAll('.scroll').forEach(fitHourly));
 function hourlyPrecip(v){
  const mm=v.precipMm,known=Number.isFinite(mm);
- const value=f?mm/25.4:mm,step=f ? .01 : .1;
+ const value=f?mm/25.4:mm;
  const format=n=>n.toLocaleString(locale(),{maximumFractionDigits:f?2:1});
- const amount=known?((value>0&&value<step?'&lt;'+format(step):format(value))+(f?' in':' mm')):'—';
+ const amount=!known?'—':showAmount(mm)?format(value)+(f?' in':' mm'):'';
  const chance=v.rain==null?'—':v.rain+'%';
- return `<span class="hourPrecip" role="img" aria-label="${tr('Precipitation Chance')} ${chance}, ${tr('Hourly Amount')} ${amount}">
+ const amountLabel=amount?', '+tr('Hourly Amount')+' '+amount:'';
+ return `<span class="hourPrecip" role="img" aria-label="${tr('Precipitation Chance')} ${chance}${amountLabel}">
   ${probability(v)}<span class="hourAmount${mm>0?' wet':''}">${amount}</span></span>`;
 }
 function hourly(list,current=false){
@@ -146,7 +148,7 @@ function hourly(list,current=false){
  const columns=list.map((v,i)=>{
   const now=current&&i===0;
   const index=now?-1:data.hours.indexOf(v);
-  return `<button class="hour" style="--column:${widths[i]}px" ${v.rain>=10?'data-wave':''} ${v.precipMm>0?'data-amount':''} data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${hourlyPrecip(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
+  return `<button class="hour" style="--column:${widths[i]}px" ${v.rain>=10?'data-wave':''} ${showAmount(v.precipMm)?'data-amount':''} data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${hourlyPrecip(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
  }).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours${chart?'':' dry'}">${columns}${chart}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
@@ -290,36 +292,29 @@ function addReorderControls(row,name,at,count,onMove){
 }
 const fieldKeys=Object.keys(mainFields);
 const fieldOrder=[...new Set([...(store.fieldOrder||'').split(',').filter(id=>fieldKeys.includes(id)),...fieldKeys])];
-let ordering=false;
 function availableFields(){
  return locationClock()?fieldOrder:fieldOrder.filter(id=>id!=='localTime');
 }
 function selectedCount(){
  return availableFields().filter(id=>selectedFields.has(id)).length;
 }
-function moveField(from,to,dragPositions){
+const cancelHomeDrag=sortableTiles($('#mainChoices'),$('#panel'),order=>{
  const list=$('#mainChoices');
- const positions=dragPositions||new Map([...list.children].map(row=>[row.dataset.key,row.getBoundingClientRect().top]));
- const active=availableFields().filter(id=>selectedFields.has(id));
- const slots=new Set(active);
- active.splice(to,0,active.splice(from,1)[0]);
- let index=0;
- fieldOrder.forEach((id,i)=>{if(slots.has(id))fieldOrder[i]=active[index++]});
+ const nodes=new Map([...list.children].map(node=>[node.dataset.field,node]));
+ // Preserve the slot of Local Time while the current location hides it.
+ let next=0;
+ fieldOrder.forEach((id,index)=>{if(nodes.has(id))fieldOrder[index]=order[next++]});
  store.fieldOrder=fieldOrder.join(',');
+ list.replaceChildren(...order.map(id=>nodes.get(id)));
  saveMain();
- mainControls();
- const moved=list.children[to];
- if(!dragPositions)moved.querySelector('.grip').click();
- for(const row of list.children){
-  const dy=positions.get(row.dataset.key)-row.getBoundingClientRect().top;
-  if(dy)transition(row,[{transform:'translateY('+dy+'px)'},{transform:'none'}],165);
- }
- return moved;
-}
+});
 const defaults=['range','feels','wind'];
 let selectedFields=new Set(store.mainFields===undefined?defaults:store.mainFields.split(',').filter(k=>Object.keys(mainFields).includes(k)));
 function mainSummary(){
- $('#mainCard summary small').textContent=selectedCount()+' / '+availableFields().length+' '+tr('selected');
+ $('#readingCount').textContent=selectedCount()+' / '+availableFields().length;
+ const model=data&&previewModel();
+ $('#readingPreview').innerHTML=model?mainReadings(model):'';
+ if(model)for(const el of document.querySelectorAll('.coverScene span'))el.textContent=deg(model.temp)+(store.homeUnit==='on'&&model.temp!=null?(f?'F':'C'):'');
 }
 function saveMain(){
  store.mainFields=[...selectedFields].join(',');
@@ -332,10 +327,10 @@ function fieldTitle(id){
  return mainFields[id][0];
 }
 function mainControls(){
- const list=$('#mainChoices'),order=$('#orderMain');
+ const list=$('#mainChoices');
+ cancelHomeDrag();
  $('#mainTitle').textContent=tr('Home Screen Details');
  $('#homeUnitRow span').textContent=tr('Show °C or °F');
- $('#homeUnitRow').hidden=ordering;
  const unit=$('#homeUnit');
  unit.checked=store.homeUnit==='on';
  unit.onchange=()=>{
@@ -343,34 +338,18 @@ function mainControls(){
   saveMain();
  };
  $('#homeIconsRow span').textContent=tr('Show Icons');
- $('#homeIconsRow').hidden=ordering;
  const icons=$('#homeIcons');
  icons.checked=store.homeIcons!=='off';
  icons.onchange=()=>{
   store.homeIcons=icons.checked?'on':'off';
   saveMain();
  };
- $('#detailsHelp').textContent=tr(ordering?'Hold and drag to reorder. Tap the handle for arrows.':'Choose details below the temperature.');
+ $('#detailsHelp').textContent=lang==='fi'?'Valitse napauttamalla. Järjestä pitämällä ruutua painettuna ja vetämällä.':'Tap to select. Hold and drag a tile to reorder.';
  mainSummary();
- list.classList.toggle('choosing',!ordering);
- order.textContent=ordering?tr('Done'):lang==='fi'?'Järjestä':tr('Reorder');
- order.disabled=selectedCount()<2;
- order.setAttribute('aria-controls','mainChoices');
- const ids=availableFields().filter(id=>!ordering||selectedFields.has(id));
- list.replaceChildren(...ids.map((id,index)=>{
-  const label=lang==='fi'&&id==='rain'?'Saderiski':tr(fieldTitle(id));
-  const item=document.createElement('div');item.className='readingOption';
-  item.dataset.key=id;
-  if(ordering){
-   const name=document.createElement('span');
-   name.textContent=label;
-   item.append(name);
-   addReorderControls(item,label,index,ids.length,to=>{
-    const moved=moveField(index,to);
-    moved.querySelector('.grip').focus({preventScroll:true});
-    moved.scrollIntoView({block:'nearest',behavior:motionAllowed()?'smooth':'auto'});
-   });
-  }else{
+ list.replaceChildren(...availableFields().map(id=>{
+   const label=lang==='fi'&&id==='rain'?'Saderiski':tr(fieldTitle(id));
+   const item=document.createElement('div');item.className='readingOption';
+   item.dataset.field=id;
    const row=document.createElement('label'),input=document.createElement('input');
    input.type='checkbox';input.id='main-'+id;
    input.checked=selectedFields.has(id);
@@ -378,13 +357,11 @@ function mainControls(){
    input.onchange=()=>{
     if(input.checked)selectedFields.add(id);else selectedFields.delete(id);
     row.classList.toggle('picked',input.checked);
-    order.disabled=selectedCount()<2;
     saveMain();
    };
    row.append(input,label);
    item.append(row);
-  }
-  return item;
+   return item;
  }));
  function redraw(){
   const old=list.getBoundingClientRect().height;
@@ -393,11 +370,10 @@ function mainControls(){
   list.resizeEffect=transition(list,[{height:old+'px',overflow:'hidden'},{height:list.scrollHeight+'px',overflow:'hidden'}],155);
   transition(list,[{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}]);
  }
- order.onclick=()=>{ordering=!ordering;redraw()};
  const reset=$('#resetMain');
  reset.textContent=tr('Restore Defaults');
  reset.onclick=()=>{
-  ordering=false;fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
+  fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
   delete store.homeUnit;delete store.homeIcons;selectedFields=new Set(defaults);saveMain();redraw();
  };
 }
@@ -423,8 +399,7 @@ function locationClock(model=data,location=place,now=new Date()){
 }
 function tickLocationClock(){
  if(document.hidden||!data)return;
- if(!$('#panel').hidden&&!$('#options').hidden&&!!$('#mainChoices [data-key="localTime"]')!==!!(locationClock()&&(!ordering||selectedFields.has('localTime')))){
-  ordering=false;
+ if(!$('#panel').hidden&&!$('#options').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
   mainControls();
  }
  const hero=$('.hero .pair');
@@ -557,16 +532,17 @@ function renderForecast(){
  const {days,hours,start,humidity,wind}=data,d=days[0];
  const low=Math.min(...days.map(v=>v.min)),range=Math.max(...days.map(v=>v.max))-low||1;
  $('#forecast').innerHTML=`<div class="heroStack"><div class="hero" aria-live="polite">${heroContent(previewModel())}</div></div>
- <div class="deck"><article><h2>${icon('clock')}${tr('Hourly Forecast')}<small>${tr('Next 24 Hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
- <article><h2>${icon('calendar')}${tr('Weekly Forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
+ <div class="deck">${source==='accu'?'<a class="accuLogo" href="https://www.accuweather.com/"><img src="accuweather.png" alt="AccuWeather"></a>':''}<article><h2>${icon('clock')}${tr('Hourly Forecast')}<small>${source==='accu'?tr('Next 12 Hours'):tr('Next 24 Hours')}</small></h2>${hourly(hours.slice(start,start+24),true)}</article>
+ <article><h2>${icon('calendar')}${source==='accu'?tr('5-Day Forecast'):tr('Weekly Forecast')}<small>${tr('Low / High')}</small></h2>${days.map((v,i)=>`<button class="row" aria-expanded="false"><span>${i?weekday(v.date,'short'):tr('Today')}${store.weeklyDates==='on'?'<small class="weeklyDate">'+v.date.slice(8,10)+'.'+v.date.slice(5,7)+'</small>':''}</span>${probability(v)}${sky(v.sky,32)}<b>${deg(v.min)}</b><span class="track"><i style="margin-left:${95*(v.min-low)/range}%;width:${5+95*(v.max-v.min)/range}%"></i></span><b>${deg(v.max)}</b>${icon('down',14)}</button><div hidden></div>`).join('')}</article>
  <article><h2 class="today-title">${icon('wind')}${tr("Today's Details")}</h2><div class="grid">${Object.entries({'Humidity':humidity==null?'—':humidity+'%','Wind Speed':speed(wind),'Peak UV Index':d.uv?.toLocaleString(locale())??'—',[chanceLabel(d,hours)]:d.rain==null?'—':d.rain+'%',
  'Wind Direction':windFrom(data.direction,wind),'Wind Gusts':speed(data.gusts),
  'Air Pressure':pressureText(data.pressure),
  'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small aria-label="${tr(k)}">${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${gridLabel(k)}</small>${v}</div>`).join('')}${daylightGraph(d,data)}</div></article>
- <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
+ <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'||source==='accu'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
 
  fitHourly($('#forecast .scroll'));
  const rows=[...document.querySelectorAll('.row')];
+ const openingDuration=expand=>expand?245:190;
  function toggleDay(btn,expand){
   const el=btn.nextElementSibling,v=days[rows.indexOf(btn)];
   const height=el.offsetHeight;
@@ -575,13 +551,14 @@ function renderForecast(){
   btn.setAttribute('aria-expanded',expand);
   el.hidden=false;
   el.inert=!expand;
-  if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${hourly(hours.filter(h=>h.time.startsWith(v.date)))}`;
+  const available=hours.filter(h=>h.time.startsWith(v.date));
+  if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${available.length?hourly(available):'<p class="unavailableHours">'+tr('No hourly data for this day.')+'</p>'}`;
   if(expand)fitHourly(el.querySelector('.scroll'));
   const target=expand?el.scrollHeight:0;
   el.slide=$('#panel').hidden&&!restoring?transition(el,[
    {height:height+'px',opacity},
    {height:target+'px',opacity:expand?1:0}
-  ],155):null;
+  ],openingDuration(expand)):null;
   if(el.slide)el.slide.onfinish=()=>{el.hidden=!expand;el.slide=null};
   else el.hidden=!expand;
  }
@@ -599,6 +576,7 @@ function heading(){
 
 const sources={
  auto:['Open-Meteo','Best match','Automaattinen'],
+ accu:['AccuWeather','Personal API key','Henkilökohtainen API-avain'],
  foreca:['Foreca','Personal API key','Henkilökohtainen API-avain'],
  fmi:['FMI','Finnish Meteorological Institute','Pohjoismainen sääennuste'],
  ecmwf:['ECMWF','European IFS model','Euroopan IFS-malli'],
@@ -608,81 +586,96 @@ const sources={
 let source=Object.keys(sources).includes(store.source)?store.source:'auto';
 let pendingSource='',sourceFailed=false;
 function sourceName(id){return id==='fmi'&&lang==='fi'?'Ilmatieteenlaitos':sources[id][0]}
+let keyProvider='foreca';
+const hasKey=id=>id==='accu'?window.Solis?.hasAccuKey?.():window.Solis?.hasForecaKey?.();
+const putKey=(id,key)=>id==='accu'?window.Solis?.saveAccuKey?.(key):window.Solis?.saveForecaKey?.(key);
+function keyFields(id){
+ keyProvider=id;
+ const accu=id==='accu',label=tr(accu?'AccuWeather API key':'Foreca API key');
+ $('#getKey').href=accu?'https://developer.accuweather.com/':'https://business.foreca.com/weather-api/free-weather-api';
+ $('#getKey').textContent=tr(accu?'AccuWeather developer portal':'Get a free Foreca key');
+ $('#keyHelp').textContent=tr(accu?'Requires a license covering this app and Core Weather access. 12 hours · 5 days · 4 requests per refresh.':'Noncommercial use. Your key stays on this device and is sent only to Foreca.');
+ $('#apiKey').placeholder=label;
+ $('#apiKey').setAttribute('aria-label',label);
+ $('#removeKey').hidden=!hasKey(id);
+}
+function editKey(id){
+ const box=$('#forecaSetup'),close=!box.hidden&&keyProvider===id;
+ $('#apiKey').value='';
+ keyFields(id);
+ box.hidden=close;
+ if(!close)box.scrollIntoView({block:'center'});
+}
+async function selectSource(id,force=false){
+ if(pendingSource)return;
+ const keyed=id==='foreca'||id==='accu';
+ if(keyed&&!hasKey(id)){editKey(id);return}
+ $('#forecaSetup').hidden=true;
+ $('#apiKey').value='';
+ if(id===source&&!force)return;
+ pendingSource=id;
+ sourceFailed=false;
+ sourceControls();
+ const previous=last;
+ try{await load(place,false,false,id)}
+ finally{
+  pendingSource='';
+  sourceFailed=source!==id||(force&&last===previous);
+  sourceControls();
+  if(sourceFailed&&keyed)$('#sourceStatus').textContent=tr(id==='accu'?'Check your AccuWeather key, plan and connection.':'Check your Foreca key and connection.');
+ }
+}
 function sourceControls(){
- $('#fmiCredit').textContent=lang==='fi'?'Ilmatieteenlaitos · Avoin data · CC BY 4.0':'FMI Open Data · CC BY 4.0';
- $('#getKey').textContent=tr('Get a free Foreca key');
- $('#keyHelp').textContent=tr('Noncommercial use. Your key stays on this device and is sent only to Foreca.');
- $('#apiKey').placeholder=tr('Foreca API key');
- $('#apiKey').setAttribute('aria-label',tr('Foreca API key'));
+ $('#fmiCredit').textContent=lang==='fi'?'FMI · Avoin data':'FMI · Open data';
+ $('#fmiCredit').hidden=source!=='fmi';
+ keyFields(keyProvider);
  $('#useKey').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
  $('#useKey').setAttribute('aria-label',tr('Use key'));
- $('#manageKey').hidden=!window.Solis?.hasForecaKey?.();
- $('#manageKey').innerHTML=icon('edit',15)+' '+tr('Manage Foreca key');
+ for(const [id,button] of [['foreca',$('#manageKey')],['accu',$('#manageAccu')]]){
+  button.hidden=!hasKey(id);
+  button.disabled=!!pendingSource;
+  button.innerHTML=icon('edit',13)+' '+sourceName(id);
+  button.setAttribute('aria-label',tr('Manage key')+' · '+sourceName(id));
+  button.onclick=()=>editKey(id);
+ }
  $('#removeKey').textContent=tr('Remove key');
- $('#removeKey').hidden=!window.Solis?.hasForecaKey?.();
  $('#sourceTitle').textContent=tr('Weather Source');
- $('#sourceCard summary small').textContent=sourceName(source);
- $('#sourceHelp').textContent=tr('FMI uses Nordic forecasts supplemented by Open-Meteo. ECMWF, DWD and NOAA use Open-Meteo. The widget follows this setting.');
+ $('#sourceCard summary small').textContent=tr('Provider')+' · '+sourceName(source);
+ const help={fmi:tr('Nordic forecasts with Open-Meteo data.'),accu:tr('12 hours · 5 days · 4 requests per refresh.'),foreca:tr('Personal API key')};
+ $('#sourceHelp').textContent=help[source]||sources[source][lang==='fi'?2:1]+(source==='auto'||source==='accu'?'':' · Open-Meteo');
  $('#sourceStatus').textContent=pendingSource?tr('Updating ')+sourceName(pendingSource)+'…':sourceFailed?tr('Source unavailable here. Kept your previous source.'):'';
  $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
   const button=document.createElement('button');
   button.dataset.source=id;
   button.setAttribute('aria-pressed',source===id);
+  button.setAttribute('aria-label',sourceName(id)+' · '+labels[lang==='fi'?2:1]);
   button.disabled=!!pendingSource;
-  button.innerHTML='<b>'+sourceName(id)+'</b><small>'+labels[lang==='fi'?2:1]+'</small><i aria-hidden="true"></i>';
-  button.onclick=async()=>{
-   $('#forecaSetup').hidden=id!=='foreca'||!!window.Solis?.hasForecaKey?.();
-   if(id==='foreca'&&!window.Solis?.hasForecaKey?.()){
-    $('#forecaSetup').scrollIntoView({block:'center'});
-    return;
-   }
-   if(id===source||pendingSource)return;
-   pendingSource=id;
-   sourceFailed=false;
-   sourceControls();
-   try{await load(place,false,false,id)}
-   finally{
-    pendingSource='';
-    sourceFailed=source!==id;
-    sourceControls();
-    if(sourceFailed&&id==='foreca')$('#sourceStatus').textContent=tr('Check your Foreca key and connection.');
-   }
-  };
+  button.innerHTML='<i aria-hidden="true"></i><b>'+labels[0]+'</b>';
+  button.onclick=()=>selectSource(id);
   return button;
  }));
 }
-$('#manageKey').onclick=()=>{
- const box=$('#forecaSetup');
- box.hidden=!box.hidden;
- if(!box.hidden)box.scrollIntoView({block:'center'});
- else $('#apiKey').value='';
-};
 $('#keyForm').onsubmit=async e=>{
  e.preventDefault();
  if(pendingSource)return;
- const key=$('#apiKey').value.trim();
+ const key=$('#apiKey').value.trim(),id=keyProvider;
  $('#apiKey').value='';
- if(!key||!window.Solis?.saveForecaKey?.(key)){
-  $('#sourceStatus').textContent=tr('Check your Foreca key and connection.');return;
+ if(!key||!putKey(id,key)){
+  $('#sourceStatus').textContent=tr('Invalid API key.');return;
  }
- $('#forecaSetup').hidden=true;
- if(source==='foreca'){
-  pendingSource='foreca';sourceControls();
-  const previous=last;
-  try{await load(place)}
-  finally{
-   pendingSource='';sourceControls();
-   if(last===previous)$('#sourceStatus').textContent=tr('Check your Foreca key and connection.');
-  }
- }
- else $('#sourceList [data-source=foreca]').click();
+ await selectSource(id,true);
 };
 $('#removeKey').onclick=()=>{
- if(source==='foreca'||pendingSource){$('#sourceStatus').textContent=tr('Select another source before removing the key.');return}
- if(window.Solis?.saveForecaKey?.(''))sourceControls();
+ if(source===keyProvider||pendingSource){$('#sourceStatus').textContent=tr('Select another source before removing the key.');return}
+ if(putKey(keyProvider,'')){
+  $('#forecaSetup').hidden=true;
+  $('#apiKey').value='';
+  sourceControls();
+ }
 };
 function cachedForecast(p){
  const entry=JSON.parse(store['cache'+key(p)]||'null');
+ if(entry?.source==='accu'&&Date.now()-entry.last>14*86400000){store.removeItem('cache'+key(p));return null}
  return entry&&(entry.source||'auto')===source?entry:null;
 }
 let lastAttempt=0;
@@ -745,13 +738,13 @@ async function load(p,save=false,manual=false,requested=source,replaceAlias=fals
 const savedList=$('#saved'),locationPanel=$('#panel');
 let drag=null;
 function beginHold(target,x,y){
- const container=target.closest('#mainChoices,#saved');
+ const container=target.closest('#saved');
  if(drag||!container||(container===savedList&&(saved.length<2||$('#renameForm'))))return;
- const row=target.closest('.location,.readingOption');
+ const row=target.closest('.location');
  if(!row||!target.closest('.grip,.placeName'))return;
  const hold=drag={container,row,x,y,start:y};
  hold.timer=setTimeout(()=>{
-  const list=[...container.querySelectorAll('.location,.readingOption')];
+  const list=[...container.querySelectorAll('.location')];
   if(!row.isConnected||!list.includes(row))return finishHold(false);
   const from=list.indexOf(row);
   const boxes=list.map(el=>el.getBoundingClientRect());
@@ -798,13 +791,10 @@ function finishHold(commit){
  clearTimeout(d.timer);
  if(!d.list)return;
  cancelAnimationFrame(d.frame);
- const dropped=commit&&d.to!==d.from&&d.container!==savedList
-  ?new Map(d.list.map(row=>[row.dataset.key,row.getBoundingClientRect().top])):null;
  d.container.classList.remove('sorting');
  d.row.classList.remove('lifting');
  d.list.forEach(el=>el.style.removeProperty('transform'));
  if(commit&&d.to!==d.from){
-  if(d.container!==savedList){moveField(d.from,d.to,dropped);return true}
   saved.splice(d.to,0,saved.splice(d.from,1)[0]);
   store.saved=JSON.stringify(saved);
   rows(savedList,saved,true);
@@ -816,7 +806,8 @@ function moveHold(x,y){
  if(!drag.list&&Math.hypot(x-drag.x,y-drag.start)>9)return finishHold(false);
  drag.y=y;
 }
-for(const container of [savedList,$('#mainChoices')]){
+{
+const container=savedList;
 container.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){finishHold(false);return}
  const t=e.touches[0];
@@ -946,7 +937,7 @@ function collapseSettings(){
   details.closing=false;
   details.open=false;
  }
- if(ordering){ordering=false;mainControls()}
+ cancelHomeDrag();
 }
 function openPanel(settings,sharing=false){
  $('#shareBody').hidden=!sharing;
@@ -1055,7 +1046,38 @@ $('#larger').onclick=()=>applyTextSize(textSize+5);
 $('#smaller').onclick=()=>applyTextSize(textSize-5);
 $('#normalSize').onclick=()=>applyTextSize(100);
 applyTextSize(textSize);
+function appearanceControls(){
+ const cover=store.cover||'Dynamic';
+ $('#appearanceTitle').textContent=tr('Appearance');
+ $('#coverTitle').textContent=tr('Home Cover');
+ $('#appearanceCard small').textContent=tr('Home Cover')+' · '+tr(cover);
+ $('#weeklyLabel').textContent=tr('Show Weekly Dates');
+ $('#weeklyDates').checked=store.weeklyDates==='on';
+ $('#coverChoices').replaceChildren(...['Dynamic','Skyline','Black','Eclipse'].map(name=>{
+  const b=document.createElement('button');
+  const model=data?previewModel():null;
+  b.dataset.cover=name;
+  b.innerHTML='<span class="coverScene" aria-hidden="true">'+
+   (name==='Black'?'':'<img alt="" src="cover-'+name+'.webp">')+
+   '<span>'+deg(model?.temp??(f?68:20))+'</span>'+sky(model?.sky||['Clear','part'],40)+'</span>'+
+   '<span class="coverName">'+tr(name)+'</span>';
+  b.setAttribute('aria-pressed',name===cover);
+  b.onclick=()=>{
+   store.cover=name;
+   for(const el of b.parentNode.children)el.setAttribute('aria-pressed',el===b);
+   $('#appearanceCard small').textContent=tr('Home Cover')+' · '+tr(name);
+   if(data)landscape(previewModel());
+  };
+  return b;
+ }));
+}
+$('#weeklyDates').onchange=e=>{
+ store.weeklyDates=e.target.checked?'on':'off';
+ if(data)redrawInPlace();
+};
 function refreshControls(){
+ window.backupLabels?.();
+ appearanceControls();
  $('#accessTitle').textContent=tr('Accessibility');
  $('#sizeLabel span').textContent=tr('Text Size');
  $('#normalSize').textContent=tr('Default Size')+' · 100%';
@@ -1076,7 +1098,7 @@ function refreshControls(){
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['mainCard','sun'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud']]){
+for(const [id,symbol] of [['appearanceCard','calendar'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','low']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
@@ -1084,9 +1106,9 @@ for(const [id,symbol] of [['mainCard','sun'],['accessCard','gear'],['intervalCar
   event.preventDefault();
   const opening=!details.open||details.closing;
   for(const other of document.querySelectorAll('#settingsList details[open]')){
-   if(other!==details&&!other.closing)animateFold(other,false);
+   if(other!==details&&!other.contains(details)&&!details.contains(other)&&!other.closing)animateFold(other,false);
   }
-  if(opening&&id==='mainCard'&&ordering){ordering=false;mainControls()}
+  if(id==='appearanceCard')cancelHomeDrag();
   animateFold(details,opening);
  });
 }
@@ -1119,11 +1141,7 @@ let rateTrigger=null,rateScrollTop=0;
 const intervalLabel=m=>m===0?tr('Manual'):m<60?m+' min':m/60+' h';
 function showInterval(button,minutes){
  button.value=minutes;
- $('#intervalCard summary small').replaceChildren(...['app','widget'].map(id=>{
-  const label=document.createElement('span');
-  label.textContent=$('#'+id+'Title').textContent+' '+intervalLabel(Number($('#'+id+'Rate').value));
-  return label;
- }));
+ $('#intervalCard summary small').textContent=['app','widget'].map(id=>$('#'+id+'Title').textContent+' '+intervalLabel(Number($('#'+id+'Rate').value))).join(' · ');
  button.innerHTML=intervalLabel(minutes)+icon('down',12);
  button.setAttribute('aria-label',tr(button.id==='appRate'?'App':'Widget')+' · '+intervalLabel(minutes));
 }
@@ -1342,8 +1360,8 @@ document.addEventListener('scroll',event=>{
  thumb.fadeTimer=setTimeout(()=>thumb.classList.remove('active'),850);
 },{capture:true,passive:true});
 
-document.addEventListener('contextmenu',e=>{if(e.target.id!=='apiKey')e.preventDefault()});
-document.addEventListener('selectstart',e=>{if(e.target.id!=='apiKey')e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(!e.target.matches('input[type=password]'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!e.target.matches('input[type=password]'))e.preventDefault()});
 const topBar=$('main>header');
 function updateGlass(){
  topBar.classList.toggle('scrolled',window.scrollY>2);

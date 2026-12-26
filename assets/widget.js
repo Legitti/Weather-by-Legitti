@@ -2,7 +2,8 @@
 (()=>{
  const editor=$('#editor'),sample=$('#widgetSample'),controls=$('#widgetControls');
  const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,accentIcons:false,wind:false};
- let draft,confirmation,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow;
+ window.widgetDefaults=Object.freeze({...defaults});
+ let draft,confirmation,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow,compactTomorrow;
  // Read native preferences and compute the outlook once, outside the normal tap path.
  function prepare(){
   if(!savedStyle){
@@ -13,6 +14,7 @@
   if(data&&(preparedData!==data||preparedLang!==lang)){
    const daily=JSON.parse(raw).daily;
    tomorrow=window.Solis?.tomorrowText?.(daily.weather_code[1]??-1,daily.precipitation_probability_max?.[1]??-1,lang==='fi')||tr('Tomorrow');
+   compactTomorrow=window.Solis?.compactTomorrow?.(daily.weather_code[1]??-1,daily.precipitation_probability_max?.[1]??-1,lang==='fi')||tr(data.days[1].sky[0]);
    preparedData=data;preparedLang=lang;
   }
  }
@@ -54,18 +56,78 @@
   line.append(label);
   sample.querySelector('.extra').append(line);
  }
+ const wall=$('#sampleWallpaper'),handle=$('#sampleGrip'),frame=$('#sampleFrame');
+ let cols=4,rows=1,dragSize;
+ function fitSample(){
+  if(editor.hidden)return;
+  const w=cols*82-8,h=rows*78-6;
+  const scale=Math.min(1.05,(wall.clientWidth-34)/w,Math.max(80,Math.min(innerHeight*.30,innerHeight<501?innerHeight-245:280))/h);
+  frame.style.width=w*scale+'px';frame.style.height=h*scale+'px';
+  sample.style.width=w+'px';sample.style.height=h+'px';sample.style.transform='scale('+scale+')';
+  wall.style.height=Math.round(h*scale+34)+'px';
+  const narrow=w<220,tall=narrow&&h>=195;
+  sample.classList.toggle('stacked',tall);
+  sample.classList.toggle('compactSample',narrow&&!tall);
+  sample.classList.toggle('wideSample',!narrow&&h>=85);
+  $('#sampleSize').textContent=cols+' × '+rows;
+  $('#sampleHint').textContent=narrow&&!tall?(lang==='fi'?'Lisätiedot eivät mahdu tähän kokoon.':'Extra details hidden at this size.'):
+   (lang==='fi'?'Esikatselu · Vedä kulmasta':'Preview · Drag the corner to resize');
+  for(const button of $('#sampleNote').querySelectorAll('button')){
+   const width=button.dataset.axis==='x',next=(width?cols:rows)+Number(button.value);
+   button.disabled=width?next<2||next>5:next<1||next>4;
+   button.setAttribute('aria-label',(width?(lang==='fi'?'Leveys':'Width'):(lang==='fi'?'Korkeus':'Height'))+(button.value==='1'?' +':' −'));
+  }
+  handle.setAttribute('aria-label',lang==='fi'?'Muuta esikatselun kokoa':'Resize preview');
+ }
+ function resizeSample(x,y){
+  cols=Math.max(2,Math.min(5,x));rows=Math.max(1,Math.min(4,y));fitSample();
+ }
+ for(const button of $('#sampleNote').querySelectorAll('button')){
+  button.onclick=()=>resizeSample(cols+(button.dataset.axis==='x'?+button.value:0),rows+(button.dataset.axis==='y'?+button.value:0));
+ }
+ handle.onpointerdown=e=>{
+  if(dragSize)return;
+  handle.setPointerCapture(e.pointerId);
+  dragSize={id:e.pointerId,x:e.clientX,y:e.clientY,cols,rows};
+  wall.classList.add('sizing');
+ };
+ handle.onpointermove=e=>{
+  if(dragSize?.id!==e.pointerId)return;
+  resizeSample(dragSize.cols+Math.round((e.clientX-dragSize.x)/36),dragSize.rows+Math.round((e.clientY-dragSize.y)/55));
+ };
+ handle.onlostpointercapture=()=>{dragSize=null;wall.classList.remove('sizing')};
+ handle.onkeydown=e=>{
+  if(e.key.startsWith('Arrow')){
+   e.preventDefault();
+   resizeSample(cols+(e.key==='ArrowRight')-(e.key==='ArrowLeft'),rows+(e.key==='ArrowDown')-(e.key==='ArrowUp'));
+  }
+ };
+ handle.onclick=e=>{if(!e.detail)resizeSample(4,1)};
+ window.addEventListener('resize',fitSample);
  function preview(){
   sample.className=draft.background;
   sample.classList.toggle('accentIcons',draft.accentIcons);
   sample.innerHTML=(draft.symbol?sky(data?.sky||['Cloudy','cloud'],62):'')+
    '<div><b></b>'+(draft.location?'<small>'+icon('pin',11)+'<span></span></small>':'')+'</div>'+
-   (draft.detail!=='none'||draft.wind?'<div class="extra"></div>':'');
+   (draft.detail!=='none'||draft.wind||source==='accu'?'<div class="extra"></div>':'');
   const temp=sample.querySelector('b');
   temp.textContent=deg(data?.temp)+(draft.unit&&data?(f?'F':'C'):'');
   temp.style.color=draft.gold?'var(--gold)':'white';
   if(draft.location)sample.querySelector('span').textContent=shortName(place);
-  if(draft.detail!=='none')addLine(detail(),detailSymbols[draft.detail]);
+  if(draft.accentIcons&&draft.detail==='tomorrow'){
+   addLine(tr('Tomorrow'),'calendar','detailHeader');
+   addLine(compactTomorrow||'—',null);
+  }else if(draft.accentIcons&&draft.detail==='solar'){
+   for(const text of detail().split('\n'))addLine(text,'sun');
+  }else if(draft.detail!=='none'){
+   const condition={sun:'sun',moon:'moon',rain:'drop',snow:'snow',storm:'storm'};
+   const symbol=draft.detail==='current'?condition[data?.sky[1]]||'cloud':detailSymbols[draft.detail];
+   addLine(detail(),symbol);
+  }
   if(draft.wind)addLine((draft.accentIcons?'':tr('Wind')+' ')+speed(data?.wind),'wind','windLine');
+  if(source==='accu')sample.querySelector('.extra').insertAdjacentHTML('beforeend',
+   '<a href="https://www.accuweather.com/"><img width="74" src="accuweather.png" alt="AccuWeather"></a>');
+  fitSample();
   $('#editorError').textContent='';
  }
  function updateDropdown(){
@@ -161,7 +223,6 @@
   prepare();
   draft={...savedStyle};
   $('#editorTitle').textContent=tr('Widget Editor');
-  $('#sampleNote').textContent=tr('4 × 1 preview · Narrow widgets may hide extra information.');
   $('#resetWidget').textContent=tr('Reset');
   $('#saveWidget').textContent=tr('Apply to all widgets');
   $('#exitWidget').innerHTML=icon('close');
@@ -169,7 +230,7 @@
   drawControls();
   collapseSettings();
   $('#panel').inert=true;
-  editor.hidden=false;
+  editor.hidden=false;fitSample();
   $('#editorList').scrollTop=0;
   $('#editor section').scrollTop=0;
   $('#exitWidget').focus({preventScroll:true});

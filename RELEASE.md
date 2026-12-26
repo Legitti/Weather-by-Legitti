@@ -1,23 +1,25 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.7/Weather-by-Legitti-2.7.apk)** · Android 8.0 or later
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.73/Weather-by-Legitti-2.73.apk)** · Android 8.0 or later · Build 114
 
-**Upgrading from v2.69 or 2.70-BETA?** Download the APK above and install it over the existing app. The older update checker reads the shorter v2.7 tag as an earlier release. Android recognizes build 112 as newer and keeps your saved locations and settings.
+Install over your existing version to keep saved locations and settings.
 
-## What's new since v2.69
+## What's new
 
-- The app icon now sits above the **Weather by Legitti** link at the bottom of the main forecast.
-- **Hourly Forecast** and expanded days use a compact wave for precipitation probability. Blue shows rain, white shows snow and pale blue shows sleet.
-- Dry hours use narrower columns. As you scroll, the wave and amount row collapse when the visible hours have no precipitation to show. Percentages and wind speeds stay visible.
+- **Home Screen Details** now uses the same gesture as **Share Forecast**. Tap a tile to select it, or hold and drag to move it. Each screen remembers its own order. The preview updates when you drop a tile.
+- **Appearance** brings together the detail tiles, optional weekly dates and four home covers. Try Dynamic, Skyline, Black or Eclipse with your current temperature and weather icon.
+- **Widget Editor** lets you drag the preview corner to try different sizes. Narrow layouts hide extra readings when space is limited.
+- **Backup & Restore** saves locations, app preferences, widget settings and share layouts to a JSON file. By default, the file contains readable coordinates and excludes API keys. Turn on **Include API Keys** to encrypt the whole file with a password.
+- **Share Forecast** can hide the large weather icon while keeping the hourly and daily icons. Skyline has a redesigned bridge and waterfront reflections.
+- **Hourly Forecast** resizes more smoothly and hides amounts below 0.1 mm or 0.01 in.
+- **Weather Source** has a compact layout and optional AccuWeather support for 12 hours and five days. It requires your own key and a license covering this use. Open-Meteo remains the default.
 
-<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.7/docs/images/footer-27.png" width="220" alt="App icon above the Weather by Legitti link"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.7/docs/images/waves-27.png" width="300" alt="Hourly precipitation wave and compact dry forecast">
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/details-273.png" width="235" alt="Home screen readings with Wind Speed first"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/widget-273.png" width="235" alt="Resizable widget preview"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/backup-273.png" width="235" alt="Encrypted backup options">
 
 ## Suomeksi
 
-Sovelluksen kuvake on nyt Weather by Legitti -linkin yläpuolella. Tuntiennusteen sininen aalto kuvaa vesisateen, valkoinen lumisateen ja vaaleansininen rännän todennäköisyyttä. Kuivalla säällä ennuste vie vähemmän tilaa.
+Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot**. Valitse tieto napauttamalla tai siirrä sitä pitämällä ruutua painettuna ja vetämällä. Jaettavan ennustekuvan tiedot voi järjestää erikseen.
 
-Jos käytössäsi on v2.69 tai 2.70-BETA, lataa APK-tiedosto ja asenna se nykyisen sovelluksen päälle. Vanha päivitystarkistus tulkitsee lyhyen versionumeron väärin.
+Voit myös muuttaa pienoisohjelman esikatselun kokoa ja varmuuskopioida sijainnit sekä asetukset. Jos valitset **Sisällytä API-avaimet**, koko tiedosto salataan salasanalla.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.7/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.7/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.73/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.73/docs/CHANGELOG.md)
 
-**APK SHA-256**
-
-`141c851a64eba300cce09736ed35362ae28c179ff96cc080c9ebff2ee8d76605`
+**APK SHA-256** `733c3fc470470f4cb4dcad64ca5bc17959662e737473e3c82e8b0dfbd9bf9011`
