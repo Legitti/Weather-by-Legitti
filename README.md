@@ -4,21 +4,21 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.69](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.69/Weather-by-Legitti-2.69.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.69)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.7](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.7/Weather-by-Legitti-2.7.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.7)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 [User guide](GUIDE.md) · [Changes since v2.29](docs/CHANGELOG.md) · [Build on Linux](GUIDE.md#build-on-linux)
 
-## New in v2.69
+**Upgrading from v2.69 or 2.70-BETA?** Download the APK above and install it over the existing app. The older update checker reads the shorter v2.7 tag as an earlier release. Android recognizes build 112 as newer and keeps your saved locations and settings.
 
-- The app icon appears on the loading screen and below the **Weather by Legitti** link at the bottom of the forecast.
-- **Hourly Forecast** and expanded days now use one gold curve for precipitation probability. Temperatures appear in white. Read the expected amount in millimeters or inches below each percentage. Refresh once after updating to fetch amounts for cached forecasts.
-- Rain icons show at least two drops at 50% and three at 80%. Gold drops under a cloud indicate heavy rain.
-- **Share Forecast** adds **Skyline**, a waterfront scene that changes with the forecast. Classic is now **Dynamic**. **Show Date**, **Show Icons** and **Show °C or °F** let you customize the image. The unit switch works even with Main Forecast off.
-- Find **Weather Animations** under **Accessibility** and widget controls under **Widget Editor → Icons**. Finnish settings have updated capitalization, and day length uses a shorter format.
+## New in v2.7
 
-<img src="docs/images/loading-269.png" width="220" alt="Loading screen with the moon and cloud app icon"> <img src="docs/images/footer-269.png" width="220" alt="App icon below the Weather by Legitti link">
+- The app icon now sits above the **Weather by Legitti** link at the bottom of the main forecast.
+- **Hourly Forecast** and expanded days use a compact wave for precipitation probability. Blue shows rain, white shows snow and pale blue shows sleet.
+- Dry hours use narrower columns. As you scroll, the wave and amount row collapse when the visible hours have no precipitation to show. Percentages and wind speeds stay visible.
+
+<img src="docs/images/footer-27.png" width="220" alt="App icon above the Weather by Legitti link"> <img src="docs/images/waves-27.png" width="300" alt="Hourly precipitation wave and compact dry forecast">
 
 ## Features
 
@@ -36,13 +36,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 | Hourly preview | Weekly forecast | Today's details in Finnish |
 |:---:|:---:|:---:|
-| ![Hourly precipitation and temperature](docs/images/hourly-269.png) | ![One day expanded into hours](docs/images/weekly-235.png) | ![Wind, sunrise and day length](docs/images/finnish-235.png) |
+| ![Hourly precipitation and temperature](docs/images/hourly-27.png) | ![One day expanded into hours](docs/images/weekly-235.png) | ![Wind, sunrise and day length](docs/images/finnish-235.png) |
 
 *Screenshots use sample forecasts.*
 
 - **Preview an hour.** Tap an hour in the next 24 hours or expand a day in the weekly forecast. The temperature, wind and mountain sky follow your choice. Tap **Now** to return. Opening another day closes the previous one.
 - **Read the icons.** Rain icons show at least two drops from 50% and three from 80%. Heavy rain always shows three drops. Snowflake count follows intensity. Gold under a cloud means heavy precipitation. The separate drop beside a rain percentage turns gold at 50% or higher. Even light rain can be very likely.
-- **Read the chart.** The gold curve tracks precipitation probability for rain, snow and mixed weather. Temperatures appear in white. Below 10%, the curve fades and the percentage stays visible. Hourly amounts appear below the percentages in millimeters or inches.
+- **Read the chart.** A blue wave tracks rain probability and turns white for snow. The chart contracts in dry weather. Temperatures appear in white. Below 10%, the curve fades and the percentage stays visible. Hourly amounts appear below the percentages in millimeters or inches.
 - **Plan around daylight.** Today's details includes wind direction, gusts, pressure, UV, sunrise, sunset and a daylight curve. It stays on today while you preview other hours.
 
 ## Make it yours
@@ -74,7 +74,9 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 
 ## Suomeksi
 
-Sovelluksen kuvake näkyy latausnäytössä ja ennusteen alareunassa. Tuntiennusteen kultainen käyrä näyttää sateen todennäköisyyden. Sademäärä näkyy prosenttiluvun alla. Päivitä ennuste kerran asennuksen jälkeen. Voit valita ennustekuvan taustaksi Skylinen ja piilottaa lämpötilan yksikön myös silloin, kun pääennuste on pois käytöstä.
+Sovelluksen kuvake on nyt Weather by Legitti -linkin yläpuolella. Tuntiennusteen sininen aalto kuvaa vesisateen, valkoinen lumisateen ja vaaleansininen rännän todennäköisyyttä. Kuivalla säällä ennuste vie vähemmän tilaa.
+
+Jos käytössäsi on v2.69 tai 2.70-BETA, lataa APK-tiedosto ja asenna se nykyisen sovelluksen päälle. Vanha päivitystarkistus tulkitsee lyhyen versionumeron väärin.
 
 Valitse **Jaa ennuste** ja säädä kuvan tietoja valinnoilla **Tämän päivän päivämäärä** ja **Näytä sijainti**. Valitse alareunasta **Tallenna kuva** tai **Jaa**. Voit myös valita ennustepaikan kartalta ilman GPS-paikannusta.
 

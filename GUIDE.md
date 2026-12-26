@@ -1,10 +1,12 @@
-# Weather by Legitti 2.69
+# Weather by Legitti 2.7
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.69/Weather-by-Legitti-2.69.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.7/Weather-by-Legitti-2.7.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
 Install the APK on Android 8.0 or later with an up-to-date Android System WebView. Allow installation from your browser or file manager if Android requests it. You can revoke this permission afterward. Install over an official older version to keep your data. Open the app once after updating.
+
+**Upgrading from v2.69 or 2.70-BETA?** Download the APK above and install it over the existing app. The older update checker reads the shorter v2.7 tag as an earlier release. Android recognizes build 112 as newer and keeps your saved locations and settings.
 
 While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Settings → Check Updates lets you check manually. When a newer stable release includes a matching APK, tap **Install Update** to download it inside the app. Weather by Legitti checks the package name, release version, build number and signing certificate. Android may ask you to allow installs from this app before you confirm installation. **View on GitHub** opens the release notes and asset list. The app never installs updates automatically.
 
@@ -26,7 +28,7 @@ Tap a **Weekly forecast** row for the full day. Only one day opens at a time. Ta
 
 Rain icons start with one, two or three drops according to intensity. At 50% chance or higher they show at least two drops, and at 80% they show three. For example, light rain at 99% shows three silver drops. Snowflake count follows intensity. Sleet combines drops and flakes. Under a cloud, silver marks indicate light or moderate precipitation and gold indicates heavy rain or snow. The separate drop beside a rain percentage turns gold at 50% regardless of intensity. The percentage shows probability separately and is bold from 50% upward. Only one day in the weekly forecast opens at a time.
 
-The gold curve shows hourly precipitation probability on a fixed 0–100% scale for rain, snow and mixed weather. Temperatures appear in white above the curve. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
+The hourly wave shows precipitation probability on a fixed 0–100% scale. Blue means rain, white means snow and pale blue means sleet. Dry hours use narrower columns. The wave collapses when all visible chances are below 10% or unavailable. The amount row collapses when no visible hour has a positive amount. Temperatures appear in white above the curve. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
 
 The number below each hourly percentage is the forecast precipitation total for that hour in millimeters or inches. Snow and sleet use their liquid equivalent. Open-Meteo supplies this field for its models and the FMI combination. Foreca supplies its hourly accumulation when available. A dash means the provider or cached forecast lacks a reading. Trace amounts appear as <0.1 mm or <0.01 in. Refresh once after updating to fetch amounts for older saved forecasts.
 
@@ -109,4 +111,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.69.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.7.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

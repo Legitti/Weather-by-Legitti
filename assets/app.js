@@ -74,54 +74,64 @@ async function parse(raw){
  result.offset=utc_offset_seconds;
  return result;
 }
-function precipitationTrend(list){
- const width=62*list.length;
- const segments=[];
- let segment=[];
- const yFor=value=>38-32*Math.min(1,Math.max(0,value/100));
- list.forEach((v,i)=>{
-  const value=v.rain;
-  if(!Number.isFinite(value)||value<10){segment=[];return}
-  if(!segment.length)segments.push(segment);
-  segment.push({x:31+62*i,y:yFor(value),i});
- });
- if(!segments.length)return '';
- const paths=segments.map(points=>{
-  const curve=points.slice();
-  const id='precip'+(++chartId);
-  const paint='url(#'+id+')';
-  // Ease toward the adjacent sub-threshold reading. At the edge of the
-  // forecast or a data gap, fade horizontally without inventing a value.
-  function tail(point,dir){
-   const value=list[point.i+dir]?.rain;
-   const valid=Number.isFinite(value);
-   return {x:point.x+dir*(valid?62:31),y:valid?yFor(value):point.y,i:point.i,fade:true};
-  }
-  curve.unshift(tail(points[0],-1));
-  curve.push(tail(points[points.length-1],1));
-  const left=curve[0].x,span=curve[curve.length-1].x-left;
-  const stops=curve.map(({x,i,fade})=>{
-   const opacity=fade?0:Math.min(1,.55+(list[i].rain-10)*.03);
-   return `<stop offset="${(x-left)/span}" stop-color="currentColor" stop-opacity="${opacity}"/>`;
-  });
-  const defs=`<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${left}" x2="${left+span}" y1="0" y2="0">${stops.join('')}</linearGradient></defs>`;
-  // Limit tangents at local extrema so the curve never overshoots a forecast.
-  const slopes=curve.map((p,i)=>{
-   if(!i||i===curve.length-1)return 0;
-   const a=curve[i-1],b=curve[i+1];
-   const before=(p.y-a.y)/(p.x-a.x),after=(b.y-p.y)/(b.x-p.x);
-   return before*after>0?2*before*after/(before+after):0;
-  });
-  let line=`M${curve[0].x} ${curve[0].y}`;
-  for(let i=1;i<curve.length;i++){
-   const a=curve[i-1],b=curve[i],dx=(b.x-a.x)/3;
-   line+=` C${a.x+dx} ${a.y+dx*slopes[i-1]} ${b.x-dx} ${b.y-dx*slopes[i]} ${b.x} ${b.y}`;
-  }
-  const dots=points.map(({x,y})=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('');
-  return `${defs}<path fill="${paint}" mask="url(#precipFade)" d="${line} V44 H${curve[0].x} Z"/><path d="${line}" stroke="${paint}" stroke-width="2" fill="none"/>${dots}`;
- }).join('');
- return `<svg class="chart rain-chart" aria-hidden="true" width="${width}" height="44" viewBox="0 0 ${width} 44" preserveAspectRatio="none">${paths}</svg>`;
+function hourWidth(v){
+ const wet=v.rain>=10||v.precipMm>0;
+ const windWidth=6+speed(v.wind).length*6.4;
+ return Math.ceil(Math.max(wet?62:54,windWidth,use12Hour?60:0,f&&wet?66:0));
 }
+function precipitationTrend(list,widths=list.map(hourWidth)){
+ let width=0;
+ const points=list.map((v,i)=>{
+  const x=width+widths[i]/2;
+  width+=widths[i];
+  const known=Number.isFinite(v.rain);
+  const wet=known&&v.rain>=10;
+  return {x,wet,known,y:wet?20-18*Math.min(1,v.rain/100):22,
+   color:v.sky?.[0]==='Sleet'?'#BBE5FF':v.sky?.[1]==='snow'?'#FFFFFF':'#49B4FF'};
+ });
+ if(!points.some(p=>p.wet))return '';
+ const id='wave'+(++chartId);
+ const parts=[];
+ // Fade to the baseline on dry hours and stop at the column edge for missing data.
+ for(let i=0;i<points.length;){
+  if(!points[i].wet){i++;continue}
+  const start=i;
+  while(points[i]?.wet)i++;
+  const first=points[start],last=points[i-1];
+  const edge=(p,neighbor,x)=>({...p,x:neighbor?.known?neighbor.x:x,y:neighbor?.known?22:p.y,wet:false});
+  const band=[edge(first,points[start-1],first.x-widths[start]/2),
+   ...points.slice(start,i),edge(last,points[i],last.x+widths[i-1]/2)];
+  const left=band[0],right=band[band.length-1],key=id+'-'+start;
+  const stops=band.map(p=>`<stop offset="${(p.x-left.x)/(right.x-left.x)}" stop-color="${p.color}" stop-opacity="${p.wet?1:0}"/>`).join('');
+  let d=`M${left.x} ${left.y}`;
+  for(let j=1;j<band.length;j++){
+   const a=band[j-1],b=band[j],mid=(a.x+b.x)/2;
+   d+=` C${mid} ${a.y} ${mid} ${b.y} ${b.x} ${b.y}`;
+  }
+  parts.push(`<defs><linearGradient id="${key}" gradientUnits="userSpaceOnUse" x1="${left.x}" x2="${right.x}">${stops}</linearGradient></defs>
+   <path d="${d} V26 H${left.x} Z" fill="url(#${key})" mask="url(#precipFade)"/>
+   <path d="${d}" stroke="url(#${key})" stroke-width="1.8" fill="none"/>`);
+ }
+ return `<svg class="chart rain-chart" aria-hidden="true" width="${width}" height="26" viewBox="0 0 ${width} 26" preserveAspectRatio="none">${parts.join('')}</svg>`;
+}
+function fitHourly(area){
+ const strip=area?.firstElementChild;
+ if(!strip?.classList.contains('hours')||!area.clientWidth)return;
+ const left=area.scrollLeft, right=left+area.clientWidth;
+ let wave=false,amount=false;
+ for(const hour of strip.children){
+  if(!hour.classList.contains('hour'))break;
+  const x=hour.offsetLeft;
+  if(x>=right)break;
+  if(x+hour.offsetWidth<=left)continue;
+  wave ||= hour.hasAttribute('data-wave');
+  amount ||= hour.hasAttribute('data-amount');
+  if(wave&&amount)break;
+ }
+ strip.classList.toggle('dry',!wave);
+ strip.classList.toggle('noAmount',!amount);
+}
+window.addEventListener('resize',()=>document.querySelectorAll('.scroll').forEach(fitHourly));
 function hourlyPrecip(v){
  const mm=v.precipMm,known=Number.isFinite(mm);
  const value=f?mm/25.4:mm,step=f ? .01 : .1;
@@ -132,11 +142,11 @@ function hourlyPrecip(v){
   ${probability(v)}<span class="hourAmount${mm>0?' wet':''}">${amount}</span></span>`;
 }
 function hourly(list,current=false){
- const chart=precipitationTrend(list);
+ const widths=list.map(hourWidth),chart=precipitationTrend(list,widths);
  const columns=list.map((v,i)=>{
   const now=current&&i===0;
   const index=now?-1:data.hours.indexOf(v);
-  return `<button class="hour" data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${hourlyPrecip(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
+  return `<button class="hour" style="--column:${widths[i]}px" ${v.rain>=10?'data-wave':''} ${v.precipMm>0?'data-amount':''} data-hour="${index}" aria-pressed="${index===previewIndex}"><span class="hourLabel${now?' nowBadge':''}">${now?tr('Now'):time(v.time,true)}</span>${sky(v.sky)}<b>${deg(v.temp)}</b>${hourlyPrecip(v)}<span class="hourWind" aria-label="${tr('Wind')} ${speed(v.wind)}">${speed(v.wind)}</span></button>`;
  }).join('');
  return `<div class="scrollFrame"><div class="scroll"><div class="hours${chart?'':' dry'}">${columns}${chart}</div></div><div class="scrollThumb" aria-hidden="true"></div></div>`;
 }
@@ -555,6 +565,7 @@ function renderForecast(){
  'Cloud Cover':data.clouds==null?'—':data.clouds+'%',Sunrise:time(d.rise),Sunset:time(d.set)}).map(([k,v],i)=>`<div><small aria-label="${tr(k)}">${icon(['drop','wind','sun',precipitation(d).symbol==='snow'?'snow':'umbrella','compass','flag','gauge-high','cloud','high','low'][i],14)}${gridLabel(k)}</small>${v}</div>`).join('')}${daylightGraph(d,data)}</div></article>
  <footer><span class="lastRefresh">${updatedLabel()}</span>${source==='auto'?'':`<div>${source==='foreca'?'<a href="https://www.foreca.com/">Powered by Foreca</a>':sourceName(source)}</div>`}</footer></div>`;
 
+ fitHourly($('#forecast .scroll'));
  const rows=[...document.querySelectorAll('.row')];
  function toggleDay(btn,expand){
   const el=btn.nextElementSibling,v=days[rows.indexOf(btn)];
@@ -565,6 +576,7 @@ function renderForecast(){
   el.hidden=false;
   el.inert=!expand;
   if(expand&&!el.firstChild)el.innerHTML=`<div class="detail"><b>${tr(v.sky[0])}</b><p>${expandedDate(v.date)}</p></div>${hourly(hours.filter(h=>h.time.startsWith(v.date)))}`;
+  if(expand)fitHourly(el.querySelector('.scroll'));
   const target=expand?el.scrollHeight:0;
   el.slide=$('#panel').hidden&&!restoring?transition(el,[
    {height:height+'px',opacity},
@@ -1313,6 +1325,7 @@ document.addEventListener('scroll',event=>{
  if(event.target.id==='editorList')return;
  const area=event.target===document?document.scrollingElement:event.target;
  const horizontal=area.classList.contains('scroll');
+ if(horizontal)fitHourly(area);
  if(!horizontal&&(area!==$('#panel')||$('#locationsBody').hidden))return;
  const thumb=horizontal?area.nextElementSibling:$('#verticalThumb');
  const visible=horizontal?area.clientWidth:area.clientHeight;

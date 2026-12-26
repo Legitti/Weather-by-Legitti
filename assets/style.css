@@ -22,21 +22,26 @@ article{position:relative;border-radius:24px;border:1px solid var(--card-border)
 h2{font-size:calc(15px * var(--text,1));gap:9px;margin:17px 17px 13px}h2 small{margin-left:auto;font-weight:400;font-size:calc(12px * var(--text,1))}
 .scroll{overflow-x:auto;scrollbar-width:none;padding:0 5px 16px}.scroll::-webkit-scrollbar{display:none}
 .hours{display:flex;position:relative;width:max-content}
-.hour{width:62px;text-align:center;font-size:calc(13px * var(--text,1));color:var(--gray);border-radius:18px;padding:10px 0}
-.hour>svg{display:block;margin:6px auto}.hour b{display:block;color:white;font-size:calc(17px * var(--text,1));margin-bottom:49px}
+.hour{width:calc(var(--column) * max(1,var(--text)));text-align:center;font-size:calc(13px * var(--text,1));color:var(--gray);border-radius:16px;padding:7px 0}
+.hour>svg{display:block;margin:2px auto}.hour b{display:block;color:white;font-size:calc(17px * var(--text,1));margin-bottom:29px}
 .hourPrecip{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
-.hour .rain{display:flex;align-items:center;justify-content:center;gap:3px;height:20px;font-size:calc(13px * var(--text,1))}
+.hour .rain{display:flex;align-items:center;justify-content:center;gap:3px;height:calc(19px * var(--text));font-size:calc(13px * var(--text,1))}
 .hourAmount{display:block;height:var(--amount-row);font-size:calc(11px * var(--text,1));line-height:var(--amount-row);white-space:nowrap;color:#999}
 .hourAmount.wet{color:#eee;font-weight:700}
-.hourWind{margin-top:4px}
+.hourWind{margin-top:2px}
 .rain.likely{font-weight:700}
 .rain.drop.likely svg{color:var(--gold)}
-.chart{position:absolute;left:0;pointer-events:none;color:var(--gold)}
-.hours{--wind-row:24px;--amount-row:calc(19px * var(--text,1))}
-.hourWind{display:block;height:var(--wind-row);line-height:var(--wind-row);white-space:nowrap;color:#ddd;font-size:calc(12px * var(--text,1));font-variant-numeric:tabular-nums}
-.chart{bottom:calc(37px + var(--wind-row) + var(--amount-row))}
-.rain-chart circle{stroke:currentColor;stroke-width:1.6px;fill:#000}
-.hours.dry .hour b{margin-bottom:8px}
+.hours{--wind-row:calc(19px * var(--text));--amount-row:calc(16px * var(--text))}
+.hourWind{display:block;height:var(--wind-row);line-height:var(--wind-row);white-space:nowrap;color:#ddd;font-variant-numeric:tabular-nums}
+.chart{position:absolute;left:0;bottom:calc(10px + 19px * var(--text) + var(--wind-row) + var(--amount-row));width:100%;height:26px;pointer-events:none}
+.hours.noAmount{--amount-row:0px}
+.hourAmount{overflow:hidden}
+.hours.dry .hour b{margin-bottom:5px}
+.hours.dry .chart{height:0}
+@media(prefers-reduced-motion:no-preference){
+ :root:not(.still) .hour b{transition:margin-bottom .14s ease}
+ :root:not(.still) .hourAmount,:root:not(.still) .chart{transition:height .14s ease,bottom .14s ease}
+}
 .rain{font-size:calc(12px * var(--text,1));color:#fff;white-space:nowrap}
 .row{width:calc(100% - 32px);margin:auto;height:56px;gap:5px;font-size:calc(14px * var(--text,1))}
 .row span:first-child{width:20%;text-align:left}.row b{width:35px;font-weight:normal;text-align:right}.row b:first-of-type{color:var(--gray)}
@@ -556,8 +561,7 @@ html{touch-action:pan-x pan-y}
 #intro .weatherBrand{font-size:calc(19px * var(--text,1))}
 .appIcon{display:block;object-fit:contain;pointer-events:none}
 #opening .appIcon{margin:16px auto 6px}
-#credit .appIcon{margin-top:-6px}
-#credit{flex-direction:column;gap:4px}
+#credit{flex-direction:column;gap:0}
 #scaleControls{display:flex;align-items:center;gap:12px}
 #scaleControls button{color:var(--gold);border:1px solid #444;border-radius:22px}
 #scaleControls button:disabled{opacity:.35}
@@ -565,8 +569,6 @@ html{touch-action:pan-x pan-y}
 #options #sizeLabel{min-height:32px}
 #normalSize{width:100%;margin-bottom:8px;color:var(--gold);font-size:calc(13px * var(--text,1))}
 #settingsList summary>span,#sourceList button b,.grid>div{overflow-wrap:anywhere;min-width:0}
-.hour{width:calc(62px * max(1,var(--text)))}
-.chart{width:100%}
 .largeText h2{flex-wrap:wrap}
 .largeText .preferences .choice button{height:auto;overflow-wrap:anywhere}
 .largeText #shareFields button{min-height:68px}

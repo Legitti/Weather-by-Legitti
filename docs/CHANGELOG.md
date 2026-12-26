@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.7](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.7)
+
+- The app icon now sits above the **Weather by Legitti** link at the bottom of the main forecast.
+- **Hourly Forecast** and expanded days use a compact wave for precipitation probability. Blue shows rain, white shows snow and pale blue shows sleet.
+- Dry hours use narrower columns. As you scroll, the wave and amount row collapse when the visible hours have no precipitation to show. Percentages and wind speeds stay visible.
+
 ## [v2.69](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.69)
 
 - The app icon appears on the loading screen and below the **Weather by Legitti** link at the bottom of the forecast.
