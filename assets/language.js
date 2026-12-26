@@ -1,6 +1,7 @@
 'use strict';
 let lang=localStorage.lang==='fi'?'fi':'en';
 const finnish={
+ 'Pull to refresh':'Päivitä vetämällä','Release to refresh':'Päivitä vapauttamalla','Refreshing…':'Päivitetään…',
  'Appearance':'Ulkoasu','Home Cover':'Kansikuva','Show Weekly Dates':'Näytä viikkoennusteen päivämäärät',
  'Readings':'Tiedot','Provider':'Palvelu','Personal API key':'Henkilökohtainen API-avain',
  'Manage key':'Hallitse avainta','Invalid API key.':'Virheellinen API-avain.',

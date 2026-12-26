@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.75](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.75/Weather-by-Legitti-2.75.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.75)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.78](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.78/Weather-by-Legitti-2.78.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.78)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,15 +12,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.75
+## New in v2.78
 
-- **Widget Editor → Temperature Color** now offers **White** and **Number Only**. If you used Gold, your widget automatically switches to Number Only. The temperature stays gold while °, °C and °F stay white.
-- The widget’s location pin and sunrise and sunset arrows are gold. The Icons switch still controls extra information and wind icons.
-- Turn off **Show Day Name** in Share Forecast to make the location the headline. A selected forecast hour stays visible.
-- Skyline is now **City** in English and **Kaupunki** in Finnish. Your saved cover still works.
-- Open **Settings → Check Updates → Patch Notes** to see what changed. New update prompts also show release notes before installation.
+- **Pull to refresh** at the top of the forecast. Release when the gold ring fills to fetch the latest weather, or release early to cancel. You can still use the refresh button.
+- **Settings → Check Updates → Patch Notes** now shows a document icon and the installed version. When an update is available, **What’s New** opens its notes separately.
+- Look for the new history icon beside **Backup & Restore**.
 
-<img src="docs/images/numbers-275.png" width="230" alt="Widget editor with Number Only selected"> <img src="docs/images/patch-275.png" width="230" alt="Patch notes for version 2.75"> <img src="docs/images/city-275.png" width="230" alt="City forecast card with the location as its heading">
+<img src="docs/images/refresh-278.png" width="230" alt="Pull down until the gold ring fills"> <img src="docs/images/settings-278.png" width="230" alt="Settings with the installed version beside Patch Notes"> <img src="docs/images/patch-278.png" width="230" alt="Patch notes for v2.78">
 
 ## Features
 
@@ -75,6 +73,10 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Päivitä sää vetämällä ennustenäkymän yläreunasta alaspäin. Vapauta, kun kultainen rengas täyttyy. Jos vapautat aiemmin, päivitys peruuntuu.
+
+Kohdassa **Asetukset → Tarkista päivitykset → Julkaisutiedot** näkyy nyt asennetun version numero. Kun päivitys on saatavilla, voit lukea uuden version tiedot erikseen. Tunnistat **Varmuuskopiointi ja palautus** -valikon uudesta historiakuvakkeesta.
 
 Valitse pienoisohjelman lämpötilan väriksi **Valkoinen** tai **Vain numero**. Aiempi Kulta-valinta vaihtuu automaattisesti Vain numero -valintaan. Astemerkki ja yksikkö pysyvät valkoisina. Sijaintimerkki sekä auringonnousun ja -laskun nuolet ovat kultaisia.
 

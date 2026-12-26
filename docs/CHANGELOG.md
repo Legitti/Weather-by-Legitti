@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.78](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.78)
+
+- **Pull to refresh** at the top of the forecast. Release when the gold ring fills to fetch the latest weather, or release early to cancel. You can still use the refresh button.
+- **Settings → Check Updates → Patch Notes** now shows a document icon and the installed version. When an update is available, **What’s New** opens its notes separately.
+- Look for the new history icon beside **Backup & Restore**.
+
 ## [v2.75](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.75)
 
 - **Widget Editor → Temperature Color** now offers **White** and **Number Only**. If you used Gold, your widget automatically switches to Number Only. The temperature stays gold while °, °C and °F stay white.

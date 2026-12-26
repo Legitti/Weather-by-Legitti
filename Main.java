@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.75 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.78 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);

@@ -1,6 +1,6 @@
-# Weather by Legitti 2.75
+# Weather by Legitti 2.78
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.75/Weather-by-Legitti-2.75.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.78/Weather-by-Legitti-2.78.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -8,7 +8,7 @@ Install the APK on Android 8.0 or later with an up-to-date Android System WebVie
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Under **Settings → Check Updates**, tap **Patch Notes** to read about the installed version offline. When a new release is found, the update prompt shows its GitHub notes. Tap **Later** to dismiss it. The new version’s notes remain available in Check Updates during that session. Finnish notes are shown when the release includes a Suomeksi section. When a newer stable release includes a matching APK, tap **Install Update** to download it inside the app. Weather by Legitti checks the package name, release version, build number and signing certificate. Android may ask you to allow installs from this app before you confirm installation. **View on GitHub** opens the release notes and asset list. The app never installs updates automatically.
+While open, the app checks GitHub’s public latest release endpoint once a day. GitHub receives a standard HTTPS request with the app version and your network address. No weather location or Foreca key is included. Under **Settings → Check Updates**, tap **Patch Notes** to read about the installed version offline. When a new release is found, the update prompt shows its GitHub notes. Tap **Later** to dismiss it. Tap **What’s New** in Check Updates to read the new version’s notes again during that session. Finnish notes are shown when the release includes a Suomeksi section. When a newer stable release includes a matching APK, tap **Install Update** to download it inside the app. Weather by Legitti checks the package name, release version, build number and signing certificate. Android may ask you to allow installs from this app before you confirm installation. **View on GitHub** opens the release notes and asset list. The app never installs updates automatically.
 
 ## Locations
 
@@ -70,6 +70,8 @@ The menu below the general preferences keeps one section expanded at a time. Ope
 
 ### Refresh Intervals
 
+To refresh manually, pull down at the top of the main forecast. Release when the gold ring fills. Release earlier to cancel, or use the refresh button in the header. Horizontal gestures still scroll the hourly forecast and switch saved locations.
+
 The app defaults to 15 minutes while visible and the widget to one hour. Choose 15 or 30 minutes, 1, 2, 3 or 6 hours, or Manual. In Manual the app reopens the last cached forecast when available. Tap the refresh arrow or choose a location for fresh data. The widget also receives updates from the app even if its own automatic checks are disabled. Android may defer widget updates to conserve power or wait for a network.
 
 The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-constrained jobs on Android 14 and newer. RECEIVE_BOOT_COMPLETED lets Android retain the scheduled job after restart. Removing the last widget or choosing Manual for the widget cancels that job. No background location access is requested.
@@ -123,4 +125,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.75.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.78.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

@@ -688,9 +688,16 @@ function refreshNotice(message,done=false){
  notice.classList.toggle('done',done);
  if(done)noticeTimer=setTimeout(()=>refreshNotice(''),1400);
 }
-async function load(p,save=false,manual=false,requested=source,replaceAlias=false){
+let loading=false;
+async function load(...args){
+ const request=++seq;
+ loading=true;
+ try{return await loadForecast(request,...args)}
+ finally{if(seq===request)loading=false}
+}
+async function loadForecast(id,p,save=false,manual=false,requested=source,replaceAlias=false){
  lastAttempt=Date.now();
- const id=++seq;if(!await engine){statusMessage(()=>tr('Update Android System WebView and reopen Weather by Legitti to load forecasts.'));return}
+ if(!await engine){statusMessage(()=>tr('Update Android System WebView and reopen Weather by Legitti to load forecasts.'));return}
  if(id!==seq)return;
  $('#refresh').classList.toggle('updating',manual);
  const notify=save;
@@ -995,9 +1002,10 @@ $('#settings').onclick=()=>openPanel(true);
 $('#place').onclick=()=>openPanel(false);
 $('#close').innerHTML=icon('close');
 $('#close').onclick=closePanel;
-$('#refresh').innerHTML=icon('refresh');$('#refresh').onclick=()=>{
- load(place,false,true);
-};
+function refreshCurrent(){
+ if(!loading&&!pendingSource)return load(place,false,true);
+}
+$('#refresh').innerHTML=icon('refresh');$('#refresh').onclick=refreshCurrent;
 function updateClockButtons(){
  $('#clock24').setAttribute('aria-pressed',!use12Hour);
  $('#clock12').setAttribute('aria-pressed',use12Hour);
@@ -1098,7 +1106,7 @@ function refreshControls(){
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['appearanceCard','calendar'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','low']]){
+for(const [id,symbol] of [['appearanceCard','calendar'],['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','clock-rotate-left']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
@@ -1392,3 +1400,69 @@ surface.addEventListener('touchend',event=>{
  scrollTo(0,0);
  load(saved[next],true);
 },{passive:false});
+
+// Lock only deliberate downward motion at the top. Horizontal gestures stay native.
+(()=>{
+ const pill=$('#pullRefresh'),label=pill.querySelector('span'),ring=pill.querySelector('circle');
+ const threshold=88;
+ let gesture=null,busy=false;
+ const atTop=()=>scrollY<=0&&$('#panel').hidden&&$('#releasePrompt').hidden&&!document.hidden;
+ function paint(distance,phase){
+  const progress=Math.min(1,distance/threshold);
+  const motion=motionAllowed();
+  const offset=motion?Math.round(54*progress+16*(1-Math.exp(-Math.max(0,distance-threshold)/60))):54;
+  surface.classList.toggle('pulling',phase!=='busy');
+  surface.classList.add('pullVisible');
+  surface.style.setProperty('--pull-offset',offset+'px');
+  pill.style.setProperty('--progress',motion?progress:1);
+  ring.style.strokeDashoffset=100-100*progress;
+  if(pill.dataset.phase!==phase){
+   pill.dataset.phase=phase;
+   label.textContent=tr(phase==='busy'?'Refreshing…':phase==='ready'?'Release to refresh':'Pull to refresh');
+  }
+ }
+ function clear(){
+  gesture=null;
+  surface.classList.remove('pulling','pullVisible');
+  surface.style.removeProperty('--pull-offset');
+  pill.style.removeProperty('--progress');
+  pill.dataset.phase='';
+ }
+ surface.addEventListener('touchstart',e=>{
+  if(gesture)clear();
+  if(e.touches.length!==1||busy||loading||pendingSource||!atTop()||
+     e.target.closest('header,a,input,.returnNow')||!$('#opening').hidden)return;
+  const t=e.touches[0];
+  gesture={x:t.clientX,y:t.clientY,locked:false,ready:false};
+ },{passive:true});
+ surface.addEventListener('touchmove',e=>{
+  if(!gesture)return;
+  if(!atTop()||loading||e.touches.length!==1||!e.cancelable)return clear();
+  const t=e.touches[0],dy=t.clientY-gesture.y,dx=Math.abs(t.clientX-gesture.x);
+  if(!gesture.locked){
+   if(Math.max(dx,Math.abs(dy))<5)return;
+   if(dy<=1.35*dx){gesture=null;return}
+   gesture.locked=true;
+   swipe=null;
+  }
+  e.preventDefault();
+  gesture.ready=dy>=threshold;
+  paint(Math.max(0,dy),gesture.ready?'ready':'pull');
+ },{passive:false});
+ surface.addEventListener('touchend',async e=>{
+  if(!gesture?.locked){gesture=null;return}
+  if(e.cancelable)e.preventDefault();
+  if(!gesture.ready||e.touches.length||loading||!atTop())return clear();
+  gesture=null;busy=true;
+  paint(threshold,'busy');
+  try{await refreshCurrent()}finally{busy=false;clear()}
+ },{passive:false});
+ surface.addEventListener('touchcancel',()=>{if(gesture)clear()});
+ function interrupt(){
+  if((gesture||busy)&&!atTop())clear();
+ }
+ window.addEventListener('scroll',interrupt,{passive:true});
+ document.addEventListener('visibilitychange',interrupt);
+ const observer=new MutationObserver(interrupt);
+ for(const el of [$('#panel'),$('#releasePrompt')])observer.observe(el,{attributes:true,attributeFilter:['hidden']});
+})();

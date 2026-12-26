@@ -32,17 +32,22 @@
   }
  }
  const help='Checks GitHub daily when the app is open.';
+ function notesRow(button,label,version){
+  button.innerHTML=icon('file-lines',18)+'<span></span><small></small>'+icon('down',13);
+  button.querySelector('span').textContent=label;
+  button.querySelector('small').textContent=version;
+ }
  window.updateLabels=()=>{
-  $('#updates h2').innerHTML=tr('Check Updates')+'<small>v'+appVersion+'</small>';
+  $('#updates h2').textContent=tr('Check Updates');
   check.classList.toggle('checking',checking);
   check.setAttribute('aria-busy',String(checking));
   check.classList.toggle('result',!!message);
   check.innerHTML=(message?'':icon('refresh',17))+'<span>'+tr(checking?'Checking…':message||'Check Now')+'</span>';
   helpText.textContent=tr(help);
   for(const a of downloads)a.innerHTML=icon('low',15)+tr(window.Solis?.installUpdate?'Install Update':'Download APK');
-  patch.innerHTML=icon('calendar',15)+tr('Patch Notes')+' · v'+appVersion;
+  notesRow(patch,tr('Patch Notes'),'v'+appVersion);
   availableNotes.hidden=!offer;
-  if(offer)availableNotes.textContent=tr('Patch Notes')+' · '+offer.tag;
+  if(offer)notesRow(availableNotes,lang==='fi'?'Uutta versiossa':'What’s New',offer.tag);
   if(!prompt.hidden)renderNotes();
  };
  function dismiss(){
@@ -54,16 +59,8 @@
  link.onclick=dismiss;
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
-  en:['Sunrise and sunset arrows are gold. Number Only replaces Gold and keeps the degree sign and unit white.',
-      'The widget location pin stays gold even when detail icons are off.',
-      'Hide the day name on a share card to feature the location instead.',
-      'Skyline is now called City. Your existing cover selection stays in place.',
-      'Read patch notes in Settings or before installing a new update.'],
-  fi:['Auringonnousun ja -laskun nuolet ovat kultaisia. Kulta-valinnan korvaa Vain numero. Astemerkki ja yksikkö pysyvät valkoisina.',
-      'Pienoisohjelman sijaintimerkki on aina kultainen.',
-      'Piilota viikonpäivä ja korosta sijainnin nimeä jaettavassa kuvassa.',
-      'Skyline on nyt Kaupunki. Aiempi taustavalintasi säilyy.',
-      'Voit lukea julkaisutiedot asetuksista tai ennen päivityksen asentamista.']
+  en:['Pull down at the top of the forecast and release when the gold ring fills to refresh the weather.','Look for the document icon to read patch notes and the history icon to back up or restore your settings.'],
+  fi:['Vedä ennustetta alaspäin sivun yläreunassa ja vapauta, kun kultainen rengas täyttyy.','Julkaisutiedot tunnistat asiakirjakuvakkeesta ja varmuuskopioinnin historiakuvakkeesta.']
  };
  let offer=null,viewingUpdate=false;
  function extractNotes(body){
