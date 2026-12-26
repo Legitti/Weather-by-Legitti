@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.73 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.75 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -104,6 +104,8 @@ public class Main extends Activity {
                                     }
                                 }
                                 org.json.JSONObject info=new org.json.JSONObject().put("tag",tag);
+                                String notes=release.optString("body","");
+                                info.put("notes",notes.substring(0,Math.min(24000,notes.length())));
                                 if(count==1)info.put("apk",apk);
                                 updater.offer(count==1?apk:null);
                                 return new WebResourceResponse("application/json","UTF-8",new ByteArrayInputStream(info.toString().getBytes("UTF-8")));

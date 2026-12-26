@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.73](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.73/Weather-by-Legitti-2.73.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.73)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.75](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.75/Weather-by-Legitti-2.75.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.75)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,17 +12,15 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.73
+## New in v2.75
 
-- **Home Screen Details** now uses the same gesture as **Share Forecast**. Tap a tile to select it, or hold and drag to move it. Each screen remembers its own order. The preview updates when you drop a tile.
-- **Appearance** brings together the detail tiles, optional weekly dates and four home covers. Try Dynamic, Skyline, Black or Eclipse with your current temperature and weather icon.
-- **Widget Editor** lets you drag the preview corner to try different sizes. Narrow layouts hide extra readings when space is limited.
-- **Backup & Restore** saves locations, app preferences, widget settings and share layouts to a JSON file. By default, the file contains readable coordinates and excludes API keys. Turn on **Include API Keys** to encrypt the whole file with a password.
-- **Share Forecast** can hide the large weather icon while keeping the hourly and daily icons. Skyline has a redesigned bridge and waterfront reflections.
-- **Hourly Forecast** resizes more smoothly and hides amounts below 0.1 mm or 0.01 in.
-- **Weather Source** has a compact layout and optional AccuWeather support for 12 hours and five days. It requires your own key and a license covering this use. Open-Meteo remains the default.
+- **Widget Editor → Temperature Color** now offers **White** and **Number Only**. If you used Gold, your widget automatically switches to Number Only. The temperature stays gold while °, °C and °F stay white.
+- The widget’s location pin and sunrise and sunset arrows are gold. The Icons switch still controls extra information and wind icons.
+- Turn off **Show Day Name** in Share Forecast to make the location the headline. A selected forecast hour stays visible.
+- Skyline is now **City** in English and **Kaupunki** in Finnish. Your saved cover still works.
+- Open **Settings → Check Updates → Patch Notes** to see what changed. New update prompts also show release notes before installation.
 
-<img src="docs/images/details-273.png" width="235" alt="Home screen readings with Wind Speed first"> <img src="docs/images/widget-273.png" width="235" alt="Resizable widget preview"> <img src="docs/images/backup-273.png" width="235" alt="Encrypted backup options">
+<img src="docs/images/numbers-275.png" width="230" alt="Widget editor with Number Only selected"> <img src="docs/images/patch-275.png" width="230" alt="Patch notes for version 2.75"> <img src="docs/images/city-275.png" width="230" alt="City forecast card with the location as its heading">
 
 ## Features
 
@@ -77,6 +75,10 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Valitse pienoisohjelman lämpötilan väriksi **Valkoinen** tai **Vain numero**. Aiempi Kulta-valinta vaihtuu automaattisesti Vain numero -valintaan. Astemerkki ja yksikkö pysyvät valkoisina. Sijaintimerkki sekä auringonnousun ja -laskun nuolet ovat kultaisia.
+
+Kun piilotat viikonpäivän jaettavasta ennustekuvasta, sijainnin nimi näkyy otsikkona. Skyline-taustan uusi nimi on **Kaupunki**. Voit lukea julkaisutiedot asetuksista ja päivityksen yhteydessä.
 
 Sovelluksen kuvake on nyt Weather by Legitti -linkin yläpuolella. Tuntiennusteen sininen aalto kuvaa vesisateen, valkoinen lumisateen ja vaaleansininen rännän todennäköisyyttä. Kuivalla säällä ennuste vie vähemmän tilaa.
 

@@ -9,7 +9,7 @@
   cover:covers,source:Object.keys(sources),appMinutes:intervals.map(String),
   textSize:Array.from({length:9},(_,i)=>String(90+i*5))
  };
- for(const k of ['motion','weeklyDates','homeUnit','homeIcons','shareWeatherIcon','shareUnit','shareDate','shareWeeklyDates','shareTime','shareSource','shareIcons'])choices[k]=['on','off'];
+ for(const k of ['motion','weeklyDates','homeUnit','homeIcons','shareWeatherIcon','shareDayName','shareUnit','shareDate','shareWeeklyDates','shareTime','shareSource','shareIcons'])choices[k]=['on','off'];
  const keys=[...Object.keys(choices),'fieldOrder','mainFields','shareLayout'];
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  function check(ok){if(!ok)throw Error('Invalid backup')}

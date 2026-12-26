@@ -21,7 +21,7 @@ const finnish={
  "Show Date":'Näytä päivämäärä','Show Location':'Näytä sijainti','Weekly Dates':'Näytä päivämäärät',
  'Show Clock Times':'Näytä kellonajat',
  'Weather Details':'Sään tiedot','Card Background':'Kortin tausta','Weather Provider':'Säätietojen lähde',
- 'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Dynamic':'Dynaaminen','Eclipse':'Pimennys','Skyline':'Skyline',
+ 'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Dynamic':'Dynaaminen','Eclipse':'Pimennys','City':'Kaupunki','Show Day Name':'Näytä viikonpäivä','Patch Notes':'Julkaisutiedot',
  'Only in another time zone':'Vain eri aikavyöhykkeellä',
  'Accessibility':'Esteettömyys','Text Size':'Tekstin koko','Default Size':'Oletuskoko',
  'Increase text size':'Suurenna tekstiä','Decrease text size':'Pienennä tekstiä',
@@ -70,7 +70,7 @@ const finnish={
  'Wind Gusts':'Puuskat','Air Pressure':'Ilmanpaine','Cloud Cover':'Pilvisyys',
  'Restore Defaults':'Palauta oletukset','No details':'Ei lisätietoja',
  'Widget Editor':'Pienoisohjelman muokkaus','Background':'Tausta','Clear':'Läpinäkyvä','Smoked':'Tumma','Black':'Musta','Gold Border':'Kultareunus',
- 'Temperature Color':'Lämpötilan väri','Gold':'Kulta','White':'Valkoinen','Extra Information':'Lisätiedot',
+ 'Temperature Color':'Lämpötilan väri','Gold':'Kulta','Number Only':'Vain numero','White':'Valkoinen','Extra Information':'Lisätiedot',
  'Tomorrow':'Huomenna','Conditions':'Säätila','High and low':'Ylin ja alin','Hidden':'Piilotettu',
  'Location':'Sijainti','Weather Icon':'Sääkuvake','Show °C or °F':'Näytä °C tai °F',
  'Reset':'Palauta','Apply to all widgets':'Käytä kaikissa','Could not save widget settings.':'Tallennus epäonnistui.',
@@ -85,7 +85,7 @@ const finnish={
  '. Check your connection and tap refresh or choose a city.':'. Tarkista verkkoyhteys ja päivitä sää tai valitse paikkakunta.',
  'Offline · Saved ':'Ei yhteyttä · Tallennettu ','Temperature':'Lämpötila'
 };
-const tr=s=>lang==='fi'?(finnish[s]??s):s;
+const tr=s=>{if(s==='Skyline')s='City';return lang==='fi'?(finnish[s]??s):s};
 const locale=()=>lang==='fi'?'fi-FI':'en-US';
 let statusText=()=>'';
 function statusMessage(fn){

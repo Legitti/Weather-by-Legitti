@@ -187,8 +187,12 @@
   const strip=hours.length?42+Math.ceil(hours.length/6)*93:0;
   const week=days.length?44+days.length*43:0;
   const panorama=s.style==='Skyline'?(main?75:146):0;
-  const height=72+panorama+hero+strip+week+44;
-  return {rows,hero,strip,week,height,panorama};
+  const emptyHeader=!$('#includeDayName').checked&&!$('#includeName').checked&&!$('#includeDate').checked&&
+   !($('#includeLocalTime').checked&&s.local)&&s.start===s.data.start&&
+   !(!main&&$('#includeUnit').checked&&!$('#includeSource').checked);
+  const trim=emptyHeader&&!panorama?44:0;
+  const height=72+panorama+hero+strip+week+44-trim;
+  return {rows,hero,strip,week,height,panorama,trim};
  }
  function picture(s,hours,days,main,name,showSource,showIcon){
   const {model}=s;
@@ -245,7 +249,8 @@
   const suffix=$('#includeUnit').checked?(f?'F':'C'):'';
   const unit=suffix?'°'+suffix:'';
   // Reserve the right edge for the calendar so switching days keeps it aligned.
-  const baseline=name||local?37:46;
+  const showDay=$('#includeDayName').checked;
+  const baseline=local||(showDay&&name)||(!showDay&&name&&clock)?37:46;
   const date=fullDate(stamp);
   const face=size=>'700 '+size+'px Comfortaa, sans-serif';
   function headerIcon(id,x,cy,size){
@@ -278,7 +283,7 @@
    headerIcon('calendar',left+11,cy,14);
    text(date,right-11,cy+5,13,gold,'right',width-42,700);
   }
-  right=badgeLeft-12;
+  if(showDay||showDate)right=badgeLeft-12;
   ctx.font=face(12);
   const clockWidth=clock?Math.ceil(ctx.measureText(clock).width)+18:0;
   const available=right-22-(clock?clockWidth+9:0);
@@ -286,11 +291,11 @@
   ctx.font=face(daySize);
   while(daySize>15&&ctx.measureText(dayName).width>available)ctx.font=face(--daySize);
   const dayWidth=Math.min(available,ctx.measureText(dayName).width);
-  text(dayName,22,cy+daySize*.36,daySize,white,'left',available,700);
+  if(showDay)text(dayName,22,cy+daySize*.36,daySize,white,'left',available,700);
   if(clock){
-   const x=22+dayWidth+9;
-   headerIcon('clock',x,cy,13);
-   text(clock,x+18,cy+4.5,12,white,'left',clockWidth-18,700);
+   const x=showDay?22+dayWidth+9:23,clockY=!showDay&&name?55:cy;
+   headerIcon('clock',x,clockY,13);
+   text(clock,x+18,clockY+4.5,12,white,'left',clockWidth-18,700);
   }
   let localWidth=0;
   if(local){
@@ -308,22 +313,20 @@
    text(label,337-width,60,11,gold,'right',125,700);
   }
   if(name){
-   const pin=$('#fa-pin'),scale=14/pin.viewBox.baseVal.height;
-   ctx.save();
-   ctx.translate(23,48);
-   ctx.scale(scale,scale);
-   ctx.fillStyle=gold;
-   ctx.fill(new Path2D(pin.querySelector('path').getAttribute('d')));
-   ctx.restore();
-   ctx.font=face(14);
-   const chars=Array.from(s.name),width=297-localWidth;
+   const x=showDay?40:46,width=showDay?297-localWidth:right-x;
+   headerIcon('pin',23,showDay?55:cy,showDay?14:20);
+   let size=showDay?14:24;
+   ctx.font=face(size);
+   while(size>16&&ctx.measureText(s.name).width>width)ctx.font=face(--size);
+   const chars=Array.from(s.name);
    let title=s.name;
    if(ctx.measureText(title).width>width){
     while(chars.length&&ctx.measureText(chars.join('')+'…').width>width)chars.pop();
     title=chars.join('')+'…';
    }
-   text(title,40,60,14,'#dedede','left',width,700);
+   text(title,x,showDay?60:cy+size*.36,size,showDay?'#dedede':white,'left',width,700);
   }
+  ctx.translate(0,-s.layout.trim);
   let y=72+panorama;
   if(main){
    const align=showIcon?'left':'center';
@@ -559,7 +562,7 @@
   }
  };
  const shareLabels={
-  WeatherIcon:'Weather Icon',Unit:'Show °C or °F',Date:'Show Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
+  WeatherIcon:'Weather Icon',DayName:'Show Day Name',Unit:'Show °C or °F',Date:'Show Date',WeeklyDates:'Weekly Dates',Time:'Show Clock Times',
   Source:'Weather Provider',Icons:'Show Icons'
  };
  const shareOptions=Object.keys(shareLabels);

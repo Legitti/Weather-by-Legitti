@@ -66,6 +66,16 @@ public class WeatherWidget extends AppWidgetProvider {
         double v=f?t*1.8+32:t;
         return (v<0?-Math.round(-v):Math.round(v))+"°";
     }
+    private static final int GOLD=0xfff9b420;
+    private static CharSequence goldArrows(String text){
+        if(text==null)return null;
+        android.text.SpannableString result=new android.text.SpannableString(text);
+        for(int i=0;i<text.length();i++){
+            if(text.charAt(i)=='↑'||text.charAt(i)=='↓')
+                result.setSpan(new android.text.style.ForegroundColorSpan(GOLD),i,i+1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return result;
+    }
     static int detailIcon(String detail){
         switch(detail){
             case "tomorrow": return R.drawable.detail_calendar;
@@ -155,12 +165,14 @@ public class WeatherWidget extends AppWidgetProvider {
         if(surface==android.R.color.transparent)inset=Math.round(c.getResources().getDisplayMetrics().density*(tall?4:5));
         int vertical=tall?Math.round(c.getResources().getDisplayMetrics().density*5):0;
         v.setViewPadding(R.id.widgetContent,inset,vertical,inset,vertical);
-        v.setTextColor(R.id.temp,style.optBoolean("gold",false)?0xfff9b420:0xffffffff);
+        boolean numberOnly=style.optBoolean("gold",false);
+        v.setTextColor(R.id.temp,0xffffffff);
         v.setViewVisibility(tall?R.id.city:R.id.placeLine,style.optBoolean("location",true)?show:hide);
         v.setViewVisibility(R.id.condition,style.optBoolean("symbol",true)?show:hide);
         boolean accent=style.optBoolean("accentIcons",false);
-        int tint=accent?0xfff9b420:0xffffffff;
-        if(!tall)v.setImageViewIcon(R.id.locationPin,android.graphics.drawable.Icon.createWithResource(c,R.drawable.fa_pin).setTint(tint));
+        int tint=0xfff9b420;
+        if(tall)v.setTextViewCompoundDrawablesRelative(R.id.city,R.drawable.fa_pin,0,0,0);
+        else v.setImageViewIcon(R.id.locationPin,android.graphics.drawable.Icon.createWithResource(c,R.drawable.fa_pin).setTint(tint));
         boolean room=tall||!narrow;
         boolean extra=room&&!"none".equals(detail);
         boolean wind=room&&style.optBoolean("wind",false);
@@ -190,7 +202,10 @@ public class WeatherWidget extends AppWidgetProvider {
 
             int code=daily.getJSONArray("weather_code").optInt(1,-1);
             int chance=daily.getJSONArray("precipitation_probability_max").optInt(1,-1);
-            v.setTextViewText(R.id.temp,degree(now.getDouble("temperature_2m"),f)+(style.optBoolean("unit",false)?(f?"F":"C"):""));
+            String temp=degree(now.getDouble("temperature_2m"),f)+(style.optBoolean("unit",false)?(f?"F":"C"):"");
+            android.text.SpannableString reading=new android.text.SpannableString(temp);
+            if(numberOnly)reading.setSpan(new android.text.style.ForegroundColorSpan(GOLD),0,temp.indexOf('°'),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            v.setTextViewText(R.id.temp,reading);
             String message=old?(fi?"Päivitä sää":"Refresh forecast"):Outlook.tomorrow(code,chance,fi);
             if(!old&&"current".equals(detail))message=sky;
             if(!old&&"range".equals(detail)){
@@ -244,14 +259,14 @@ public class WeatherWidget extends AppWidgetProvider {
                 }
                 v.setTextViewText(R.id.widgetWind,(accent?"":fi?"Tuuli ":"Wind ")+speed);
             }
-            v.setTextViewText(R.id.next,message);
+            v.setTextViewText(R.id.next,"range".equals(detail)?message:goldArrows(message));
         }catch(JSONException e){
             extraIcon=0;
             v.setImageViewResource(R.id.condition,R.drawable.fa_cloud);
             v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");
         }
         v.setViewVisibility(R.id.detailHeader,header==null?hide:show);
-        v.setTextViewText(R.id.detailHeader,header);
+        v.setTextViewText(R.id.detailHeader,goldArrows(header));
         v.setTextViewCompoundDrawablesRelative(R.id.detailHeader,headerIcon,0,0,0);
         // Clear both drawables explicitly when the launcher reuses an existing view.
         v.setTextViewCompoundDrawablesRelative(R.id.next,extraIcon,0,0,0);

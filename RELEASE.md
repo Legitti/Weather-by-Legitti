@@ -1,25 +1,23 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.73/Weather-by-Legitti-2.73.apk)** · Android 8.0 or later · Build 114
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.75/Weather-by-Legitti-2.75.apk)** · Android 8.0 or later · Build 116
 
 Install over your existing version to keep saved locations and settings.
 
 ## What's new
 
-- **Home Screen Details** now uses the same gesture as **Share Forecast**. Tap a tile to select it, or hold and drag to move it. Each screen remembers its own order. The preview updates when you drop a tile.
-- **Appearance** brings together the detail tiles, optional weekly dates and four home covers. Try Dynamic, Skyline, Black or Eclipse with your current temperature and weather icon.
-- **Widget Editor** lets you drag the preview corner to try different sizes. Narrow layouts hide extra readings when space is limited.
-- **Backup & Restore** saves locations, app preferences, widget settings and share layouts to a JSON file. By default, the file contains readable coordinates and excludes API keys. Turn on **Include API Keys** to encrypt the whole file with a password.
-- **Share Forecast** can hide the large weather icon while keeping the hourly and daily icons. Skyline has a redesigned bridge and waterfront reflections.
-- **Hourly Forecast** resizes more smoothly and hides amounts below 0.1 mm or 0.01 in.
-- **Weather Source** has a compact layout and optional AccuWeather support for 12 hours and five days. It requires your own key and a license covering this use. Open-Meteo remains the default.
+- **Widget Editor → Temperature Color** now offers **White** and **Number Only**. If you used Gold, your widget automatically switches to Number Only. The temperature stays gold while °, °C and °F stay white.
+- The widget’s location pin and sunrise and sunset arrows are gold. The Icons switch still controls extra information and wind icons.
+- Turn off **Show Day Name** in Share Forecast to make the location the headline. A selected forecast hour stays visible.
+- Skyline is now **City** in English and **Kaupunki** in Finnish. Your saved cover still works.
+- Open **Settings → Check Updates → Patch Notes** to see what changed. New update prompts also show release notes before installation.
 
-<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/details-273.png" width="235" alt="Home screen readings with Wind Speed first"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/widget-273.png" width="235" alt="Resizable widget preview"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.73/docs/images/backup-273.png" width="235" alt="Encrypted backup options">
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.75/docs/images/numbers-275.png" width="230" alt="Widget editor with Number Only selected"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.75/docs/images/patch-275.png" width="230" alt="Patch notes for version 2.75"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.75/docs/images/city-275.png" width="230" alt="City forecast card with the location as its heading">
 
 ## Suomeksi
 
-Valitse **Asetukset → Ulkoasu → Aloitusnäytön tiedot**. Valitse tieto napauttamalla tai siirrä sitä pitämällä ruutua painettuna ja vetämällä. Jaettavan ennustekuvan tiedot voi järjestää erikseen.
+Valitse pienoisohjelman lämpötilan väriksi **Valkoinen** tai **Vain numero**. Aiempi Kulta-valinta vaihtuu automaattisesti Vain numero -valintaan. Astemerkki ja yksikkö pysyvät valkoisina. Sijaintimerkki sekä auringonnousun ja -laskun nuolet ovat kultaisia.
 
-Voit myös muuttaa pienoisohjelman esikatselun kokoa ja varmuuskopioida sijainnit sekä asetukset. Jos valitset **Sisällytä API-avaimet**, koko tiedosto salataan salasanalla.
+Kun piilotat viikonpäivän jaettavasta ennustekuvasta, sijainnin nimi näkyy otsikkona. Skyline-taustan uusi nimi on **Kaupunki**. Voit lukea julkaisutiedot asetuksista ja päivityksen yhteydessä.
 
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.73/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.73/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.75/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.75/docs/CHANGELOG.md)
 
-**APK SHA-256** `733c3fc470470f4cb4dcad64ca5bc17959662e737473e3c82e8b0dfbd9bf9011`
+**APK SHA-256** `20953abb5b8f61182405999e92687dcb5dfa523d316f18ee474004997a9976e2`

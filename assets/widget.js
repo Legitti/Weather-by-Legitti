@@ -27,7 +27,7 @@
  };
  const choices=[
   ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold Border']]],
-  ['gold','Temperature Color',[[false,'White'],[true,'Gold']]],
+  ['gold','Temperature Color',[[false,'White'],[true,'Number Only']]],
   ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['sunrise','Sunrise'],['sunset','Sunset'],
    ['solar','Sunrise & Sunset'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
  ];
@@ -52,7 +52,14 @@
   const line=document.createElement('div'),label=document.createElement('span');
   line.className=cls;
   if(draft.accentIcons&&symbol)line.innerHTML=icon(symbol,13);
-  label.textContent=text;
+  if(['sunrise','sunset','solar'].includes(draft.detail)&&!cls){
+   for(const part of text.split(/([↑↓])/)){
+    if(part==='↑'||part==='↓'){
+     const arrow=document.createElement('span');
+     arrow.style.color='var(--gold)';arrow.textContent=part;label.append(arrow);
+    }else label.append(part);
+   }
+  }else label.textContent=text;
   line.append(label);
   sample.querySelector('.extra').append(line);
  }
@@ -113,7 +120,12 @@
   const temp=sample.querySelector('b');
   temp.textContent=deg(data?.temp)+(draft.unit&&data?(f?'F':'C'):'');
   temp.style.color=draft.gold?'var(--gold)':'white';
-  if(draft.location)sample.querySelector('span').textContent=shortName(place);
+  if(draft.gold&&data?.temp!=null){
+   const suffix=document.createElement('span');
+   suffix.style.color='white';suffix.textContent='°'+(draft.unit?(f?'F':'C'):'');
+   temp.replaceChildren(String(data.temp),suffix);
+  }
+  if(draft.location)sample.querySelector('small span').textContent=shortName(place);
   if(draft.accentIcons&&draft.detail==='tomorrow'){
    addLine(tr('Tomorrow'),'calendar','detailHeader');
    addLine(compactTomorrow||'—',null);
@@ -156,6 +168,7 @@
    group.setAttribute('aria-label',tr(title));
    group.innerHTML='<strong>'+tr(title)+'</strong><div></div>';
    const row=group.lastChild;
+   if(key==='gold')row.className='tempPalette';
    if(key==='detail'){
     const menu=document.createElement('details');
     menu.id='widgetDetail';

@@ -27,7 +27,7 @@
   const prefix='https://github.com/Legitti/Weather-by-Legitti/releases/download/'+tag+'/';
   const valid=typeof url==='string'&&url.startsWith(prefix)&&/^[A-Za-z0-9][A-Za-z0-9._-]*[.]apk$/.test(url.slice(prefix.length));
   for(const a of downloads){
-   a.hidden=!valid;
+   a.hidden=!valid||(a===downloads[0]&&!prompt.hidden&&!viewingUpdate);
    if(valid)a.href=url;else a.removeAttribute('href');
   }
  }
@@ -40,9 +40,10 @@
   check.innerHTML=(message?'':icon('refresh',17))+'<span>'+tr(checking?'Checking…':message||'Check Now')+'</span>';
   helpText.textContent=tr(help);
   for(const a of downloads)a.innerHTML=icon('low',15)+tr(window.Solis?.installUpdate?'Install Update':'Download APK');
-  $('#releaseTitle').textContent=tr('Update available');
-  later.textContent=tr('Later');
-  link.textContent=tr('View on GitHub');
+  patch.innerHTML=icon('calendar',15)+tr('Patch Notes')+' · v'+appVersion;
+  availableNotes.hidden=!offer;
+  if(offer)availableNotes.textContent=tr('Patch Notes')+' · '+offer.tag;
+  if(!prompt.hidden)renderNotes();
  };
  function dismiss(){
   prompt.hidden=true;
@@ -51,16 +52,63 @@
  }
  later.onclick=dismiss;
  link.onclick=dismiss;
- function show(tag){
-  updateLabels();
+ const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
+ const bundled={
+  en:['Sunrise and sunset arrows are gold. Number Only replaces Gold and keeps the degree sign and unit white.',
+      'The widget location pin stays gold even when detail icons are off.',
+      'Hide the day name on a share card to feature the location instead.',
+      'Skyline is now called City. Your existing cover selection stays in place.',
+      'Read patch notes in Settings or before installing a new update.'],
+  fi:['Auringonnousun ja -laskun nuolet ovat kultaisia. Kulta-valinnan korvaa Vain numero. Astemerkki ja yksikkö pysyvät valkoisina.',
+      'Pienoisohjelman sijaintimerkki on aina kultainen.',
+      'Piilota viikonpäivä ja korosta sijainnin nimeä jaettavassa kuvassa.',
+      'Skyline on nyt Kaupunki. Aiempi taustavalintasi säilyy.',
+      'Voit lukea julkaisutiedot asetuksista tai ennen päivityksen asentamista.']
+ };
+ let offer=null,viewingUpdate=false;
+ function extractNotes(body){
+  if(typeof body!=='string')return [];
+  const [english,finnish]=body.split(/^#{1,4}\s+Suomeksi\s*$/im);
+  function clean(section){
+   const lines=section.replace(/<[^>]*>/g,'').split(/\r?\n/).map(line=>line.trim())
+    .filter(line=>line&&!/^(#|!|https?:|\[|\*\*\[|\*?\*?(?:APK )?SHA-?256|Full Changelog)/i.test(line));
+   const bullets=lines.filter(line=>/^([-*•]|\d+\.)\s+/.test(line));
+   return (bullets.length?bullets:lines).map(line=>line.replace(/^([-*•]|\d+\.)\s+/,'')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|\x60/g,'').trim()).filter(Boolean);
+  }
+  if(lang==='fi'&&finnish){
+   const translated=clean(finnish);
+   if(translated.length)return translated;
+  }
+  return clean(english);
+ }
+ function renderNotes(){
+  const tag=viewingUpdate?offer.tag:'v'+appVersion;
+  $('#releaseTitle').textContent=tr(viewingUpdate?'Update available':'Patch Notes');
+  $('#releaseVersion').textContent=viewingUpdate?'v'+appVersion+'  →  '+tag:'Weather by Legitti · '+tag;
+  $('#notesHeading').textContent=lang==='fi'?'Uutta tässä versiossa':"What’s New";
+  const items=viewingUpdate?extractNotes(offer.notes):bundled[lang];
+  if(!items.length)items.push(lang==='fi'?'Katso julkaisutiedot GitHubista.':'View the release on GitHub for details.');
+  changes.replaceChildren(...items.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+  later.textContent=tr(viewingUpdate?'Later':'Close');
+  const beta=tag.endsWith('-BETA');
+  link.href='https://github.com/Legitti/Weather-by-Legitti'+(beta?'':'/releases/tag/'+tag);
+  link.textContent=tr('View on GitHub');
+  downloads[0].hidden=!viewingUpdate||!downloads[0].hasAttribute('href');
+ }
+ function show(updating){
+  viewingUpdate=updating;
+  renderNotes();
   lastFocus=document.activeElement;
-  prompt.querySelector('p').textContent='Weather by Legitti · v'+appVersion+' → '+tag;
-  link.href='https://github.com/Legitti/Weather-by-Legitti/releases/tag/'+tag;
   $('main').inert=true;$('#panel').inert=true;
   prompt.hidden=false;
+  changes.scrollTop=0;prompt.querySelector('article').scrollTop=0;
   transition(prompt.querySelector('article'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],155);
   later.focus({preventScroll:true});
  }
+ patch.onclick=()=>show(false);
+ availableNotes.onclick=()=>show(true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!prompt.hidden)dismiss()});
  function newer(tag){
   if(!/^v\d{1,6}(\.\d{1,6}){1,2}$/.test(tag))throw Error();
   const current=appVersion.split('-')[0].split('.').map(Number),next=tag.slice(1).split('.').map(Number);
@@ -86,14 +134,15 @@
   try{
    const [r]=await Promise.all([fetch('release',{cache:'no-store'}),manual&&motionAllowed()?delay(240):null]);
    if(!r.ok)throw Error();
-   const {tag,apk}=await r.json();
+   const {tag,apk,notes}=await r.json();
    if(typeof tag!=='string')throw Error();
    const available=newer(tag);
+   offer=available?{tag,notes}:null;
    setDownload(tag,available?apk:null);
    if(manual&&!available)message='You’re up to date.';
    if(available&&!manual&&(!$('#panel').hidden||document.hidden))return;
    store.releaseChecked=Date.now();
-   if(available)show(tag);
+   if(available&&prompt.hidden)show(true);
   }catch(e){
    if(manual)message='Couldn’t check for updates.';
    // Back off for an hour on network errors. Manual checks always bypass this.

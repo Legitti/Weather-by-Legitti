@@ -339,8 +339,7 @@ html{touch-action:pan-x pan-y}
 #widgetSample>div{min-width:0}
 #widgetSample b{font-size:30px;font-weight:400;line-height:1}
 #widgetSample small{display:flex;gap:4px;align-items:center;color:#eee;margin-top:3px;font-size:12px}
-#widgetSample small svg{color:white}
-#widgetSample.accentIcons small svg{color:var(--gold)}
+#widgetSample small svg{color:var(--gold);flex:none}
 #widgetSample span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #widgetSample .extra{margin-left:auto;text-align:right;max-width:38%;font-size:13px}
 #sampleNote,#editorError{font-size:calc(12px * var(--text,1));line-height:1.55;color:#bbb;padding:0 6px}
@@ -719,7 +718,7 @@ html{touch-action:pan-x pan-y}
 #widgetSample b{font-size:29px;white-space:nowrap}
 #widgetSample .extra,#widgetSample small{font-size:12px}
 #widgetSample>svg{flex:none;max-height:100%}
-#widgetSample.compactSample .extra>div,#widgetSample.stacked small svg{display:none}
+#widgetSample.compactSample .extra>div{display:none}
 #widgetSample.compactSample>svg{width:32%}
 #widgetSample.compactSample b{font-size:24px}
 #widgetSample.stacked{flex-direction:column;text-align:center;gap:6px}
@@ -749,3 +748,20 @@ html{touch-action:pan-x pan-y}
 #options #mainChoices label{cursor:grab;-webkit-touch-callout:none}
 #options #mainChoices .lifted label{border-color:var(--gold);background:#201705;cursor:grabbing}
 #mainChoices .lifted{border-radius:15px}
+#patchNotes,#newNotes:not([hidden]){display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 0 10px;border:1px solid #ffffff29;border-radius:22px;color:white;font-size:calc(13px * var(--text));background:#000}
+#patchNotes svg,#updates #newNotes{color:var(--gold)}
+#releasePrompt article{background:#030303;border:1px solid #f9b42099;border-radius:26px;margin:0;max-height:90dvh;scrollbar-width:none;padding:20px}
+#releasePrompt .releaseHeader{justify-content:flex-start;gap:14px}
+.releaseHeader img{width:54px;height:54px;object-fit:contain}
+.releaseHeader section{padding:0;margin:0;min-width:0}
+#releasePrompt h2{color:white;font-size:calc(19px * var(--text));line-height:1.35}
+#releasePrompt #releaseVersion{margin:4px 0 0;font-size:calc(12px * var(--text));color:var(--gold);font-weight:700}
+#notesHeading{font-size:calc(14px * var(--text));margin:18px 0 8px;color:var(--gold)}
+#changeList{margin:0 0 12px;max-height:39vh;overflow:auto;overscroll-behavior:contain;padding:0 7px 0 18px;font-size:calc(13px * var(--text));line-height:1.55;scrollbar-color:var(--gold) #000;scrollbar-width:thin}
+#changeList li{padding-left:3px;color:#eee;overflow-wrap:anywhere}
+#changeList li+li{margin-top:10px}
+#changeList li::marker{color:var(--gold)}
+#releasePrompt .releaseActions button{padding:10px 0;color:#ddd;font-size:inherit}
+#releasePrompt .releaseActions a{color:var(--gold)}
+#releasePrompt .releaseActions{min-height:42px}
+.tempPalette button{min-width:0;padding:6px 3px;line-height:1.35}

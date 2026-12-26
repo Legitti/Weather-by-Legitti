@@ -2,6 +2,14 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.75](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.75)
+
+- **Widget Editor → Temperature Color** now offers **White** and **Number Only**. If you used Gold, your widget automatically switches to Number Only. The temperature stays gold while °, °C and °F stay white.
+- The widget’s location pin and sunrise and sunset arrows are gold. The Icons switch still controls extra information and wind icons.
+- Turn off **Show Day Name** in Share Forecast to make the location the headline. A selected forecast hour stays visible.
+- Skyline is now **City** in English and **Kaupunki** in Finnish. Your saved cover still works.
+- Open **Settings → Check Updates → Patch Notes** to see what changed. New update prompts also show release notes before installation.
+
 ## [v2.73](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.73)
 
 - **Home Screen Details** now uses the same gesture as **Share Forecast**. Tap a tile to select it, or hold and drag to move it. Each screen remembers its own order. The preview updates when you drop a tile.
