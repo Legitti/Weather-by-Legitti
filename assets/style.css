@@ -678,8 +678,12 @@ html{touch-action:pan-x pan-y}
 :root .heroStack .big.longTemp{font-size:min(16vw,92px)}
 #widgetSample .extra>div{display:flex;align-items:center;justify-content:flex-end;gap:4px}
 #widgetSample .extra svg{color:var(--gold);flex:none}
-#widgetSample .extra .detailHeader{font-size:.88em;margin-bottom:2px}
-#widgetSample .extra .detailHeader svg{width:12px;height:12px}
+#widgetSample:not(.inlineTomorrow) .tomorrowLine{font-size:.88em;margin-bottom:2px}
+#widgetSample.inlineTomorrow .extra{flex:0 0 46%;max-width:46%}
+#widgetSample.inlineTomorrow>svg{max-width:23%}
+#widgetSample.inlineTomorrow .tomorrowLine span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#widgetSample .extra>div[hidden]{display:none}
+#widgetSample .extra .tomorrowLine svg{width:12px;height:12px}
 #widgetSample .extra span{white-space:pre-line;overflow:visible}
 #widgetSample .extra .windLine span{white-space:nowrap}
 @media(max-width:350px){

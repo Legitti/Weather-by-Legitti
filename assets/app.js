@@ -705,7 +705,7 @@ function feedback(owner,message,kind='done'){
  notice.querySelector('span').textContent=message;
  notice.hidden=false;
  if(entering)transition(notice,[{opacity:0,transform:'translate(-50%,8px)'},{opacity:1,transform:'translate(-50%,0)'}],150);
- noticeDuration=kind==='busy'?0:kind==='error'?Math.max(4500,message.length*65):owner==='weather'?1400:2600;
+ noticeDuration=kind==='busy'?0:kind==='error'?Math.max(4500,message.length*65):owner==='weather'?1400:owner==='backup'?4500:2600;
  timeNotice();
 }
 let loading=false;

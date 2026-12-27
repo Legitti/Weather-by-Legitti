@@ -10,10 +10,10 @@
  android:id="@+id/widgetContent" android:orientation="horizontal" android:gravity="center_vertical"
  android:paddingHorizontal="5dp" android:background="@android:color/transparent"
  android:layout_width="match_parent" android:layout_height="match_parent">
- <ImageView android:id="@+id/condition" android:layout_width="0dp" android:layout_weight="26"
+ <ImageView android:id="@+id/condition" android:layout_width="0dp" android:layout_weight="23"
   android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/fa_cloud"/>
  <LinearLayout android:orientation="vertical" android:gravity="center_vertical"
-  android:layout_width="0dp" android:layout_weight="35" android:layout_marginStart="9dp" android:layout_height="match_parent">
+  android:layout_width="0dp" android:layout_weight="31" android:layout_marginStart="9dp" android:layout_height="match_parent">
   <TextView android:fontFamily="@font/comfortaa" android:id="@+id/temp" android:text="—°" android:textSize="34sp" android:textColor="#FFFFFF"
    android:includeFontPadding="false" android:singleLine="true" android:shadowColor="#E6000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="4"
    android:layout_height="wrap_content" android:gravity="bottom"
@@ -31,10 +31,10 @@
  </LinearLayout>
  <!-- Center both lines together. Only the forecast shrinks if space is tight. -->
  <LinearLayout android:id="@+id/infoBlock" android:orientation="vertical" android:gravity="center_vertical"
-  android:layout_width="0dp" android:layout_weight="39" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:paddingEnd="3dp" android:layout_marginStart="5dp">
- <TextView android:id="@+id/detailHeader" android:layout_width="wrap_content" android:layout_height="wrap_content"
-  android:layout_gravity="end" android:gravity="center_vertical" android:fontFamily="@font/comfortaa" android:textColor="#FFFFFF"
-  android:drawablePadding="4dp" android:textSize="11sp" android:includeFontPadding="false" android:maxLines="1"
+  android:layout_width="0dp" android:layout_weight="46" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:paddingEnd="3dp" android:layout_marginStart="5dp">
+ <TextView android:id="@+id/detailHeader" android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:layout_gravity="end" android:gravity="center_vertical|end" android:fontFamily="@font/comfortaa" android:textColor="#FFFFFF"
+  android:drawablePadding="4dp" android:textSize="12sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10sp" android:autoSizeMaxTextSize="14sp" android:autoSizeStepGranularity="1sp" android:includeFontPadding="false" android:maxLines="1"
   android:ellipsize="end" android:visibility="gone" android:shadowColor="#E6000000" android:shadowRadius="3"/>
  <ImageView android:id="@+id/providerLogo" android:layout_width="74dp" android:layout_height="11dp"
   android:layout_gravity="end" android:contentDescription="AccuWeather" android:visibility="gone"

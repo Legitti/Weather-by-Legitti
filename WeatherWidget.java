@@ -215,11 +215,24 @@ public class WeatherWidget extends AppWidgetProvider {
             }
             if(!old){
                 if(extra&&accent)extraIcon=detailIcon(detail);
-                if(extra&&accent&&"tomorrow".equals(detail)){
+                if(extra&&"tomorrow".equals(detail)&&(accent||width>=280)){
                     header=fi?"Huomenna":"Tomorrow";
-                    headerIcon=R.drawable.detail_calendar;
+                    headerIcon=accent?R.drawable.detail_calendar:0;
                     extraIcon=0;
                     message=Outlook.compact(code,chance,fi);
+                    if(width>=280){
+                        // Size the same one-line label the launcher gets, including its calendar.
+                        android.util.DisplayMetrics metrics=c.getResources().getDisplayMetrics();
+                        android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                        paint.setTypeface(c.getResources().getFont(R.font.comfortaa));
+                        paint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,10,metrics));
+                        float available=(width*metrics.density-2*inset-14*metrics.density)*.46f
+                                -(accent?20:3)*metrics.density;
+                        if(paint.measureText(header+": "+message)>available)
+                            header=fi?"Huom. "+message.toLowerCase(java.util.Locale.ROOT):"Tmrw: "+message;
+                        else header+=": "+message;
+                        v.setViewVisibility(R.id.next,hide);
+                    }
                 }
                 if(extra&&accent&&"current".equals(detail)){
                     int current=now.getInt("weather_code");

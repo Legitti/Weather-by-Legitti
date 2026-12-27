@@ -59,8 +59,8 @@
  link.onclick=dismiss;
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
-  en:['Backup, sharing and other actions now use the same notifications as weather refreshes.','Tap the edit icon in the header to change the cover, font, weekly dates and home screen details. Pull down to refresh the forecast.','Pull to refresh now follows your finger more smoothly. The indicator stays the same width and the forecast eases back into place when you release.'],
-  fi:['Varmuuskopioinnin, jakamisen ja muiden toimintojen ilmoitukset näyttävät nyt samalta kuin sään päivitysilmoitukset.','Vaihda kansikuvaa, fonttia, viikkoennusteen päivämääriä ja aloitusnäytön tietoja yläpalkin muokkauskuvakkeesta. Päivitä ennuste vetämällä alaspäin.','Ennuste seuraa nyt sormeasi pehmeämmin. Päivitysilmaisimen leveys pysyy samana ja ennuste liukuu takaisin paikalleen, kun nostat sormen.']
+  en:['The original gold moon and cloud icon is back for beta users.','Wide widgets keep tomorrow’s forecast on one line.','Backup notifications now guide you through file selection, review and restore.'],
+  fi:['Alkuperäinen kuu- ja pilvikuvake palaa myös beetaversion käyttäjille.','Huomisen ennuste näkyy leveissä pienoisohjelmissa yhdellä rivillä.','Ilmoitukset opastavat varmuuskopion valinnassa ja palautuksessa.']
  };
  let offer=null,viewingUpdate=false;
  function extractNotes(body){

@@ -2,6 +2,13 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.82](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.82)
+
+- **Tomorrow** now fits on one line in wide widgets. The day label shortens when space is tight, leaving room for the forecast and precipitation chance.
+- **Backup & Restore** now tells you when a file is ready to review, needs a password or was canceled. Choose what to restore and tap **Restore** to apply it.
+- Older backups can be imported even if they lack newer widget options or use the Alpine background or 24-hour share layout.
+- If you tried the v2.81 beta, the original **gold moon and cloud** icon is back.
+
 ## [v2.80](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.80)
 
 - Tap the **edit icon** between Share and Settings to open **Appearance**. Preview the home cover, choose a font, show weekly dates and rearrange the readings below the temperature.

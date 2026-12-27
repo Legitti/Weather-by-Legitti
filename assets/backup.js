@@ -29,6 +29,8 @@
   return out;
  }
  function layout(s){
+  if(s?.style==='Alpine')s={...s,style:'Skyline'};
+  if(s?.hours===24)s={...s,hours:12};
   check(object(s)&&covers.includes(s.style)&&[0,6,12].includes(s.hours));
   const result={style:s.style,hours:s.hours,days:subset(s.days,[0,1,2,3,4,5,6]),fields:subset(s.fields,fieldKeys)};
   if(s.order)result.order=subset(s.order,fieldKeys);
@@ -51,7 +53,7 @@
   }
   if('shareLayout' in s)settings.shareLayout=layout(s.shareLayout);
   for(const [k,def] of Object.entries(window.widgetDefaults)){
-   const v=w.style[k];
+   const v=Object.hasOwnProperty.call(w.style,k)?w.style[k]:def;
    if(k==='background')check(['clear','smoke','black','gold'].includes(v));
    else if(k==='detail')check(['tomorrow','current','range','sunrise','sunset','solar','feels','humidity','none'].includes(v));
    else check(typeof v===typeof def);
@@ -88,7 +90,7 @@
   confirm.placeholder=pick('Confirm password','Vahvista salasana');
   for(const input of [pass,confirm])input.setAttribute('aria-label',input.placeholder);
   $('#backupHelp').textContent=locked?pick('Enter the password to open this encrypted backup.','Avaa salattu varmuuskopio antamalla salasana.'):
-   pending?pick('Choose what to restore.','Valitse palautettavat tiedot.'):
+   pending?pick('Backup loaded. Choose what to restore.','Varmuuskopio ladattu. Valitse palautettavat tiedot.'):
    include.checked?pick('Encrypt the entire file, including coordinates and saved keys.','Salaa koko tiedosto, myös koordinaatit ja tallennetut avaimet.')+' '+names(keys):
    pick('The JSON file contains unencrypted coordinates and settings. API keys are excluded.','JSON-tiedosto sisältää salaamattomat koordinaatit ja asetukset. API-avaimia ei tallenneta.')+
    (keys.length?'':pick(' No keys saved.',' Ei tallennettuja avaimia.'));
@@ -123,11 +125,18 @@
   $('#cancelBackup').textContent=pick('Cancel','Peruuta');
   apply.textContent=pick('Restore','Palauta');
  };
- function error(){feedback('backup',pick('Could not process this file. Check the file and try again.','Tiedoston käsittely epäonnistui. Tarkista tiedosto ja yritä uudelleen.'),'error')}
+ function error(){
+  busy(false);keyUI();
+  feedback('backup',pick('Could not process this file. Check the file and try again.','Tiedoston käsittely epäonnistui. Tarkista tiedosto ja yritä uudelleen.'),'error');
+ }
+ function canceled(importing){
+  reset();
+  feedback('backup',importing?pick('Import canceled.','Tuonti peruutettu.'):pick('Export canceled.','Vienti peruutettu.'),'info');
+ }
  exportBtn.onclick=()=>{
   dismissNotice('backup');
   try{
-   if(!locked&&!include.checked){Solis.exportBackup(JSON.stringify(snapshot(),null,2));return}
+   if(!locked&&!include.checked){busy(true);Solis.exportBackup(JSON.stringify(snapshot(),null,2));return}
    if(pass.value.length<12||(!locked&&pass.value!==confirm.value)){
     feedback('backup',pick('Enter at least 12 characters and check your password.','Anna vähintään 12 merkkiä ja tarkista salasana.'),'error');
     return;
@@ -138,13 +147,14 @@
   }catch(e){busy(false);keyUI();error()}
  };
  importBtn.onclick=()=>{
-  const cancel=!!locked;reset();
-  if(!cancel)try{Solis.importBackup()}catch(e){error()}
+  if(locked)return canceled(true);
+  reset();
+  try{busy(true);Solis.importBackup()}catch(e){error()}
  };
- $('#cancelBackup').onclick=reset;
+ $('#cancelBackup').onclick=()=>canceled(true);
  places.onchange=prefs.onchange=restore.onchange=warn;
  window.backupResult=(state,encoded)=>{
-  if(state==='cancel'){reset();return}
+  if(state==='importCanceled'||state==='exportCanceled'||state==='cancel')return canceled(state!=='exportCanceled');
   if($('#panel').hidden||$('#options').hidden)openPanel('Settings');
   card.open=true;
   if(state==='locked'){
@@ -161,6 +171,7 @@
     if(state==='loaded'&&doc.encrypted){
      check(doc.encrypted==='Weather by Legitti encrypted v1');
      locked=text;keyUI();
+     feedback('backup',pick('Encrypted backup found. Enter your password.','Salattu varmuuskopio löytyi. Anna salasana.'),'info');
     }else{
      if(state==='unlocked'){
       ticket=doc.ticket;
@@ -173,11 +184,16 @@
      $('#keysText').textContent=pick('API Keys','API-avaimet')+' · '+names(providers);
      places.checked=prefs.checked=true;
      restore.checked=!!ticket;
-     warn();keyUI();feedback('backup',pick('Backup ready to review.','Varmuuskopio valmis tarkistettavaksi.'));review.hidden=false;$('#backupButtons').hidden=true;
+     warn();keyUI();
+     review.hidden=false;$('#backupButtons').hidden=true;
+     feedback('backup',pick('Backup ready to review. Tap Restore to apply.','Varmuuskopio valmis tarkistettavaksi. Valitse Palauta.'));
     }
    }catch(e){reset();error()}
   }else error();
-  card.scrollIntoView({block:'center',behavior:motionAllowed()?'smooth':'auto'});
+  requestAnimationFrame(()=>{
+   const focus=locked?pass:pending?review:card;
+   focus.scrollIntoView({block:'center',behavior:motionAllowed()?'smooth':'auto'});
+  });
  };
  apply.onclick=()=>{
   if(!pending||apply.disabled)return;
@@ -208,8 +224,7 @@
   }
   ++seq;
   apply.disabled=true;
-  sessionStorage.setItem('backupRestored','1');
+  try{sessionStorage.setItem('backupRestored','1')}catch{}
   window.location.reload();
  };
- if(window.pendingBackup)window.backupResult(...window.pendingBackup);
 })();

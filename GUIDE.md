@@ -1,6 +1,6 @@
-# Weather by Legitti 2.80
+# Weather by Legitti 2.82
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.80/Weather-by-Legitti-2.80.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.82/Weather-by-Legitti-2.82.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -83,7 +83,7 @@ The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-const
 
 Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
 
-Open Settings → Widget Editor to preview the current forecast over a sample wallpaper. Drag the gold corner or tap the horizontal and vertical size controls to try 2–5 columns and 1–4 rows. The sample adapts as you edit. The launcher controls the actual widget size and grid spacing. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Under Temperature Color, choose White or Number Only. Existing Gold selections automatically use Number Only. Number Only colors the temperature value gold and leaves the degree sign and unit white. Sunrise and sunset arrows are always gold when shown. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, sunrise, sunset, both solar times, feels-like temperature or humidity. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+Open Settings → Widget Editor to preview the current forecast over a sample wallpaper. Drag the gold corner or tap the horizontal and vertical size controls to try 2–5 columns and 1–4 rows. The sample adapts as you edit. The launcher controls the actual widget size and grid spacing. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Under Temperature Color, choose White or Number Only. Existing Gold selections automatically use Number Only. Number Only colors the temperature value gold and leaves the degree sign and unit white. Sunrise and sunset arrows are always gold when shown. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, sunrise, sunset, both solar times, feels-like temperature or humidity. At widths of 280 dp and above, Tomorrow uses a single line with a compact condition and the precipitation probability when applicable. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
 
 The location pin is always gold when the location is visible. **Icons** adds gold icons to Extra Information and Wind Speed. The main weather symbol keeps its original colors.
 
@@ -105,7 +105,7 @@ Open **Settings → Backup & Restore → Export** and choose where Android shoul
 
 With a saved Foreca or AccuWeather key, turn on **Include API Keys** before exporting. Enter and confirm a unique password of at least 12 characters. This encrypts the whole file using AES-256-GCM and PBKDF2-HMAC-SHA256 with 600,000 iterations. Store the password separately. Losing it makes the encrypted backup unreadable. The switch resets after export.
 
-Choose **Import** and select a backup. For encrypted backups, enter the password and tap **Unlock**. Choose which categories to restore. The API Keys option replaces keys for providers included in the backup and leaves other keys alone. **Restore** replaces the selected categories and reloads the app. Restoring locations also changes the active location. Restoring settings alone preserves the provider keys already on this device. If a required key is missing, the app uses Open-Meteo until you configure the provider again. **Cancel** leaves your data unchanged.
+Choose **Import** and select a backup. Check for the confirmation that the backup is loaded. Changes take effect only after you tap **Restore**. For encrypted backups, enter the password and tap **Unlock**. Choose which categories to restore. The API Keys option replaces keys for providers included in the backup and leaves other keys alone. **Restore** replaces the selected categories and reloads the app. Restoring locations also changes the active location. Restoring settings alone preserves the provider keys already on this device. If a required key is missing, the app uses Open-Meteo until you configure the provider again. **Cancel** leaves your data unchanged.
 
 ## Data
 
@@ -128,4 +128,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.80.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.82.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

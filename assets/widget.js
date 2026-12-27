@@ -76,6 +76,25 @@
   sample.classList.toggle('stacked',tall);
   sample.classList.toggle('compactSample',narrow&&!tall);
   sample.classList.toggle('wideSample',!narrow&&h>=85);
+  const outlook=sample.querySelector('.tomorrowLine');
+  if(outlook){
+   const inline=w>=280;
+   sample.classList.toggle('inlineTomorrow',inline);
+   outlook.querySelector('span').textContent=inline?tr('Tomorrow')+': '+(compactTomorrow||'—'):tr('Tomorrow');
+   outlook.style.display=inline||draft.accentIcons?'':'none';
+   outlook.nextElementSibling.hidden=inline;
+   outlook.style.fontSize='';
+   if(inline){
+    const text=outlook.querySelector('span');
+    const space=outlook.clientWidth-(draft.accentIcons?17:0);
+    const size=parseFloat(getComputedStyle(text).fontSize);
+    if(text.scrollWidth>space){
+     outlook.style.fontSize='10px';
+     if(text.scrollWidth>space)text.textContent=lang==='fi'?'Huom. '+(compactTomorrow||'—').toLowerCase():'Tmrw: '+(compactTomorrow||'—');
+     outlook.style.fontSize=Math.min(size,Math.max(10,Math.floor(10*space/text.scrollWidth)))+'px';
+    }
+   }
+  }
   $('#sampleSize').textContent=cols+' × '+rows;
   $('#sampleHint').textContent=narrow&&!tall?(lang==='fi'?'Lisätiedot eivät mahdu tähän kokoon.':'Extra details hidden at this size.'):
    (lang==='fi'?'Esikatselu · Vedä kulmasta':'Preview · Drag the corner to resize');
@@ -126,9 +145,9 @@
    temp.replaceChildren(String(data.temp),suffix);
   }
   if(draft.location)sample.querySelector('small span').textContent=shortName(place);
-  if(draft.accentIcons&&draft.detail==='tomorrow'){
-   addLine(tr('Tomorrow'),'calendar','detailHeader');
-   addLine(compactTomorrow||'—',null);
+  if(draft.detail==='tomorrow'){
+   addLine(tr('Tomorrow'),'calendar','tomorrowLine');
+   addLine((draft.accentIcons?compactTomorrow:tomorrow)||'—',null);
   }else if(draft.accentIcons&&draft.detail==='solar'){
    for(const text of detail().split('\n'))addLine(text,'sun');
   }else if(draft.detail!=='none'){

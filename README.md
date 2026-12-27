@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.80](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.80/Weather-by-Legitti-2.80.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.80)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.82](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.82/Weather-by-Legitti-2.82.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.82)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,15 +12,20 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.80
+## New in v2.82
+
+- **Tomorrow** now fits on one line in wide widgets. The day label shortens when space is tight, leaving room for the forecast and precipitation chance.
+- **Backup & Restore** now tells you when a file is ready to review, needs a password or was canceled. Choose what to restore and tap **Restore** to apply it.
+- Older backups can be imported even if they lack newer widget options or use the Alpine background or 24-hour share layout.
+- If you tried the v2.81 beta, the original **gold moon and cloud** icon is back.
+
+<img src="docs/images/startup-282.png" width="230" alt="Original moon and cloud icon at startup"> <img src="docs/images/widget-282.png" width="230" alt="Tomorrow on one line in a wide widget"> <img src="docs/images/restore-282.png" width="230" alt="Reviewing a backup before restoring it">
+
+## Features
 
 - Tap the **edit icon** between Share and Settings to open **Appearance**. Preview the home cover, choose a font, show weekly dates and rearrange the readings below the temperature.
 - **Pull down to refresh** at the top of the forecast. Release when the gold ring fills. The indicator stays the same width as you pull, and the forecast glides back into place. The edit icon replaces the old refresh button.
 - **Floating notifications** confirm when a backup is saved, ready to review or restored. Sharing, widget changes and update checks use the same style. Longer errors wrap and stay visible longer.
-
-<img src="docs/images/refresh-280.png" width="230" alt="Pull to refresh and the new edit icon"> <img src="docs/images/appearance-280.png" width="230" alt="Appearance with a live home cover preview"> <img src="docs/images/backup-280.png" width="230" alt="Backup saved notification">
-
-## Features
 
 - Turn off **Appearance → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
 - Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
@@ -73,6 +78,12 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 [Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
 
 ## Suomeksi
+
+Huomisen ennuste näkyy leveissä pienoisohjelmissa yhdellä rivillä. Jos tila käy vähiin, sana Huomenna lyhenee muotoon Huom.
+
+Saat ilmoituksen, kun varmuuskopio on valmis tarkistettavaksi, tiedosto vaatii salasanan tai tuonti on peruutettu. Valitse palautettavat tiedot ja napauta **Palauta**. Myös vanhempien varmuuskopioiden tukea on parannettu.
+
+Jos kokeilit versiota 2.81-BETA, saat alkuperäisen kuu- ja pilvikuvakkeen takaisin.
 
 Avaa **Ulkoasu** napauttamalla yläpalkin muokkauskuvaketta. Voit esikatsella kansikuvaa, vaihtaa fonttia, näyttää viikkoennusteen päivämäärät ja järjestää lämpötilan alla näkyvät tiedot.
 

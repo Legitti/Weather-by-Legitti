@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.80 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.82 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -55,6 +55,12 @@ public class Main extends Activity {
         s.setAllowContentAccess(false);
         web.addJavascriptInterface(new Bridge(),"Solis");
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){
+                if((HOME+"index.html").equals(url)){
+                    backupReady=true;
+                    deliverBackup();
+                }
+            }
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 String link=r.getUrl().toString();
                 if(link.equals("https://www.openstreetmap.org/copyright")||link.matches(APK_URL)||link.equals("https://github.com/Legitti/Weather-by-Legitti")||link.matches("https://github[.]com/Legitti/Weather-by-Legitti/releases/tag/v[0-9]+([.][0-9]+){1,2}")||link.equals("https://open-meteo.com/")||link.equals("https://legitti.com/")||
@@ -269,13 +275,21 @@ public class Main extends Activity {
         }}).start();
     }
     private static final int EXPORT_JSON=720, IMPORT_JSON=721, MAX_BACKUP=131072;
-    private String pendingBackup;
+    private String pendingBackup,backupCallback;
+    private boolean backupReady;
+    // The document picker can recreate the activity before the WebView has loaded.
+    private void deliverBackup(){
+        if(!backupReady||backupCallback==null)return;
+        web.evaluateJavascript(backupCallback,null);
+        backupCallback=null;
+    }
     private void backupResult(final String status,final String contents){
         handler.post(new Runnable(){public void run(){
             if(isDestroyed()||isFinishing())return;
             String payload=android.util.Base64.encodeToString(contents.getBytes(java.nio.charset.StandardCharsets.UTF_8),android.util.Base64.NO_WRAP);
             String args="['"+status+"','"+payload+"']";
-            web.evaluateJavascript("window.backupResult?window.backupResult(..."+args+"):window.pendingBackup="+args,null);
+            backupCallback="window.backupResult(..."+args+")";
+            deliverBackup();
         }});
     }
     private void pickBackup(final String json){
@@ -285,7 +299,9 @@ public class Main extends Activity {
             pendingBackup=json;
             android.content.Intent picker=new android.content.Intent(save?android.content.Intent.ACTION_CREATE_DOCUMENT:android.content.Intent.ACTION_OPEN_DOCUMENT);
             picker.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-            picker.setType("application/json");
+            picker.setType(save?"application/json":"*/*");
+            if(!save)picker.putExtra(android.content.Intent.EXTRA_MIME_TYPES,
+                    new String[]{"application/json","text/json","text/plain","application/octet-stream"});
             if(save)picker.putExtra(android.content.Intent.EXTRA_TITLE,"Weather-by-Legitti-"+java.time.LocalDate.now()+".json");
             try{startActivityForResult(picker,save?EXPORT_JSON:IMPORT_JSON);}
             catch(Exception e){pendingBackup=null;backupResult("error","");}
@@ -294,7 +310,7 @@ public class Main extends Activity {
     private void finishBackup(final int request,final Uri uri){
         final String json=pendingBackup;
         pendingBackup=null;
-        if(uri==null){backupResult("cancel","");return;}
+        if(uri==null){backupResult(request==IMPORT_JSON?"importCanceled":"exportCanceled","");return;}
         new Thread(new Runnable(){public void run(){
             try{
                 if(!"content".equals(uri.getScheme()))throw new IOException();
