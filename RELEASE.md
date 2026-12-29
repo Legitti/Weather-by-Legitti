@@ -18,4 +18,4 @@ Install over your existing version to keep saved locations and settings.
 
 [User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.84/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.84/docs/CHANGELOG.md)
 
-**APK SHA-256** `251aa00f3a81e98fa0a7fab63e0ebc7b5727c2da10accf99c9bbb7b01a98eba8`
+**APK SHA-256** `5245da05ffb57a4b7e516075bedf105f651d27a285029bb95f5c2fb1be70c95b`
