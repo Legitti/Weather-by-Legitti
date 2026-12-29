@@ -5,7 +5,7 @@
  const places=$('#restorePlaces'),prefs=$('#restorePrefs'),apply=$('#applyBackup');
  const format='Weather by Legitti',covers=['Dynamic','Skyline','Black','Eclipse'];
  const choices={
-  lang:['en','fi'],unit:['C','F'],clock:['24','12'],font:['comfort','systemfont'],
+  lang:['en','fi'],unit:['C','F'],clock:['24','12'],font:['comfort','systemfont','quicksand'],
   cover:covers,source:Object.keys(sources),appMinutes:intervals.map(String),
   textSize:Array.from({length:9},(_,i)=>String(90+i*5))
  };
@@ -20,7 +20,7 @@
  function locationData(p){
   check(object(p)&&Number.isFinite(p.latitude)&&Math.abs(p.latitude)<=90&&Number.isFinite(p.longitude)&&Math.abs(p.longitude)<=180);
   const out={latitude:p.latitude,longitude:p.longitude};
-  for(const k of ['name','alias','admin1','country'])if(p[k]!=null){
+  for(const k of ['name','alias','admin1','admin2','admin3','admin4','country','timezone'])if(p[k]!=null){
    check(typeof p[k]==='string'&&p[k].length<=256&&!/[\x00-\x1f]/.test(p[k]));
    out[k]=p[k];
   }

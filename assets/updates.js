@@ -60,16 +60,14 @@
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
   "en": [
-    "Sunrise / Sunset shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.",
-    "Choose Appearance → Home Screen Details or Widget Editor → Extra Information. Existing sunrise and sunset choices switch automatically. Hourly previews follow the selected hour.",
-    "High / Low and Sunrise / Sunset now match the other tiles. The icon has more space beside the time. With four readings including sunrise or sunset, phones show two rows of two.",
-    "Widget Editor has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds."
+    "Choose Quicksand in Settings or Appearance. It also works on share cards and widgets. Comfortaa remains the default.",
+    "Location search shows the municipality and region when available, plus coordinates to help distinguish places with the same name.",
+    "Dynamic backgrounds follow the forecast location’s local time, sunrise and sunset between weather updates. Select an hour to preview its lighting."
   ],
   "fi": [
-    "Nousu / lasku näyttää yöllä seuraavan auringonnousun ja päivällä seuraavan auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät kultainen kuvake ja paikallinen kellonaika. Ruudunlukija kertoo myös tapahtuman nimen.",
-    "Valitse Ulkoasu → Aloitusnäytön tiedot tai Pienoisohjelman muokkaus → Lisätiedot. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselu seuraa valittua tuntia.",
-    "Ylin / Alin ja Nousu / lasku ovat nyt samankokoisia kuin muut valintaruudut. Kuvakkeen ja kellonajan välissä on enemmän tilaa. Kun valitset nousun ja laskun lisäksi kolme muuta tietoa, ne näkyvät puhelimessa kahdella rivillä.",
-    "Pienoisohjelman muokkaus on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä."
+    "Voit valita Quicksand-fontin asetuksista tai Ulkoasu-valikosta. Valinta koskee myös jaettavia sääkuvia ja pienoisohjelmia. Comfortaa säilyy oletusfonttina.",
+    "Sijaintihaku näyttää koordinaatit sekä kunnan ja maakunnan, kun tiedot ovat saatavilla. Samannimiset paikat on helpompi erottaa toisistaan.",
+    "Taustan valaistus seuraa valitun paikan paikallista aikaa sekä auringonnousua ja -laskua myös sääpäivitysten välillä. Näet valitun tunnin valaistuksen napauttamalla tuntiennustetta."
   ]
 };
  let offer=null,viewingUpdate=false;

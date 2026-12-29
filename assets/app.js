@@ -407,22 +407,20 @@ function locationClock(model=data,location=place,now=new Date()){
  return time(new Date(now.getTime()+offset*1000).toISOString());
 }
 // Solar timestamps are local to the forecast, including the next day's sunrise.
+function forecastWallTime(now=new Date()){
+ const zone=data.zone||place.timezone;
+ if(zone)try{
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',
+   day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+  const get=k=>parts.find(p=>p.type===k).value;
+  return get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');
+ }catch{}
+ if(Number.isFinite(data.offset))return new Date(now.getTime()+data.offset*1000).toISOString().slice(0,16);
+ return data.time;
+}
 function nextSun(model=data,now=new Date()){
  if(!data||!model)return null;
- let wall=model===data?null:model.time;
- if(!wall){
-  const zone=data.zone||place.timezone;
-  if(zone)try{
-   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',
-    day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
-   const get=k=>parts.find(p=>p.type===k).value;
-   wall=get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');
-  }catch{}
-  if(!wall){
-   const offset=Number.isFinite(data.offset)?data.offset:-now.getTimezoneOffset()*60;
-   wall=new Date(now.getTime()+offset*1000).toISOString();
-  }
- }
+ const wall=model===data?forecastWallTime(now):model.time;
  let next=null;
  for(const day of data.days)for(const id of ['rise','set']){
   const stamp=day[id]?.slice(0,16);
@@ -433,6 +431,7 @@ function nextSun(model=data,now=new Date()){
 const autoSun=()=>selectedFields.has('solar');
 function tickLocationClock(){
  if(document.hidden||!data)return;
+ if(previewIndex<0)landscape(data);
  if(!$('#panel').hidden&&!$('#appearanceBody').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
   mainControls();
  }
@@ -920,7 +919,16 @@ function rows(container,items,removable){
  for(const p of items){
  const row=document.createElement('div'),b=document.createElement('button'),sub=document.createElement('small');
  row.className='location';b.textContent=displayName(p);sub.textContent=p.device?(p.alias?tr('My Location'):''):[p.admin1,p.country].filter(Boolean).join(', ');
- if(sub.textContent&&sub.textContent!==b.textContent)b.append(sub);
+ if(!removable){
+  const municipality=p.admin4||p.admin3||p.admin2;
+  const region=[...new Set([municipality,p.admin1,p.country].filter(v=>v&&v!==p.name))];
+  sub.textContent=region.join(' · ');
+  if(region.length)b.append(sub);
+  const coords=document.createElement('small');
+  coords.className='coordinates';
+  coords.textContent=[p.latitude,p.longitude].map((v,i)=>Math.abs(v).toFixed(4)+'° '+(i?(v<0?'W':'E'):(v<0?'S':'N'))).join('   ');
+  b.append(coords);
+ }else if(sub.textContent&&sub.textContent!==b.textContent)b.append(sub);
  if(key(p)===key(place))b.className='selected';
  b.classList.add('placeName');
  b.onclick=()=>{if($('#renameForm'))rows($('#saved'),saved,true);closePanel();scrollTo(0,0);load(p,true)};row.append(b);
@@ -1368,26 +1376,32 @@ async function fadePreference(apply){
 function chooseFont(value){
  store.font=value;
  document.documentElement.classList.toggle('comfort',value==='comfort');
- for(const id of ['systemfont','comfort'])$('#'+id).setAttribute('aria-pressed',id===value);
+ document.documentElement.classList.toggle('quicksand',value==='quicksand');
+ for(const id of ['systemfont','comfort','quicksand']){
+  for(const b of [$('#'+id),$('[data-face="'+id+'"]')])b.setAttribute('aria-pressed',id===value);
+ }
+ window.Solis?.widgetQuicksand?.(value==='quicksand');
 }
 function labelWidgetButton(){
  $('#editWidget').innerHTML=icon('edit',17)+tr('Widget Editor')+icon('down',15);
 }
 function panelLabels(){
  $('#clockLabel').textContent=tr('Time Format');
- $('#fontlabel').textContent=tr('Font');
+ $('#settingsFont').textContent=$('#fontlabel').textContent=tr('Font');
  $('#unitlabel').textContent=tr('Units');
  $('#celsius').textContent=tr('Metric')+' · °C';
  $('#fahrenheit').textContent=tr('Imperial')+' · °F';
  window.updateLabels?.();
  labelWidgetButton();
- $('#systemfont').textContent=tr('Device');
+ $('[data-face=systemfont]').textContent=$('#systemfont').textContent=tr('Device');
  $('#pickMap span').textContent=tr('Choose on Map');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
 }
 $('#systemfont').onclick=()=>changeFont('systemfont');
 $('#comfort').onclick=()=>changeFont('comfort');
+$('#quicksand').onclick=()=>changeFont('quicksand');
+for(const el of document.querySelectorAll('[data-face]'))el.onclick=()=>changeFont(el.dataset.face);
 $('#locate').onclick=()=>{
  $('#locate').disabled=true;
  feedback('gps',tr('Finding your location…'),'busy');
@@ -1407,12 +1421,12 @@ function locationResult(lat,lon){
 }
 // Earlier builds wrote the old default at every launch.
 if(!store.fontDefault230){store.fontDefault230='1';store.font='comfort'}
-chooseFont(store.font==='systemfont'?'systemfont':'comfort');
+chooseFont(['systemfont','quicksand'].includes(store.font)?store.font:'comfort');
 localize();heading();
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function boot(){
- const fonts=document.documentElement.classList.contains('comfort')?
-  Promise.all([400,700].map(w=>document.fonts.load(w+' 16px Comfortaa'))).catch(()=>{}):document.fonts.ready;
+ const fonts=store.font!=='systemfont'?
+  Promise.all([400,700].map(w=>document.fonts.load(w+' 16px '+(store.font==='quicksand'?'Quicksand':'Comfortaa')))).catch(()=>{}):document.fonts.ready;
  const ready=Promise.race([fonts,delay(800)]);
  const weather=startForecast();
  if(motionAllowed())await Promise.all([ready,delay(180),Promise.race([weather,delay(850)])]);

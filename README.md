@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.86](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.86/Weather-by-Legitti-2.86.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.86)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.87](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.87/Weather-by-Legitti-2.87.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.87)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,14 +12,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.86
+## New in v2.87
 
-- **Sunrise / Sunset** shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.
-- Choose **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset choices switch automatically. Hourly previews follow the selected hour.
-- **High / Low** and **Sunrise / Sunset** now match the other tiles. The icon has more space beside the time. With four readings including sunrise or sunset, phones show two rows of two.
-- **Widget Editor** has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
+- Choose Quicksand in Settings or Appearance. It also works on share cards and widgets. Comfortaa remains the default.
+- Location search shows the municipality and region when available, plus coordinates to help distinguish places with the same name.
+- Dynamic backgrounds follow the forecast location’s local time, sunrise and sunset between weather updates. Select an hour to preview its lighting.
 
-<img src="docs/images/home-286.png" width="230" alt="Sunset time below the current forecast"> <img src="docs/images/widget-286.png" width="230" alt="Automatic sunrise time on a transparent widget"> <img src="docs/images/appearance-286.png" width="230" alt="Matching tiles in Home Screen Details">
+<img src="docs/images/settings-287.png" width="230" alt="Quicksand selected in Settings"> <img src="docs/images/day-287.png" width="230" alt="City background during daylight"> <img src="docs/images/night-287.png" width="230" alt="City background at night">
 
 ## Features
 
@@ -57,7 +56,7 @@ Install the signed APK over your existing installation to keep your saved locati
 | <img src="docs/images/settings-235.png" alt="Refresh intervals and weather source summaries" width="260"> | <img src="docs/images/widget-235.png" alt="Gold border widget with wind speed" width="260"> |
 
 - Save up to 12 places. Tap the pencil to rename any saved place, use the arrows to reorder them and swipe across current conditions to switch.
-- Choose Metric or Imperial, 12 or 24 hours, and Comfortaa or your device font. Turn off animations for still skies with mist and light.
+- Choose Metric or Imperial, 12 or 24 hours, and Comfortaa, Quicksand or your device font. Turn off animations for still skies with mist and light.
 - Add a resizable 4 × 1 widget. Choose Clear, Smoked, Black or Gold border and customize temperature color, wind, location and forecast details.
 - Expand **Refresh intervals** to set separate schedules for the app and widget. Expand **Weather source** to change providers. Both show the current selection when closed.
 
@@ -75,9 +74,13 @@ Open-Meteo works without a key. Choose Best Match, ECMWF, ICON or GFS, or try th
 
 Opening the map requests visible tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). City searches go to Open-Meteo. Forecast providers receive the selected coordinates over HTTPS. FMI forecasts also use Open-Meteo for supplemental data. Approximate location is optional and requested only when you tap the location action. The app saves places and forecasts locally and never tracks your location in the background.
 
-[Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt)
+[Data sources, attribution and build instructions](GUIDE.md) · [Font Awesome](assets/FontAwesome.txt) · [Comfortaa](assets/OFL.txt) · [Quicksand](assets/Quicksand-OFL.txt)
 
 ## Suomeksi
+
+- Voit valita Quicksand-fontin asetuksista tai Ulkoasu-valikosta. Valinta koskee myös jaettavia sääkuvia ja pienoisohjelmia. Comfortaa säilyy oletusfonttina.
+- Sijaintihaku näyttää koordinaatit sekä kunnan ja maakunnan, kun tiedot ovat saatavilla. Samannimiset paikat on helpompi erottaa toisistaan.
+- Taustan valaistus seuraa valitun paikan paikallista aikaa sekä auringonnousua ja -laskua myös sääpäivitysten välillä. Näet valitun tunnin valaistuksen napauttamalla tuntiennustetta.
 
 - **Nousu / lasku** näyttää yöllä seuraavan auringonnousun ja päivällä seuraavan auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät kultainen kuvake ja paikallinen kellonaika. Ruudunlukija kertoo myös tapahtuman nimen.
 - Valitse **Ulkoasu → Aloitusnäytön tiedot** tai **Pienoisohjelman muokkaus → Lisätiedot**. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselu seuraa valittua tuntia.

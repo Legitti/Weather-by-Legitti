@@ -1,29 +1,38 @@
 'use strict';
 // All timestamps below are wall-clock times in the forecast location.
 function skyLight(model){
- const minutes=s=>s?Number(s.slice(11,13))*60+Number(s.slice(14,16)):NaN;
- const now=minutes(model.time),rise=minutes(model.days[0].rise),set=minutes(model.days[0].set);
- const daylight=model.day;
- const valid=t=>Number.isFinite(t)&&t>0&&t<1440;
- const dawn=valid(rise)&&Math.abs(now-rise)<=60;
- const dusk=valid(set)&&Math.abs(now-set)<=60;
- if(dawn||dusk){
-  const morning=dawn&&(!dusk||Math.abs(now-rise)<Math.abs(now-set));
-  const offset=morning?now-rise:set-now;
-  return {phase:morning?'dawn':'dusk',light:(offset+60)/120,warm:1-Math.abs(offset)/60,x:morning?630:1010};
- }
- const progress=valid(rise)&&valid(set)&&set>rise?(now-rise)/(set-rise):.5;
- return {phase:daylight?'day':'night',light:daylight?1:0,warm:0,x:daylight?680+330*Math.max(0,Math.min(progress,1)):900};
+ // Only the live forecast follows the clock. Preview hours keep their own local date.
+ const stamp=model===data?forecastWallTime():model.time;
+ const minutes=t=>t?+t.slice(11,13)*60 + +t.slice(14,16):NaN;
+ const daily=model.days.find(d=>d.date===stamp.slice(0,10))||model.days[0];
+ const now=minutes(stamp),rise=minutes(daily.rise),set=minutes(daily.set);
+ const valid=v=>Number.isFinite(v)&&v>=0&&v<1440;
+ const known=valid(now)&&valid(rise)&&valid(set)&&rise!==set;
+ const cycle=v=>(v+1440)%1440;
+ const daylight=known?cycle(now-rise)<cycle(set-rise):!!model.day;
+ const span=daylight?cycle(set-rise):cycle(rise-set);
+ const arc=known?cycle(now-(daylight?rise:set))/span:.5;
+ const nearest=Math.min(arc,1-arc)*span;
+ const atRise=daylight?arc<.5:arc>=.5;
+ const warm=known?Math.max(0,1-nearest/60):0;
+ const phase=warm?(atRise?'dawn':'dusk'):daylight?'day':'night';
+ const light=daylight?(.7+.3*Math.sin(Math.PI*arc))*(1-warm)+.5*warm:.5*warm;
+ const x=daylight?630+380*arc:1010-380*arc;
+ return {phase,light,warm,x,daylight};
 }
 // Keep the particle clock and intensity continuous across rapid hour changes.
 const weatherFlow={time:0,rain:0,snow:0};
 let redrawSkyOnly;
 function landscape(model){
  const c=document.querySelector('canvas');
- const {phase,light,warm,x}=skyLight(model),kind=model.sky[1];
+ const {phase,light,warm,x,daylight}=skyLight(model);
+ let kind=model.sky[1];
+ if(['sun','moon'].includes(kind))kind=daylight?'sun':'moon';
+ if(['part','night'].includes(kind))kind=daylight?'part':'night';
  const amount=model.sky[2]||2;
  const cover=localStorage.cover||"Dynamic";
- const scene=[cover,phase,light,warm,x,kind,amount,model.sky[0]].join('/');
+ const lighting=cover==='Black'?[]:[phase,Math.round(light*80),Math.round(warm*60),Math.round(x/4)];
+ const scene=[cover,...lighting,kind,amount,model.sky[0]].join('/');
  if(c.dataset.scene===scene)return;
  let previousSky=null;
  if(c.dataset.scene&&localStorage.motion!=='off'&&!reduced.matches){
@@ -112,13 +121,14 @@ function landscape(model){
    veil.addColorStop(0,'#0005');veil.addColorStop(.58,'#0007');veil.addColorStop(1,'#0002');
    ctx.fillStyle=veil;ctx.fillRect(0,0,360,270);
   }else if(cover==='Eclipse'){
+   ctx.save();ctx.globalAlpha=.35+.55*light+.10*warm;
    const halo=ctx.createRadialGradient(350,265,186,350,265,300);
    for(const [at,color] of [[0,'#ffdd8e'],[.02,'#F9B420aa'],[.19,'#ec921333'],[1,'#0000']])halo.addColorStop(at,color);
    ctx.beginPath();ctx.rect(0,0,360,270);ctx.arc(350,265,186,0,2*Math.PI);
    ctx.fillStyle=halo;ctx.fill('evenodd');
    const fade=ctx.createLinearGradient(0,155,0,270);
    fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000');
-   ctx.fillStyle=fade;ctx.fillRect(0,0,360,270);
+   ctx.fillStyle=fade;ctx.fillRect(0,0,360,270);ctx.restore();
   }
  }
  g=c.getContext('2d');

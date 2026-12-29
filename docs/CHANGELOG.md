@@ -2,6 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
+## [v2.87](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.87)
+
+- Choose Quicksand in Settings or Appearance. It also works on share cards and widgets. Comfortaa remains the default.
+- Location search shows the municipality and region when available, plus coordinates to help distinguish places with the same name.
+- Dynamic backgrounds follow the forecast location’s local time, sunrise and sunset between weather updates. Select an hour to preview its lighting.
+
 ## [v2.86](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.86)
 
 - **Sunrise / Sunset** shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.

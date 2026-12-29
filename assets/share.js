@@ -1,5 +1,6 @@
 'use strict';
 (()=>{
+ const cardFont=()=>store.font==='quicksand'?'Quicksand':'Comfortaa';
  const preview=$('#cardPreview'),send=$('#sendCard'),message=$('#shareAction p');
  const gold='#F9B420',muted='#c4c4ca',white='#fafafa';
  const save=$('#saveCard'),saveText=$('#saveCard span');
@@ -137,9 +138,9 @@
      offset=add(key,14);
     }
    }
-   measure.font='500 10px Comfortaa, sans-serif';
+   measure.font='500 10px '+cardFont()+', sans-serif';
    const title=measure.measureText(label).width;
-   measure.font='700 13px Comfortaa, sans-serif';
+   measure.font='700 13px '+cardFont()+', sans-serif';
    const min=Math.ceil(Math.max(title,offset+measure.measureText(value).width))+10;
    return {label,value,symbols,offset,min};
   });
@@ -200,7 +201,7 @@
   const ctx=canvas.getContext('2d');
   ctx.scale(3,3);
   function text(value,x,y,size,color=white,align='left',width=310,weight=500){
-   ctx.font=weight+' '+size+'px Comfortaa, sans-serif';
+   ctx.font=weight+' '+size+'px '+cardFont()+', sans-serif';
    ctx.fillStyle=color;ctx.textAlign=align;
    ctx.fillText(String(value),x,y,width);
   }
@@ -225,7 +226,7 @@
   function chance(v,x,y){
    const wet=likelyPrecipitation(v.rain);
    const label=v.rain==null?'—':v.rain+'%';
-   ctx.font=(wet?700:500)+' 11px Comfortaa, sans-serif';
+   ctx.font=(wet?700:500)+' 11px '+cardFont()+', sans-serif';
    const symbol=document.getElementById('fa-'+precipitation(v).symbol);
    const box=symbol.viewBox.baseVal;
    ctx.save();
@@ -248,7 +249,7 @@
   const showDay=$('#includeDayName').checked;
   const baseline=local||(showDay&&name)||(!showDay&&name&&clock)?37:46;
   const date=fullDate(stamp);
-  const face=size=>'700 '+size+'px Comfortaa, sans-serif';
+  const face=size=>'700 '+size+'px '+cardFont()+', sans-serif';
   function headerIcon(id,x,cy,size){
    const symbol=$('#fa-'+id),scale=size/symbol.viewBox.baseVal.height;
    ctx.save();
@@ -408,7 +409,7 @@
    y+=week;
   }
   line(y);
-  ctx.font='700 12px Comfortaa, sans-serif';
+  ctx.font='700 12px '+cardFont()+', sans-serif';
   const weatherWidth=ctx.measureText('Weather ').width;
   const brandWidth=weatherWidth+ctx.measureText('by Legitti').width;
   const logo=$('#repoLink svg'),box=logo.viewBox.baseVal;
@@ -493,7 +494,7 @@
   if(!main&&!days.length&&!hours.length){
    clearPreviewMotion();space.hidden=true;preview.hidden=true;message.textContent=tr('Select a forecast or a day.');return;
   }
-  const fontsReady=document.fonts.check('700 13px Comfortaa')&&document.fonts.check('500 10px Comfortaa');
+  const fontsReady=document.fonts.check('700 13px '+cardFont())&&document.fonts.check('500 10px '+cardFont());
   s.layout=cardLayout(s,hours,days,main);
   if(preview.hidden){
    space.width=1080;
@@ -501,7 +502,7 @@
    space.hidden=false;
   }
   try{
-   await Promise.all([s.accu?.decode(),document.fonts.load('700 18px Comfortaa'),document.fonts.load('500 14px Comfortaa'),
+   await Promise.all([s.accu?.decode(),document.fonts.load('700 18px '+cardFont()),document.fonts.load('500 14px '+cardFont()),
     ...[...(showIcon?[s.model]:[]),...hours,...days].map(async v=>s.icons.set(v.sky,await weatherIcon(v.sky)))]);
    if(token!==revision)return;
    if(!fontsReady)s.layout=cardLayout(s,hours,days,main);

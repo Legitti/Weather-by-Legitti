@@ -3,14 +3,20 @@ function drawTampere(ctx,model,horizon,particles=true){
  const [,kind,strength=2]=model.sky;
  const wet=['snow','rain','storm'].includes(kind);
  const cloudy=wet||['cloud','fog'].includes(kind);
- const night=!model.day;
- const minutes=t=>t?+t.slice(11,13)*60 + +t.slice(14,16):NaN;
- const now=minutes(model.time),{rise,set}=model.days[0];
- const dusk=[rise,set].some(t=>Math.abs(now-minutes(t))<65);
- // The forecast symbol is the only sun or moon. Light the whole horizon evenly.
- const sky=dusk?['#211b32','#754353','#ffa34e']:
-  night?(cloudy?['#101520','#222d3c','#49505c']:['#0b1326','#1b2b48','#5c5865']):
-  cloudy?['#182638','#475970','#9fa7ad']:['#163152','#4279a2','#f6cc92'];
+ const {phase,light:level,warm,daylight}=skyLight(model);
+ const night=!daylight,dusk=warm>0;
+ const dark=cloudy?['#090f19','#18202d','#384252']:['#070e22','#192942','#494961'];
+ const bright=cloudy?['#253443','#617991','#b4c3ce']:['#1b436b','#609bcc','#f4d8a6'];
+ const twilight=phase==='dawn'?['#28213b','#985c78','#ffbb77']:['#211b32','#854455','#ffa34e'];
+ const channel=(color,k)=>parseInt(color.slice(k,k+2),16);
+ const sky=dark.map((base,i)=>{
+  const amount=warm*(cloudy ? .58 : 1);
+  const rgb=[1,3,5].map(k=>{
+   const ambient=channel(base,k)*(1-level)+channel(bright[i],k)*level;
+   return Math.round(ambient*(1-amount)+channel(twilight[i],k)*amount);
+  });
+  return 'rgb('+rgb.join(',')+')';
+ });
  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
  const path=(d,c)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))};
  const dot=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()};
@@ -22,6 +28,12 @@ function drawTampere(ctx,model,horizon,particles=true){
  gradient.addColorStop(0,'#000');gradient.addColorStop(.38,'#06070c');
  gradient.addColorStop(.64,sky[0]);gradient.addColorStop(.84,sky[1]);gradient.addColorStop(1,sky[2]);
  rect(0,-horizon,360,horizon,gradient);
+ if(warm){
+  const x=phase==='dawn'?42:310;
+  const glow=ctx.createRadialGradient(x,0,0,x,0,132);
+  glow.addColorStop(0,'rgba(255,172,78,'+warm*.55+')');glow.addColorStop(1,'#ff994400');
+  rect(0,-horizon,360,horizon,glow);
+ }
  if(night&&!cloudy)for(let i=0;i<60;i++){
   const x=rand()*360,y=-40-rand()*102;
   if(x<176&&y<-72)continue;
@@ -39,7 +51,7 @@ function drawTampere(ctx,model,horizon,particles=true){
  function block(x,w,h,color=ink){
   rect(x,-h,w,h,color);
   for(let i=x+2;i<x+w-2;i+=3.8)for(let j=4;j<h-1;j+=4)
-   rect(i,-j,1.35,2,rand()<(night ? .47 : .19)?light:'#ffffff16');
+   rect(i,-j,1.35,2,rand()<(.53-.38*level)?light:'#ffffff16');
  }
  // Finlayson mill roofs and tapered brick chimneys.
  for(const [a,h] of [[24,60],[59,72],[84,49]]){

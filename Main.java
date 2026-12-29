@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.86 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.87 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -442,6 +442,12 @@ public class Main extends Activity {
             if(value.isEmpty())return edit.remove("accuKey").commit();
             if(!value.matches("[!-~]{1,4096}"))return false;
             return edit.putString("accuKey",value).commit();
+        }
+        @JavascriptInterface public void widgetQuicksand(boolean enabled){
+            SharedPreferences p=WeatherWidget.prefs(Main.this);
+            if(p.getBoolean("quicksand",false)==enabled)return;
+            p.edit().putBoolean("quicksand",enabled).apply();
+            WeatherWidget.render(Main.this);
         }
         @JavascriptInterface public String widgetStyle(){
             return WeatherWidget.prefs(Main.this).getString("style","{}");

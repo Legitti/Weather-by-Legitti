@@ -153,7 +153,10 @@ public class WeatherWidget extends AppWidgetProvider {
         SharedPreferences p=prefs(c);
         boolean fi=p.getBoolean("fi",java.util.Locale.getDefault().getLanguage().equals("fi")),f=p.getBoolean("f",false);
         boolean narrow=width<220,tall=narrow&&height>=195;
-        RemoteViews v=new RemoteViews(c.getPackageName(),tall?R.layout.tall:height>=85&&!narrow?R.layout.widget:R.layout.compact);
+        boolean quicksand=p.getBoolean("quicksand",false);
+        int layout=tall?R.layout.tall:height>=85&&!narrow?R.layout.widget:R.layout.compact;
+        if(quicksand)layout=tall?R.layout.tall_quicksand:height>=85&&!narrow?R.layout.widget_quicksand:R.layout.compact_quicksand;
+        RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         JSONObject style;
         try{style=new JSONObject(p.getString("style","{}"));}
         catch(JSONException invalid){style=new JSONObject();}
@@ -229,7 +232,7 @@ public class WeatherWidget extends AppWidgetProvider {
                         // Size the same one-line label the launcher gets, including its calendar.
                         android.util.DisplayMetrics metrics=c.getResources().getDisplayMetrics();
                         android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-                        paint.setTypeface(c.getResources().getFont(R.font.comfortaa));
+                        paint.setTypeface(c.getResources().getFont(quicksand?R.font.quicksand:R.font.comfortaa));
                         paint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,10,metrics));
                         float available=(width*metrics.density-2*inset-14*metrics.density)*.46f
                                 -(accent?20:3)*metrics.density;

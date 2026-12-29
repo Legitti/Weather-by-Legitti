@@ -805,3 +805,11 @@ html{overscroll-behavior-y:none}
  :root:not(.still) #pullRefresh use{transform-origin:16px 16px;transform:rotate(calc(var(--progress)*360deg))}
  :root:not(.still) #pullRefresh[data-phase=busy] svg{animation:noticeSpin .85s linear infinite}
 }
+@font-face{font-family:Quicksand;src:url("quicksand.ttf") format("truetype");font-weight:300 700;font-style:normal;font-display:swap}
+:root.quicksand,:root.quicksand #widgetSample,#quicksand,[data-face=quicksand]{font-family:Quicksand,Comfortaa,sans-serif}
+[data-face=comfort]{font-family:Comfortaa,sans-serif}
+[data-face=systemfont]{font-family:system-ui,sans-serif}
+.preferences .choice:is([aria-labelledby=fontlabel],[aria-labelledby=settingsFont]){grid-template-columns:repeat(3,minmax(0,1fr));font-size:clamp(12px,3.55vw,15px)}
+.preferences .choice :is(#comfort,[data-face=comfort]){border-radius:0}
+#results .location small{font-size:calc(13px * var(--text,1));line-height:1.45;color:#dedede;font-weight:500}
+#results .location .coordinates{font-size:calc(12px * var(--text,1));color:var(--gold);white-space:pre-wrap;font-variant-numeric:tabular-nums}

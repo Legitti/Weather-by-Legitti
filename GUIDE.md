@@ -1,6 +1,6 @@
-# Weather by Legitti 2.86
+# Weather by Legitti 2.87
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.86/Weather-by-Legitti-2.86.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.87/Weather-by-Legitti-2.87.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -64,7 +64,11 @@ Select **Sunrise / Sunset** in **Home Screen Details** to show just the gold hor
 
 Tap the edit icon in the main header and scroll to **Home Screen Details** to preview and choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide optional icons, including in hourly previews. The horizon icon stays visible. This setting is independent of **Show Icons** in Share Forecast. Hold and drag any tile into place. The preview follows the order of the selected tiles. You can also focus a tile and press the arrow keys. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
-**Font** defaults to bundled Comfortaa. Select Device to use your system font in the app.
+**Font** in Settings or Appearance defaults to Comfortaa. Choose Quicksand for the app, share cards and widget, or Device to use your system font in the app. Both bundled fonts work offline.
+
+Dynamic covers use the selected location’s clock and daily sunrise and sunset times. The live scene updates every minute, even between forecast refreshes. When previewing an hour, the scene uses that hour and its date instead.
+
+Location search results show municipality and region where available, plus coordinates to distinguish places with the same name.
 
 ## Settings
 
@@ -83,7 +87,7 @@ The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-const
 
 ## Widget Editor
 
-Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
+Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request Quicksand when selected and Comfortaa otherwise. Rendering depends on the launcher.
 
 Open Settings → Widget Editor to preview the current forecast over a sample wallpaper. Drag the gold corner or tap the horizontal and vertical size controls to try 2–5 columns and 1–4 rows. The sample adapts as you edit. The launcher controls the actual widget size and grid spacing. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Under Temperature Color, choose White or Number Only. Existing Gold selections automatically use Number Only. Number Only colors the temperature value gold and leaves the degree sign and unit white. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, the next sunrise or sunset, feels-like temperature or humidity. At widths of 280 dp and above, Tomorrow uses a single line with a compact condition and the precipitation probability when applicable. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
 
@@ -121,7 +125,7 @@ Weather by Legitti uses the Internet and optional approximate location access. O
 
 Font Awesome Free 6.7.2 by @fontawesome (https://fontawesome.com), Copyright 2024 Fonticons, Inc. Icons licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). SVG paths adapted for inline symbols and Android vectors. See assets/FontAwesome.txt.
 
-Comfortaa is the default font and is bundled for offline use under the SIL Open Font License in assets/OFL.txt.
+Comfortaa and Quicksand are bundled under the SIL Open Font License. See assets/OFL.txt and assets/Quicksand-OFL.txt.
 
 ## Build on Linux
 
@@ -132,4 +136,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.86.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.87.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

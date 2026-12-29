@@ -9,7 +9,11 @@ mkdir -p out/ui
 cp assets/* out/ui/
 sed "s/__APP_VERSION__/$version/g" assets/app.js > out/ui/app.js
 mkdir -p out/widget-res/font
-cp assets/comfortaa.ttf out/widget-res/font/
+cp assets/comfortaa.ttf assets/quicksand.ttf out/widget-res/font/
+mkdir -p out/widget-res/layout
+for layout in compact widget tall; do
+  sed 's|@font/comfortaa|@font/quicksand|g' "res/layout/$layout.xml" > "out/widget-res/layout/${layout}_quicksand.xml"
+done
 aapt package -f -M AndroidManifest.xml -I "$ANDROID_JAR" -S res -S out/widget-res -A out/ui -J out -F out/raw.apk
 java -jar "$ECJ" -1.8 -proc:none -bootclasspath "$ANDROID_JAR" -d out/classes Main.java BackupCrypto.java Updater.java Forecast.java Foreca.java AccuWeather.java Outlook.java SolarEvent.java WeatherWidget.java RefreshJob.java out/R.java
 d8 --min-api 26 --lib "$ANDROID_JAR" --output out out/classes/app/solis/forecast/*.class
