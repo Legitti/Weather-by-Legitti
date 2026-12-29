@@ -443,11 +443,10 @@ html{touch-action:pan-x pan-y}
  :root:not(.still) #saved.sorting :is(.location,.readingOption):not(.lifting){transition:transform .15s ease-out}
 }
 
-/* Keep whole choices together. Wider labels can borrow space or take a row. */
-#mainChoices.choosing{display:flex;flex-wrap:wrap;gap:7px}
-#mainChoices.choosing .readingOption{display:block;flex:1 1 40%;min-width:max-content}
-#mainChoices.choosing label,.readingOption>span{white-space:nowrap}
-#appearanceBody #mainChoices label{height:100%;min-height:44px;padding:7px 9px;border-radius:15px;justify-content:flex-start;gap:8px;cursor:pointer;background:#070707;border:1px solid #333;color:#ddd;font-size:calc(12.5px * var(--text));line-height:1.35}
+/* Equal tracks keep the final tile and dragged tiles the same size as their neighbors. */
+#mainChoices.choosing{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(46%,11.2em)),1fr));grid-auto-rows:1fr;gap:7px;font-size:calc(12.5px * var(--text))}
+#mainChoices .readingOption{display:block;min-width:0}
+#appearanceBody #mainChoices label{height:100%;min-height:44px;padding:5px 7px;border-radius:15px;justify-content:flex-start;gap:6px;cursor:pointer;background:#070707;border:1px solid #333;color:#ddd;font-size:calc(12.5px * var(--text));line-height:1.35}
 #appearanceBody #mainChoices label.picked{border-color:#f9b420b3;background:#f9b42010;color:white}
 #mainChoices input{appearance:none;display:grid;place-items:center;flex:none;width:17px;height:17px;margin:0;border:1px solid #777;border-radius:50%}
 #mainChoices input:checked{background:var(--gold);border-color:var(--gold)}
@@ -468,7 +467,13 @@ html{touch-action:pan-x pan-y}
 .pair>[data-field]{display:inline-flex;align-items:center;gap:4px}
 .pair>[data-field] svg{color:var(--gold)}
 .pair>[data-field=range]{display:inline-block}
-.pair>[data-field=solar]{white-space:nowrap}
+.pair>[data-field=solar]{white-space:nowrap;gap:.5em;line-height:1.3}
+.pair>[data-field=solar] svg{width:1.25em;height:1.25em;flex:none}
+.pair>[data-field=solar] svg:has(use[href="#fa-sunset"]){transform:translateY(-.1em)}
+@media(max-width:480px){
+ /* Keep the fourth reading beside the third instead of stranding it on its own row. */
+ .pair:has(>[data-field=solar]):has(>:nth-child(4):last-child)>[data-field]{flex:1 0 46%}
+}
 .pair>[data-field]:only-child{margin-inline:auto}
 #mainCard{margin-top:16px}
 .readingHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}

@@ -59,9 +59,19 @@
  link.onclick=dismiss;
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
-  en:['Select Sunrise / Sunset (Auto) in Home Screen Details to see the next sunrise at night and sunset during the day. Both the home screen and widget show just the gold horizon icon and time.', 'Widget Editor now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have clear backgrounds.'],
-  fi:['Valitse aloitusnäytön tietoihin Nousu / lasku (auto), niin näet yöllä seuraavan auringonnousun ja päivällä auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät vain kultainen kuvake ja kellonaika.', 'Pienoisohjelman muokkaus on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä.']
- };
+  "en": [
+    "Sunrise / Sunset shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.",
+    "Choose Appearance → Home Screen Details or Widget Editor → Extra Information. Existing sunrise and sunset choices switch automatically. Hourly previews follow the selected hour.",
+    "High / Low and Sunrise / Sunset now match the other tiles. The icon has more space beside the time. With four readings including sunrise or sunset, phones show two rows of two.",
+    "Widget Editor has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds."
+  ],
+  "fi": [
+    "Nousu / lasku näyttää yöllä seuraavan auringonnousun ja päivällä seuraavan auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät kultainen kuvake ja paikallinen kellonaika. Ruudunlukija kertoo myös tapahtuman nimen.",
+    "Valitse Ulkoasu → Aloitusnäytön tiedot tai Pienoisohjelman muokkaus → Lisätiedot. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselu seuraa valittua tuntia.",
+    "Ylin / Alin ja Nousu / lasku ovat nyt samankokoisia kuin muut valintaruudut. Kuvakkeen ja kellonajan välissä on enemmän tilaa. Kun valitset nousun ja laskun lisäksi kolme muuta tietoa, ne näkyvät puhelimessa kahdella rivillä.",
+    "Pienoisohjelman muokkaus on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä."
+  ]
+};
  let offer=null,viewingUpdate=false;
  function extractNotes(body){
   if(typeof body!=='string')return [];

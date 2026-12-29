@@ -2,11 +2,12 @@
 
 [Install the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [User guide](../GUIDE.md)
 
-## [v2.84](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.84)
+## [v2.86](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.86)
 
-- **Sunrise / Sunset (Auto)** shows the next sunset during the day and the next sunrise at night. A gold horizon icon and the local time tell you which event is next. Screen readers also announce the event name.
-- Select it in **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset selections switch automatically. Hourly previews follow the hour you select.
-- **Widget Editor** now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
+- **Sunrise / Sunset** shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.
+- Choose **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset choices switch automatically. Hourly previews follow the selected hour.
+- **High / Low** and **Sunrise / Sunset** now match the other tiles. The icon has more space beside the time. With four readings including sunrise or sunset, phones show two rows of two.
+- **Widget Editor** has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
 
 ## [v2.82](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.82)
 

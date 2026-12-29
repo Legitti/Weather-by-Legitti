@@ -367,7 +367,8 @@ function mainControls(){
     row.classList.toggle('picked',input.checked);
     saveMain();
    };
-   row.append(input,label);
+   if(id==='solar')input.setAttribute('aria-label',label);
+   row.append(input,id==='solar'?label.replace(/ \(auto\)$/i,''):label);
    item.append(row);
    return item;
  }));

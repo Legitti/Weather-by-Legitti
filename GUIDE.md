@@ -1,6 +1,6 @@
-# Weather by Legitti 2.84
+# Weather by Legitti 2.86
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.84/Weather-by-Legitti-2.84.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.86/Weather-by-Legitti-2.86.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -60,7 +60,7 @@ Tap **Share** to choose an Android app. The picture is rendered locally and incl
 
 ## Appearance
 
-Select **Sunrise / Sunset (Auto)** in **Home Screen Details** to show just the gold horizon icon and time, even with Show Icons off. Screen readers also announce the event name. Previous Sunrise and Sunset selections now share a single tile you can move or switch off. During the day it shows sunset. At night it shows the next sunrise, including the following morning after sunset. An hourly preview uses the selected hour. Today’s Details still shows both. Share Forecast keeps separate choices for sunrise and sunset.
+Select **Sunrise / Sunset** in **Home Screen Details** to show just the gold horizon icon and time, even with Show Icons off. Screen readers also announce the event name. Previous Sunrise and Sunset selections now share a single tile you can move or switch off. During the day it shows sunset. At night it shows the next sunrise, including the following morning after sunset. An hourly preview uses the selected hour. Today’s Details still shows both. Share Forecast keeps separate choices for sunrise and sunset.
 
 Tap the edit icon in the main header and scroll to **Home Screen Details** to preview and choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide optional icons, including in hourly previews. The horizon icon stays visible. This setting is independent of **Show Icons** in Share Forecast. Hold and drag any tile into place. The preview follows the order of the selected tiles. You can also focus a tile and press the arrow keys. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
@@ -132,4 +132,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.84.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.86.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

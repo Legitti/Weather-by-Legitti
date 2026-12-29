@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.84](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.84/Weather-by-Legitti-2.84.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.84)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.86](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.86/Weather-by-Legitti-2.86.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.86)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,13 +12,14 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.84
+## New in v2.86
 
-- **Sunrise / Sunset (Auto)** shows the next sunset during the day and the next sunrise at night. A gold horizon icon and the local time tell you which event is next. Screen readers also announce the event name.
-- Select it in **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset selections switch automatically. Hourly previews follow the hour you select.
-- **Widget Editor** now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
+- **Sunrise / Sunset** shows the next sunrise at night and sunset during the day. The home screen and widget show a gold horizon icon beside the local time. Screen readers also announce the event name.
+- Choose **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset choices switch automatically. Hourly previews follow the selected hour.
+- **High / Low** and **Sunrise / Sunset** now match the other tiles. The icon has more space beside the time. With four readings including sunrise or sunset, phones show two rows of two.
+- **Widget Editor** has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
 
-<img src="docs/images/home-284.png" width="230" alt="Sunset time below the current forecast"> <img src="docs/images/widget-284.png" width="230" alt="Automatic sunrise time on a transparent widget"> <img src="docs/images/settings-284.png" width="230" alt="Widget Editor in its own Settings card">
+<img src="docs/images/home-286.png" width="230" alt="Sunset time below the current forecast"> <img src="docs/images/widget-286.png" width="230" alt="Automatic sunrise time on a transparent widget"> <img src="docs/images/appearance-286.png" width="230" alt="Matching tiles in Home Screen Details">
 
 ## Features
 
@@ -78,8 +79,9 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 
 ## Suomeksi
 
-- **Nousu / lasku (auto)** näyttää päivällä seuraavan auringonlaskun ja yöllä seuraavan auringonnousun. Näet kultaisen kuvakkeen ja paikallisen kellonajan. Ruudunlukija kertoo myös tapahtuman nimen.
-- Valitse toiminto kohdasta **Ulkoasu → Aloitusnäytön tiedot** tai **Pienoisohjelman muokkaus → Lisätiedot**. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselussa aika määräytyy valitun tunnin mukaan.
+- **Nousu / lasku** näyttää yöllä seuraavan auringonnousun ja päivällä seuraavan auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät kultainen kuvake ja paikallinen kellonaika. Ruudunlukija kertoo myös tapahtuman nimen.
+- Valitse **Ulkoasu → Aloitusnäytön tiedot** tai **Pienoisohjelman muokkaus → Lisätiedot**. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselu seuraa valittua tuntia.
+- **Ylin / Alin** ja **Nousu / lasku** ovat nyt samankokoisia kuin muut valintaruudut. Kuvakkeen ja kellonajan välissä on enemmän tilaa. Kun valitset nousun ja laskun lisäksi kolme muuta tietoa, ne näkyvät puhelimessa kahdella rivillä.
 - **Pienoisohjelman muokkaus** on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä.
 
 Avaa **Ulkoasu** napauttamalla yläpalkin muokkauskuvaketta. Voit esikatsella kansikuvaa, vaihtaa fonttia, näyttää viikkoennusteen päivämäärät ja järjestää lämpötilan alla näkyvät tiedot.
