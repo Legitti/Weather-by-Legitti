@@ -5,7 +5,8 @@ body{margin:0}main,section{max-width:620px;margin:auto;padding:10px 15px 26px;po
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer;min-height:44px;min-width:44px}button:not(.row):active{opacity:.6}
 header,form,.row,h2,:is(.hero,.pastHour),.pair,.location{display:flex;align-items:center}
 header{gap:7px;position:relative;z-index:1}
-header button,form button{border-radius:50%;background:#ffffff0d;display:grid;place-items:center}
+header button,form button{display:grid;place-items:center}
+form button{border-radius:50%;background:#ffffff0d}
 #place{background:none;display:flex;gap:8px;min-width:0;margin-right:auto;font-size:calc(21px * var(--text,1));font-weight:bold}
 #place span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #place svg:first-child,h2 svg,form button,.selected{color:var(--gold)}
@@ -123,7 +124,7 @@ main>header,section>header{
 
 }
 section>header{margin-bottom:10px}
-#close,#exitWidget{background:none;border-radius:0;box-shadow:none}
+#close,#exitWidget,#mapClose,#zoomControls #zoomClose,#releasePrompt .releaseActions button{background:none;border:0;border-radius:0;box-shadow:none}
 html,#panel{scroll-padding-top:72px}
 #panel{overscroll-behavior:contain}
 #panel.closing section{pointer-events:none}
@@ -324,7 +325,7 @@ html{touch-action:pan-x pan-y}
  :root:not(.still) #checkUpdate.checking svg{animation:noticeSpin .68s linear infinite}
  #widgetSample{transition:background .15s}
 }
-#editWidget{width:100%;text-align:left;min-height:60px;font-weight:700}
+#editWidget{width:100%;text-align:left;min-height:60px;padding:12px 16px;margin-bottom:14px;border:1px solid var(--card-border);border-radius:24px;background:#000;font-weight:700;overflow-wrap:anywhere;line-height:1.4}
 #editWidget svg{flex-shrink:0;color:var(--gold)}
 #editWidget svg:last-child{margin-left:auto;transform:rotate(-90deg)}
 /* Keep the preview and actions outside the scrolling surface. */
@@ -467,7 +468,7 @@ html{touch-action:pan-x pan-y}
 .pair>[data-field]{display:inline-flex;align-items:center;gap:4px}
 .pair>[data-field] svg{color:var(--gold)}
 .pair>[data-field=range]{display:inline-block}
-.pair>[data-field=rise] svg+svg,.pair>[data-field=set] svg+svg{margin-left:-3px}
+.pair>[data-field=solar]{white-space:nowrap}
 .pair>[data-field]:only-child{margin-inline:auto}
 #mainCard{margin-top:16px}
 .readingHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -639,7 +640,7 @@ html{touch-action:pan-x pan-y}
 #zoomControls{flex:none;display:flex;gap:6px;justify-content:center;align-items:center;padding:8px 8px max(10px,env(safe-area-inset-bottom))}
 #zoomControls button{display:grid;place-items:center;min-width:46px;height:46px;border-radius:24px;color:var(--gold);background:#101010;font-size:24px}
 #zoomControls #zoomFit{font-size:15px;min-width:78px;border:1px solid var(--card-border)}
-#zoomControls #zoomClose{background:none;color:white;margin-left:10px}
+#zoomControls #zoomClose{color:white;margin-left:10px}
 #zoomControls button:disabled{opacity:.35}
 #shareBody{position:relative}
 .previousCard{position:absolute;pointer-events:none;object-fit:contain;z-index:1}
@@ -768,6 +769,8 @@ html{touch-action:pan-x pan-y}
 .releaseHeader section{padding:0;margin:0;min-width:0}
 #releasePrompt h2{color:white;font-size:calc(19px * var(--text));line-height:1.35}
 #releasePrompt #releaseVersion{margin:4px 0 0;font-size:calc(12px * var(--text));color:var(--gold);font-weight:700}
+#releaseBrand span{color:#fff}
+#releaseTag{white-space:nowrap}
 #notesHeading{font-size:calc(14px * var(--text));margin:18px 0 8px;color:var(--gold)}
 #changeList{margin:0 0 12px;max-height:39vh;overflow:auto;overscroll-behavior:contain;padding:0 7px 0 18px;font-size:calc(13px * var(--text));line-height:1.55;scrollbar-color:var(--gold) #000;scrollbar-width:thin}
 #changeList li{padding-left:3px;color:#eee;overflow-wrap:anywhere}

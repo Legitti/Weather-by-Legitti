@@ -59,8 +59,8 @@
  link.onclick=dismiss;
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
-  en:['The original gold moon and cloud icon is back for beta users.','Wide widgets keep tomorrow’s forecast on one line.','Backup notifications now guide you through file selection, review and restore.'],
-  fi:['Alkuperäinen kuu- ja pilvikuvake palaa myös beetaversion käyttäjille.','Huomisen ennuste näkyy leveissä pienoisohjelmissa yhdellä rivillä.','Ilmoitukset opastavat varmuuskopion valinnassa ja palautuksessa.']
+  en:['Select Sunrise / Sunset (Auto) in Home Screen Details to see the next sunrise at night and sunset during the day. Both the home screen and widget show just the gold horizon icon and time.', 'Widget Editor now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have clear backgrounds.'],
+  fi:['Valitse aloitusnäytön tietoihin Nousu / lasku (auto), niin näet yöllä seuraavan auringonnousun ja päivällä auringonlaskun. Aloitusnäytössä ja pienoisohjelmassa näkyvät vain kultainen kuvake ja kellonaika.', 'Pienoisohjelman muokkaus on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä.']
  };
  let offer=null,viewingUpdate=false;
  function extractNotes(body){
@@ -82,7 +82,8 @@
  function renderNotes(){
   const tag=viewingUpdate?offer.tag:'v'+appVersion;
   $('#releaseTitle').textContent=tr(viewingUpdate?'Update available':'Patch Notes');
-  $('#releaseVersion').textContent=viewingUpdate?'v'+appVersion+'  →  '+tag:'Weather by Legitti · '+tag;
+  $('#releaseBrand').hidden=viewingUpdate;
+  $('#releaseTag').textContent=viewingUpdate?'v'+appVersion+'  →  '+tag:tag;
   $('#notesHeading').textContent=lang==='fi'?'Uutta tässä versiossa':"What’s New";
   const items=viewingUpdate?extractNotes(offer.notes):bundled[lang];
   if(!items.length)items.push(lang==='fi'?'Katso julkaisutiedot GitHubista.':'View the release on GitHub for details.');

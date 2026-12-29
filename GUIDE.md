@@ -1,6 +1,6 @@
-# Weather by Legitti 2.82
+# Weather by Legitti 2.84
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.82/Weather-by-Legitti-2.82.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.84/Weather-by-Legitti-2.84.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -60,7 +60,9 @@ Tap **Share** to choose an Android app. The picture is rendered locally and incl
 
 ## Appearance
 
-Tap the edit icon in the main header and scroll to **Home Screen Details** to preview and choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide their icons, including in hourly previews. This setting is independent of **Show Icons** in Share Forecast. Hold and drag any tile into place. The preview follows the order of the selected tiles. You can also focus a tile and press the arrow keys. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
+Select **Sunrise / Sunset (Auto)** in **Home Screen Details** to show just the gold horizon icon and time, even with Show Icons off. Screen readers also announce the event name. Previous Sunrise and Sunset selections now share a single tile you can move or switch off. During the day it shows sunset. At night it shows the next sunrise, including the following morning after sunset. An hourly preview uses the selected hour. Today’s Details still shows both. Share Forecast keeps separate choices for sunrise and sunset.
+
+Tap the edit icon in the main header and scroll to **Home Screen Details** to preview and choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide optional icons, including in hourly previews. The horizon icon stays visible. This setting is independent of **Show Icons** in Share Forecast. Hold and drag any tile into place. The preview follows the order of the selected tiles. You can also focus a tile and press the arrow keys. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
 **Font** defaults to bundled Comfortaa. Select Device to use your system font in the app.
 
@@ -83,7 +85,9 @@ The widget uses Android JobScheduler. ACCESS_NETWORK_STATE permits network-const
 
 Long-press the home screen and choose **Widgets → Weather by Legitti**. Start with 4 × 1 or resize to a taller layout such as 2 × 4 on compatible launchers. Tap the widget to open the app. It shares the active place, language, provider and units. Widget layouts request the bundled Comfortaa font. Rendering depends on the launcher.
 
-Open Settings → Widget Editor to preview the current forecast over a sample wallpaper. Drag the gold corner or tap the horizontal and vertical size controls to try 2–5 columns and 1–4 rows. The sample adapts as you edit. The launcher controls the actual widget size and grid spacing. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Under Temperature Color, choose White or Number Only. Existing Gold selections automatically use Number Only. Number Only colors the temperature value gold and leaves the degree sign and unit white. Sunrise and sunset arrows are always gold when shown. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, sunrise, sunset, both solar times, feels-like temperature or humidity. At widths of 280 dp and above, Tomorrow uses a single line with a compact condition and the precipitation probability when applicable. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+Open Settings → Widget Editor to preview the current forecast over a sample wallpaper. Drag the gold corner or tap the horizontal and vertical size controls to try 2–5 columns and 1–4 rows. The sample adapts as you edit. The launcher controls the actual widget size and grid spacing. Choose Clear, Smoked, Black or Gold Border. Gold Border pairs a black background with a rounded #F9B420 outline. Under Temperature Color, choose White or Number Only. Existing Gold selections automatically use Number Only. Number Only colors the temperature value gold and leaves the degree sign and unit white. Use Extra Information to show tomorrow’s forecast, current conditions, today’s high and low, the next sunrise or sunset, feels-like temperature or humidity. At widths of 280 dp and above, Tomorrow uses a single line with a compact condition and the precipitation probability when applicable. Select Hidden to remove the extra field. The weather icon, location, wind speed and unit suffix have independent switches. Wind follows the selected units (m/s or mph) and is hidden on narrow, short layouts.
+
+Under **Extra Information**, **Sunrise / Sunset (Auto)** shows the next event at the forecast location. Previous fixed and combined widget selections now switch automatically. Only the time and gold horizon icon appear, even with Icons off. Sunrise has rays and sunset has reflections below the horizon. Screen readers announce the event name and time. The widget uses cached solar times even with manual weather refresh. Android may defer updates while asleep. If the forecast has no upcoming solar times, refresh the forecast or check again later.
 
 The location pin is always gold when the location is visible. **Icons** adds gold icons to Extra Information and Wind Speed. The main weather symbol keeps its original colors.
 
@@ -128,4 +132,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.82.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies Weather-by-Legitti-2.84.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

@@ -2,6 +2,7 @@
 (()=>{
  const editor=$('#editor'),sample=$('#widgetSample'),controls=$('#widgetControls');
  const defaults={background:'clear',detail:'tomorrow',gold:false,unit:false,location:true,symbol:true,accentIcons:false,wind:false};
+ window.widgetDetailValue=value=>['sunrise','sunset','both'].includes(value)?'solar':value;
  window.widgetDefaults=Object.freeze({...defaults});
  let draft,savedStyle,controlsLanguage,preparedData,preparedLang,tomorrow,compactTomorrow;
  // Read native preferences and compute the outlook once, outside the normal tap path.
@@ -10,6 +11,7 @@
    savedStyle={...defaults};
    try{Object.assign(savedStyle,JSON.parse(window.Solis.widgetStyle()))}catch(e){}
   }
+  savedStyle.detail=window.widgetDetailValue(savedStyle.detail);
   if(controlsLanguage!==lang)buildControls();
   if(data&&(preparedData!==data||preparedLang!==lang)){
    const daily=JSON.parse(raw).daily;
@@ -28,38 +30,27 @@
  const choices=[
   ['background','Background',[['clear','Clear'],['smoke','Smoked'],['black','Black'],['gold','Gold Border']]],
   ['gold','Temperature Color',[[false,'White'],[true,'Number Only']]],
-  ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],['sunrise','Sunrise'],['sunset','Sunset'],
-   ['solar','Sunrise & Sunset'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
+  ['detail','Extra Information',[['tomorrow','Tomorrow'],['current','Conditions'],['range','High and low'],
+   ['solar','Sunrise / Sunset (Auto)'],['feels','Feels Like'],['humidity','Humidity'],['none','Hidden']]]
  ];
  const switches=[['symbol','Weather Icon'],['location','Location'],['wind','Wind Speed'],['accentIcons','Icons'],['unit','Show °C or °F']];
  function detail(){
   if(!data)return '—';
   if(draft.detail==='current')return tr(data.sky[0]);
   if(draft.detail==='range')return '↑ '+deg(data.days[0].max)+'  ↓ '+deg(data.days[0].min);
-  const day=data.days[0];
   switch(draft.detail){
-   case 'sunrise':return (draft.accentIcons?'↑ ':tr('Sunrise')+' ')+time(day.rise);
-   case 'sunset':return (draft.accentIcons?'↓ ':tr('Sunset')+' ')+time(day.set);
-   case 'solar':return '↑ '+time(day.rise)+'\n↓ '+time(day.set);
    case 'feels':return tr('Feels Like')+' '+deg(data.feels);
    case 'humidity':return (draft.accentIcons?'':tr('Humidity')+' ')+(data.humidity==null?'—':data.humidity+'%');
   }
   return tomorrow;
  }
  const detailSymbols={tomorrow:'calendar',current:'cloud',range:'thermometer',feels:'thermometer',
-  sunrise:'sun',sunset:'sun',solar:'sun',humidity:'drop'};
+  humidity:'drop'};
  function addLine(text,symbol,cls=''){
   const line=document.createElement('div'),label=document.createElement('span');
   line.className=cls;
-  if(draft.accentIcons&&symbol)line.innerHTML=icon(symbol,13);
-  if(['sunrise','sunset','solar'].includes(draft.detail)&&!cls){
-   for(const part of text.split(/([↑↓])/)){
-    if(part==='↑'||part==='↓'){
-     const arrow=document.createElement('span');
-     arrow.style.color='var(--gold)';arrow.textContent=part;label.append(arrow);
-    }else label.append(part);
-   }
-  }else label.textContent=text;
+  if((draft.accentIcons||cls==='solarLine')&&symbol)line.innerHTML=icon(symbol,cls==='solarLine'?17:13);
+  label.textContent=text;
   line.append(label);
   sample.querySelector('.extra').append(line);
  }
@@ -148,8 +139,11 @@
   if(draft.detail==='tomorrow'){
    addLine(tr('Tomorrow'),'calendar','tomorrowLine');
    addLine((draft.accentIcons?compactTomorrow:tomorrow)||'—',null);
-  }else if(draft.accentIcons&&draft.detail==='solar'){
-   for(const text of detail().split('\n'))addLine(text,'sun');
+  }else if(draft.detail==='solar'){
+   const event=nextSun(),rise=event?.id==='rise';
+   const label=lang==='fi'?(rise?'Nousu':'Lasku'):(rise?'Sunrise':'Sunset');
+   addLine(event?time(event.stamp):'—',event?(rise?'sunrise':'sunset'):null,'solarLine');
+   if(event)sample.querySelector('.solarLine').setAttribute('aria-label',label+' '+time(event.stamp));
   }else if(draft.detail!=='none'){
    const condition={sun:'sun',moon:'moon',rain:'drop',snow:'snow',storm:'storm'};
    const symbol=draft.detail==='current'?condition[data?.sky[1]]||'cloud':detailSymbols[draft.detail];
@@ -161,6 +155,9 @@
   fitSample();
   dismissNotice('widget');
  }
+ window.tickWidgetSun=()=>{
+  if(!editor.hidden&&draft?.detail==='solar')preview();
+ };
  function updateDropdown(){
   const menu=$('#widgetDetail');
   menu.open=false;

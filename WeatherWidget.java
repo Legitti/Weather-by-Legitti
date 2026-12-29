@@ -1,5 +1,6 @@
 package app.solis.forecast;
 import android.app.PendingIntent;
+import android.app.AlarmManager;
 import android.app.job.*;
 import android.appwidget.*;
 import android.content.*;
@@ -14,7 +15,31 @@ public class WeatherWidget extends AppWidgetProvider {
     }
     static void render(Context c){
         AppWidgetManager m=AppWidgetManager.getInstance(c);
-        for(int id:ids(c)) show(c,m,id);
+        int[] widgets=ids(c);
+        for(int id:widgets)show(c,m,id);
+        scheduleSun(c,widgets.length>0);
+    }
+    private static final String SUN="app.solis.forecast.SOLAR_CHANGE";
+    // Repaint from cached data, independently of network refresh and without exact alarm access.
+    private static void scheduleSun(Context c,boolean active){
+        AlarmManager alarms=c.getSystemService(AlarmManager.class);
+        Intent intent=new Intent(c,WeatherWidget.class).setAction(SUN);
+        PendingIntent alarm=PendingIntent.getBroadcast(c,133,intent,PendingIntent.FLAG_IMMUTABLE);
+        alarms.cancel(alarm);
+        if(!active)return;
+        SharedPreferences p=prefs(c);
+        try{
+            if(!"solar".equals(SolarEvent.normalizeDetail(new JSONObject(p.getString("style","{}")).optString("detail"))))return;
+            SolarEvent event=SolarEvent.next(new JSONObject(p.getString("raw","{}")),java.time.Instant.now());
+            if(event!=null)alarms.set(AlarmManager.RTC,event.at.toInstant().toEpochMilli(),alarm);
+        }catch(JSONException invalid){ /* No saved forecast yet. */ }
+    }
+    @Override public void onReceive(Context c,Intent intent){
+        String action=intent.getAction();
+        if(SUN.equals(action)||Intent.ACTION_BOOT_COMPLETED.equals(action)||Intent.ACTION_TIME_CHANGED.equals(action)
+                ||Intent.ACTION_TIMEZONE_CHANGED.equals(action)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)){
+            render(c);
+        }else super.onReceive(c,intent);
     }
     static synchronized boolean schedule(Context c){
         try{return scheduleRefresh(c);}
@@ -50,38 +75,18 @@ public class WeatherWidget extends AppWidgetProvider {
         render(c);
         schedule(c);
     }
-    @Override public void onDisabled(Context c){c.getSystemService(JobScheduler.class).cancel(132);}
+    @Override public void onDisabled(Context c){scheduleSun(c,false);c.getSystemService(JobScheduler.class).cancel(132);}
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options){show(c,m,id);}
-    // Forecast timestamps already use the selected location's wall clock.
-    static String solarTime(JSONObject daily,String key,boolean twelve){
-        JSONArray values=daily.optJSONArray(key);
-        String stamp=values==null?"":values.optString(0,"");
-        if(stamp.length()<16)return "—";
-        try{
-            java.time.LocalTime t=java.time.LocalTime.parse(stamp.substring(11,16));
-            return t.format(java.time.format.DateTimeFormatter.ofPattern(twelve?"h:mm a":"HH:mm",java.util.Locale.US));
-        }catch(java.time.DateTimeException invalid){return "—";}
-    }
     static String degree(double t,boolean f){
         double v=f?t*1.8+32:t;
         return (v<0?-Math.round(-v):Math.round(v))+"°";
     }
     private static final int GOLD=0xfff9b420;
-    private static CharSequence goldArrows(String text){
-        if(text==null)return null;
-        android.text.SpannableString result=new android.text.SpannableString(text);
-        for(int i=0;i<text.length();i++){
-            if(text.charAt(i)=='↑'||text.charAt(i)=='↓')
-                result.setSpan(new android.text.style.ForegroundColorSpan(GOLD),i,i+1,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return result;
-    }
     static int detailIcon(String detail){
         switch(detail){
             case "tomorrow": return R.drawable.detail_calendar;
             case "current": return R.drawable.detail_cloud;
             case "range": case "feels": return R.drawable.detail_thermometer;
-            case "sunrise": case "sunset": case "solar": return R.drawable.detail_sun;
             case "humidity": return R.drawable.detail_drop;
             default: return 0;
         }
@@ -153,7 +158,7 @@ public class WeatherWidget extends AppWidgetProvider {
         try{style=new JSONObject(p.getString("style","{}"));}
         catch(JSONException invalid){style=new JSONObject();}
         String bg=style.optString("background","clear");
-        String detail=style.optString("detail","tomorrow");
+        String detail=SolarEvent.normalizeDetail(style.optString("detail","tomorrow"));
         int show=android.view.View.VISIBLE,hide=android.view.View.GONE;
         int surface=android.R.color.transparent;
         if("gold".equals(bg))surface=R.drawable.widget_gold;
@@ -189,7 +194,7 @@ public class WeatherWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.providerLogo,PendingIntent.getActivity(c,2,site,PendingIntent.FLAG_IMMUTABLE));
         }else v.setViewVisibility(R.id.providerLogo,hide);
         int extraIcon=0,headerIcon=0;
-        String header=null;
+        String header=null, nextDescription=null;
         try {
             if(accu&&System.currentTimeMillis()-p.getLong("when",0)>14L*86400000)throw new JSONException("Expired forecast");
             JSONObject data=new JSONObject(p.getString("raw",""));
@@ -240,18 +245,7 @@ public class WeatherWidget extends AppWidgetProvider {
                     else if(current>=95)extraIcon=R.drawable.detail_storm;
                     else if(current>=51)extraIcon=(current==68||current==69||current>=71&&current<=77||current==85||current==86)?R.drawable.detail_snow:R.drawable.detail_drop;
                 }
-                boolean twelve=p.getBoolean("twelve",false);
                 switch(detail){
-                    case "sunrise": message=(accent?"↑ ":fi?"Auringonnousu ":"Sunrise ")+solarTime(daily,"sunrise",twelve);break;
-                    case "sunset": message=(accent?"↓ ":fi?"Auringonlasku ":"Sunset ")+solarTime(daily,"sunset",twelve);break;
-                    case "solar":
-                        if(extra&&accent){
-                            header="↑ "+solarTime(daily,"sunrise",twelve);
-                            headerIcon=R.drawable.detail_sun;
-                            message="↓ "+solarTime(daily,"sunset",twelve);
-                            break;
-                        }
-                        message="↑ "+solarTime(daily,"sunrise",twelve)+"\n↓ "+solarTime(daily,"sunset",twelve);break;
                     case "feels":
                         double feels=now.optDouble("apparent_temperature");
                         message=(fi?"Tuntuu kuin ":"Feels like ")+(Double.isFinite(feels)?degree(feels,f):"—");break;
@@ -259,6 +253,13 @@ public class WeatherWidget extends AppWidgetProvider {
                         int h=now.optInt("relative_humidity_2m",-1);
                         message=(accent?"":fi?"Ilmankosteus ":"Humidity ")+(h>=0?h+"%":"—");break;
                 }
+            }
+            if(extra&&"solar".equals(detail)){
+                SolarEvent event=SolarEvent.next(data,java.time.Instant.now());
+                boolean twelve=p.getBoolean("twelve",false);
+                message=event==null?"—":event.formattedTime(twelve);
+                if(event!=null)nextDescription=event.label(fi,twelve);
+                extraIcon=event!=null?(event.rise?R.drawable.detail_sunrise:R.drawable.detail_sunset):0;
             }
             if(wind){
                 double kmh=now.optDouble("wind_speed_10m");
@@ -272,14 +273,15 @@ public class WeatherWidget extends AppWidgetProvider {
                 }
                 v.setTextViewText(R.id.widgetWind,(accent?"":fi?"Tuuli ":"Wind ")+speed);
             }
-            v.setTextViewText(R.id.next,"range".equals(detail)?message:goldArrows(message));
+            v.setTextViewText(R.id.next,message);
         }catch(JSONException e){
             extraIcon=0;
             v.setImageViewResource(R.id.condition,R.drawable.fa_cloud);
             v.setTextViewText(R.id.next,fi?"Avaa Weather by Legitti":"Open Weather by Legitti");
         }
+        v.setContentDescription(R.id.next,nextDescription);
         v.setViewVisibility(R.id.detailHeader,header==null?hide:show);
-        v.setTextViewText(R.id.detailHeader,goldArrows(header));
+        v.setTextViewText(R.id.detailHeader,header);
         v.setTextViewCompoundDrawablesRelative(R.id.detailHeader,headerIcon,0,0,0);
         // Clear both drawables explicitly when the launcher reuses an existing view.
         v.setTextViewCompoundDrawablesRelative(R.id.next,extraIcon,0,0,0);

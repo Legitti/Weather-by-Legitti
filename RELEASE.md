@@ -1,24 +1,21 @@
-**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.82/Weather-by-Legitti-2.82.apk)** · Android 8.0 or later · Build 122
+**[Download the signed Android APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.84/Weather-by-Legitti-2.84.apk)** · Android 8.0 or later · Build 124
 
 Install over your existing version to keep saved locations and settings.
 
 ## What's new
 
-- **Tomorrow** now fits on one line in wide widgets. The day label shortens when space is tight, leaving room for the forecast and precipitation chance.
-- **Backup & Restore** now tells you when a file is ready to review, needs a password or was canceled. Choose what to restore and tap **Restore** to apply it.
-- Older backups can be imported even if they lack newer widget options or use the Alpine background or 24-hour share layout.
-- If you tried the v2.81 beta, the original **gold moon and cloud** icon is back.
+- **Sunrise / Sunset (Auto)** shows the next sunset during the day and the next sunrise at night. A gold horizon icon and the local time tell you which event is next. Screen readers also announce the event name.
+- Select it in **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset selections switch automatically. Hourly previews follow the hour you select.
+- **Widget Editor** now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
 
-<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.82/docs/images/startup-282.png" width="230" alt="Original moon and cloud icon at startup"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.82/docs/images/widget-282.png" width="230" alt="Tomorrow on one line in a wide widget"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.82/docs/images/restore-282.png" width="230" alt="Reviewing a backup before restoring it">
+<img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.84/docs/images/home-284.png" width="230" alt="Sunset time below the current forecast"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.84/docs/images/widget-284.png" width="230" alt="Automatic sunrise time on a transparent widget"> <img src="https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/v2.84/docs/images/settings-284.png" width="230" alt="Widget Editor in its own Settings card">
 
 ## Suomeksi
 
-Huomisen ennuste näkyy leveissä pienoisohjelmissa yhdellä rivillä. Jos tila käy vähiin, sana Huomenna lyhenee muotoon Huom.
+- **Nousu / lasku (auto)** näyttää päivällä seuraavan auringonlaskun ja yöllä seuraavan auringonnousun. Näet kultaisen kuvakkeen ja paikallisen kellonajan. Ruudunlukija kertoo myös tapahtuman nimen.
+- Valitse toiminto kohdasta **Ulkoasu → Aloitusnäytön tiedot** tai **Pienoisohjelman muokkaus → Lisätiedot**. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselussa aika määräytyy valitun tunnin mukaan.
+- **Pienoisohjelman muokkaus** on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä.
 
-Saat ilmoituksen, kun varmuuskopio on valmis tarkistettavaksi, tiedosto vaatii salasanan tai tuonti on peruutettu. Valitse palautettavat tiedot ja napauta **Palauta**. Myös vanhempien varmuuskopioiden tukea on parannettu.
-
-Jos kokeilit versiota 2.81-BETA, saat alkuperäisen kuu- ja pilvikuvakkeen takaisin.
-
-[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.82/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.82/docs/CHANGELOG.md)
+[User guide](https://github.com/Legitti/Weather-by-Legitti/blob/v2.84/GUIDE.md) · [Release history](https://github.com/Legitti/Weather-by-Legitti/blob/v2.84/docs/CHANGELOG.md)
 
 **APK SHA-256** `251aa00f3a81e98fa0a7fab63e0ebc7b5727c2da10accf99c9bbb7b01a98eba8`

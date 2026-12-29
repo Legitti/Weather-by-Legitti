@@ -4,7 +4,7 @@
 
 Check when rain will turn to snow, how strong the wind will be, and how much daylight is left. Weather by Legitti puts the next 24 hours and the week ahead on one AMOLED black screen, with gold accents and a mountain sky that changes with the weather.
 
-**[Download the signed APK • v2.82](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.82/Weather-by-Legitti-2.82.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.82)  ·  [Suomeksi](#suomeksi)
+**[Download the signed APK • v2.84](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.84/Weather-by-Legitti-2.84.apk)**  ·  [Release notes and checksum](https://github.com/Legitti/Weather-by-Legitti/releases/tag/v2.84)  ·  [Suomeksi](#suomeksi)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -12,14 +12,13 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 Install the signed APK over your existing installation to keep your saved locations and settings.
 
-## New in v2.82
+## New in v2.84
 
-- **Tomorrow** now fits on one line in wide widgets. The day label shortens when space is tight, leaving room for the forecast and precipitation chance.
-- **Backup & Restore** now tells you when a file is ready to review, needs a password or was canceled. Choose what to restore and tap **Restore** to apply it.
-- Older backups can be imported even if they lack newer widget options or use the Alpine background or 24-hour share layout.
-- If you tried the v2.81 beta, the original **gold moon and cloud** icon is back.
+- **Sunrise / Sunset (Auto)** shows the next sunset during the day and the next sunrise at night. A gold horizon icon and the local time tell you which event is next. Screen readers also announce the event name.
+- Select it in **Appearance → Home Screen Details** or **Widget Editor → Extra Information**. Existing sunrise and sunset selections switch automatically. Hourly previews follow the hour you select.
+- **Widget Editor** now has its own card in Settings. Patch Notes uses the white and gold wordmark, and close buttons have transparent backgrounds.
 
-<img src="docs/images/startup-282.png" width="230" alt="Original moon and cloud icon at startup"> <img src="docs/images/widget-282.png" width="230" alt="Tomorrow on one line in a wide widget"> <img src="docs/images/restore-282.png" width="230" alt="Reviewing a backup before restoring it">
+<img src="docs/images/home-284.png" width="230" alt="Sunset time below the current forecast"> <img src="docs/images/widget-284.png" width="230" alt="Automatic sunrise time on a transparent widget"> <img src="docs/images/settings-284.png" width="230" alt="Widget Editor in its own Settings card">
 
 ## Features
 
@@ -27,7 +26,7 @@ Install the signed APK over your existing installation to keep your saved locati
 - **Pull down to refresh** at the top of the forecast. Release when the gold ring fills. The indicator stays the same width as you pull, and the forecast glides back into place. The edit icon replaces the old refresh button.
 - **Floating notifications** confirm when a backup is saved, ready to review or restored. Sharing, widget changes and update checks use the same style. Longer errors wrap and stay visible longer.
 
-- Turn off **Appearance → Home Screen Details → Show Icons** for text-only readings below the temperature. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
+- Turn off **Appearance → Home Screen Details → Show Icons** to hide optional icons below the temperature. The horizon icon stays visible to distinguish sunrise from sunset. The app remembers your choice for current conditions and hourly previews. Shared cards keep their own **Show Icons** setting.
 - Share a selected hour to include its local forecast time in the image. Choose **Now** to omit the selected hour.
 - Saved GPS locations show **My Location** in place of coordinates. Custom names stay visible.
 - **Wintry Mix** now fits on one line in Today’s Details.
@@ -79,11 +78,9 @@ Opening the map requests visible tiles from [OpenStreetMap](https://www.openstre
 
 ## Suomeksi
 
-Huomisen ennuste näkyy leveissä pienoisohjelmissa yhdellä rivillä. Jos tila käy vähiin, sana Huomenna lyhenee muotoon Huom.
-
-Saat ilmoituksen, kun varmuuskopio on valmis tarkistettavaksi, tiedosto vaatii salasanan tai tuonti on peruutettu. Valitse palautettavat tiedot ja napauta **Palauta**. Myös vanhempien varmuuskopioiden tukea on parannettu.
-
-Jos kokeilit versiota 2.81-BETA, saat alkuperäisen kuu- ja pilvikuvakkeen takaisin.
+- **Nousu / lasku (auto)** näyttää päivällä seuraavan auringonlaskun ja yöllä seuraavan auringonnousun. Näet kultaisen kuvakkeen ja paikallisen kellonajan. Ruudunlukija kertoo myös tapahtuman nimen.
+- Valitse toiminto kohdasta **Ulkoasu → Aloitusnäytön tiedot** tai **Pienoisohjelman muokkaus → Lisätiedot**. Aiemmat valinnat vaihtuvat automaattisesti. Tuntiennusteen esikatselussa aika määräytyy valitun tunnin mukaan.
+- **Pienoisohjelman muokkaus** on nyt omana korttinaan asetuksissa. Julkaisutiedoissa sovelluksen nimi näkyy valkoisella ja kullalla. Sulkemispainikkeiden tausta on läpinäkyvä.
 
 Avaa **Ulkoasu** napauttamalla yläpalkin muokkauskuvaketta. Voit esikatsella kansikuvaa, vaihtaa fonttia, näyttää viikkoennusteen päivämäärät ja järjestää lämpötilan alla näkyvät tiedot.
 
@@ -93,7 +90,7 @@ Näet näytön alareunassa ilmoituksen, kun varmuuskopio on tallennettu, valmis 
 
 Kohdassa **Asetukset → Tarkista päivitykset → Julkaisutiedot** näkyy nyt asennetun version numero. Kun päivitys on saatavilla, voit lukea uuden version tiedot erikseen. Tunnistat **Varmuuskopiointi ja palautus** -valikon uudesta historiakuvakkeesta.
 
-Valitse pienoisohjelman lämpötilan väriksi **Valkoinen** tai **Vain numero**. Aiempi Kulta-valinta vaihtuu automaattisesti Vain numero -valintaan. Astemerkki ja yksikkö pysyvät valkoisina. Sijaintimerkki sekä auringonnousun ja -laskun nuolet ovat kultaisia.
+Valitse pienoisohjelman lämpötilan väriksi **Valkoinen** tai **Vain numero**. Aiempi Kulta-valinta vaihtuu automaattisesti Vain numero -valintaan. Astemerkki ja yksikkö pysyvät valkoisina. Sijaintimerkki ja horisonttikuvake ovat kultaisia.
 
 Kun piilotat viikonpäivän jaettavasta ennustekuvasta, sijainnin nimi näkyy otsikkona. Skyline-taustan uusi nimi on **Kaupunki**. Voit lukea julkaisutiedot asetuksista ja päivityksen yhteydessä.
 

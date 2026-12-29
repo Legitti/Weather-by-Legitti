@@ -49,13 +49,14 @@
   }
   for(const k of ['fieldOrder','mainFields'])if(k in s){
    check(typeof s[k]==='string');
-   settings[k]=subset(s[k]?s[k].split(','):[],fieldKeys).join(',');
+   settings[k]=homeFields(subset(s[k]?s[k].split(','):[],[...fieldKeys,'solar'])).join(',');
   }
   if('shareLayout' in s)settings.shareLayout=layout(s.shareLayout);
   for(const [k,def] of Object.entries(window.widgetDefaults)){
-   const v=Object.hasOwnProperty.call(w.style,k)?w.style[k]:def;
+   let v=Object.hasOwnProperty.call(w.style,k)?w.style[k]:def;
+   if(k==='detail')v=window.widgetDetailValue(v);
    if(k==='background')check(['clear','smoke','black','gold'].includes(v));
-   else if(k==='detail')check(['tomorrow','current','range','sunrise','sunset','solar','feels','humidity','none'].includes(v));
+   else if(k==='detail')check(['tomorrow','current','range','solar','feels','humidity','none'].includes(v));
    else check(typeof v===typeof def);
    style[k]=v;
   }

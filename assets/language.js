@@ -63,7 +63,7 @@ const finnish={
  'Thunderstorms':'Ukkosta','Unavailable':'Ei tietoja','Now':'Nyt','Today':'Tänään','Feels like':'Tuntuu kuin',
  'Hourly Forecast':'Tuntiennuste','Next 24 Hours':'Seuraavat 24 h','Weekly Forecast':'Viikkoennuste',
  'Low / High':'Alin / Ylin',"Today's Details":'Tänään','Humidity':'Ilmankosteus','Wind':'Tuuli','Wind Speed':'Tuulen nopeus',
- 'Peak UV Index':'Suurin UV-indeksi','Rain Chance':'Sateen todennäköisyys','Sunrise & Sunset':'Nousu ja lasku','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
+ 'Peak UV Index':'Suurin UV-indeksi','Rain Chance':'Sateen todennäköisyys','Sunrise / Sunset (Auto)':'Nousu / lasku (auto)','Sunrise & Sunset':'Nousu ja lasku','Sunrise':'Auringonnousu','Sunset':'Auringonlasku',
  'Forecast at':'Ennuste klo','Local time in':'Paikallisaika ·','Weather by':'Säätiedot','Locations by':'Paikkatiedot',
  'Choose what appears below the temperature on the home screen.':'Valitse, mitkä tiedot näkyvät etusivulla lämpötilan alla.',
  'selected':'valittu','Forecast Details':'Ennusteen tiedot','High / Low':'Ylin / Alin','Feels Like':'Tuntuu kuin',

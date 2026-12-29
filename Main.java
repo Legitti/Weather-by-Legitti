@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.82 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.84 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -457,7 +457,7 @@ public class Main extends Activity {
             try{
                 org.json.JSONObject o=new org.json.JSONObject(style);
                 if(!o.getString("background").matches("clear|smoke|black|gold")||
-                   !o.getString("detail").matches("tomorrow|current|range|sunrise|sunset|solar|feels|humidity|none"))return false;
+                   !o.getString("detail").matches("tomorrow|current|range|solar|feels|humidity|none"))return false;
                 for(String k:new String[]{"gold","unit","location","symbol","wind","accentIcons"})o.getBoolean(k);
                 if(!WeatherWidget.prefs(Main.this).edit().putString("style",o.toString()).commit())return false;
             }catch(org.json.JSONException e){return false;}

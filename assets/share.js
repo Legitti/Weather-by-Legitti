@@ -591,6 +591,9 @@
   refresh();
  }
  const finishDrag=sortableTiles(tiles,list,reorderTiles);
+ function cardFields(ids){
+  return [...ids].flatMap(id=>id==='solar'?['rise','set']:[id]);
+ }
  function setupDetails(){
   const details=$('#shareDetails');
   details.open=false;
@@ -598,9 +601,9 @@
   $('#tileHint').textContent=lang==='fi'?'Järjestä pitämällä ruutua painettuna ja vetämällä.':'Hold and drag a tile to reorder.';
   $('#resetShareFields').textContent=tr('Use Home Screen Details');
   $('#resetShareFields').onclick=()=>{
-   session.selected=new Set(selectedFields);
+   session.selected=new Set(cardFields(selectedFields));
    $('#includeLocalTime').checked=selectedFields.has('localTime');
-   reorderTiles(fieldOrder);
+   reorderTiles(cardFields(fieldOrder));
   };
   $('#shareFields').replaceChildren(...session.fields.map(([label,value,id])=>{
    const button=chip(label,session.selected.has(id),()=>{
@@ -626,19 +629,19 @@
   scene.width=1080;scene.height=810;
   scene.getContext('2d').drawImage(document.querySelector('canvas'),0,0,1080,810);
   const values=forecastValues(model);
-  const fields=fieldOrder.filter(id=>id!=='localTime').map(id=>[
+  const fields=cardFields(fieldOrder).filter(id=>id!=='localTime').map(id=>[
    id==='rain'?detailLabel(chanceLabel(model.days[0],data.hours)):tr(fieldTitle(id)),
    values[id](),id
   ]);
   let saved={};
   try{saved=JSON.parse(store.shareLayout||'{}')||{}}catch{}
   if(Array.isArray(saved.order)){
-   const order=[...new Set([...saved.order,...fieldOrder])];
+   const order=[...new Set([...saved.order,...cardFields(fieldOrder)])];
    fields.sort((a,b)=>order.indexOf(a[2])-order.indexOf(b[2]));
   }
   if(saved.style==='Alpine')saved.style='Skyline';
   const selected=[...document.querySelectorAll('.deck .row')].findIndex(b=>b.getAttribute('aria-expanded')==='true');
-  session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Dynamic',selected:new Set(Array.isArray(saved.fields)?saved.fields:selectedFields),name:shortName(place),source:sourceName(source),icons:new Map(),
+  session={data,model,scene,fields,place,local:locationClock(),style:styles.includes(saved.style)?saved.style:'Dynamic',selected:new Set(Array.isArray(saved.fields)?saved.fields:cardFields(selectedFields)),name:shortName(place),source:sourceName(source),icons:new Map(),
    hours:saved.hours===24?12:[6,12].includes(saved.hours)?saved.hours:0,start:previewIndex<0?data.start:previewIndex,days:new Set(Array.isArray(saved.days)?saved.days.filter(i=>data.days[i]):selected<0?[]:[selected])};
   styleChoices();
   $('#localTimeRow').hidden=!session.local;

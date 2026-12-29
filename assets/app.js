@@ -291,7 +291,15 @@ function addReorderControls(row,name,at,count,onMove){
   }
 }
 const fieldKeys=Object.keys(mainFields);
-const fieldOrder=[...new Set([...(store.fieldOrder||'').split(',').filter(id=>fieldKeys.includes(id)),...fieldKeys])];
+// Home has one movable solar reading. Shared cards still offer both times separately.
+function homeFields(ids){
+ return [...new Set(ids.map(id=>id==='rise'||id==='set'?'solar':id)
+  .filter(id=>id==='solar'||fieldKeys.includes(id)))];
+}
+const homeKeys=homeFields(fieldKeys);
+const defaults=['range','feels','wind'];
+let selectedFields=new Set(store.mainFields===undefined?defaults:homeFields(store.mainFields.split(',')));
+const fieldOrder=homeFields([...(store.fieldOrder||'').split(','),...homeKeys]);
 function availableFields(){
  return locationClock()?fieldOrder:fieldOrder.filter(id=>id!=='localTime');
 }
@@ -308,8 +316,6 @@ const cancelHomeDrag=sortableTiles($('#mainChoices'),$('#panel'),order=>{
  list.replaceChildren(...order.map(id=>nodes.get(id)));
  saveMain();
 });
-const defaults=['range','feels','wind'];
-let selectedFields=new Set(store.mainFields===undefined?defaults:store.mainFields.split(',').filter(k=>Object.keys(mainFields).includes(k)));
 function mainSummary(){
  $('#readingCount').textContent=selectedCount()+' / '+availableFields().length;
  const model=data&&previewModel();
@@ -324,6 +330,7 @@ function saveMain(){
  if(hero&&data)hero.innerHTML=heroContent(previewModel());
 }
 function fieldTitle(id){
+ if(id==='solar')return 'Sunrise / Sunset (Auto)';
  if(id==='rain'&&lang==='en')return data?chanceLabel(data.days[0],data.hours):'Rain Chance';
  return mainFields[id][0];
 }
@@ -374,7 +381,7 @@ function mainControls(){
  const reset=$('#resetMain');
  reset.textContent=tr('Restore Defaults');
  reset.onclick=()=>{
-  fieldOrder.splice(0,fieldOrder.length,...fieldKeys);delete store.fieldOrder;
+  fieldOrder.splice(0,fieldOrder.length,...homeKeys);delete store.fieldOrder;
   delete store.homeUnit;delete store.homeIcons;selectedFields=new Set(defaults);saveMain();redraw();
  };
 }
@@ -398,13 +405,44 @@ function locationClock(model=data,location=place,now=new Date()){
  if(!Number.isFinite(offset)||Math.abs(offset)>50400||offset===-now.getTimezoneOffset()*60)return '';
  return time(new Date(now.getTime()+offset*1000).toISOString());
 }
+// Solar timestamps are local to the forecast, including the next day's sunrise.
+function nextSun(model=data,now=new Date()){
+ if(!data||!model)return null;
+ let wall=model===data?null:model.time;
+ if(!wall){
+  const zone=data.zone||place.timezone;
+  if(zone)try{
+   const parts=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',
+    day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+   const get=k=>parts.find(p=>p.type===k).value;
+   wall=get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');
+  }catch{}
+  if(!wall){
+   const offset=Number.isFinite(data.offset)?data.offset:-now.getTimezoneOffset()*60;
+   wall=new Date(now.getTime()+offset*1000).toISOString();
+  }
+ }
+ let next=null;
+ for(const day of data.days)for(const id of ['rise','set']){
+  const stamp=day[id]?.slice(0,16);
+  if(stamp?.length===16&&stamp>wall.slice(0,16)&&(!next||stamp<next.stamp))next={id,stamp};
+ }
+ return next;
+}
+const autoSun=()=>selectedFields.has('solar');
 function tickLocationClock(){
  if(document.hidden||!data)return;
  if(!$('#panel').hidden&&!$('#appearanceBody').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
   mainControls();
  }
  const hero=$('.hero .pair');
- if(hero&&selectedFields.has('localTime')){
+ if(autoSun()){
+  const markup=mainReadings(previewModel());
+  if(hero&&hero.innerHTML!==markup)hero.innerHTML=markup;
+  if(!$('#panel').hidden&&!$('#appearanceBody').hidden)$('#readingPreview').innerHTML=markup;
+ }
+ window.tickWidgetSun?.();
+ if(hero&&!autoSun()&&selectedFields.has('localTime')){
   const node=hero.querySelector('[data-field=localTime] .wallTime'),value=locationClock();
   if(node&&value){
    if(node.textContent!==value)node.textContent=value;
@@ -436,16 +474,22 @@ function mainReadings(model){
  readings.feels=()=>model.feels==null?'':tr('Feels Like')+' '+deg(model.feels);
  if(showIcons)readings.rain=()=>probability(model===data?data.hours[data.start]:model);
  return fieldOrder.map(id=>{
-  const label=fieldTitle(id),symbol=mainFields[id][1];
   if(!selectedFields.has(id))return '';
+  if(id==='solar'){
+   const event=nextSun(model);
+   if(!event)return '';
+   const rise=event.id==='rise',label=tr(rise?'Sunrise':'Sunset');
+   const mark=icon(rise?'sunrise':'sunset',17),at=time(event.stamp);
+   return `<span data-field="solar" role="img" aria-label="${label} ${at}">${mark}${at}</span>`;
+  }
+  const label=fieldTitle(id),symbol=mainFields[id][1];
   let value=readings[id]();
   if(!value)return '';
   if(id==='localTime')value=tr('Local Time')+' <span class="wallTime">'+value+'</span>';
-  const solar=id==='rise'||id==='set';
   let prefix='';
   if(showIcons){
-   if(!['range','rain'].includes(id))prefix=(solar?icon('sun',14):'')+icon(symbol,solar?10:15);
-  }else if(['rain','humidity','clouds','gusts','rise','set'].includes(id)){
+   if(!['range','rain'].includes(id))prefix=icon(symbol,15);
+  }else if(['rain','humidity','clouds','gusts'].includes(id)){
    const caption=id==='rain'&&lang==='fi'?'Saderiski':todayLabel(label);
    prefix=`<span class="readingLabel">${caption}</span>`;
   }
