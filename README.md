@@ -2,9 +2,11 @@
 
 # Weather by Legitti
 
-An Android weather app with an AMOLED black interface, gold accents and skies that follow the weather and local time at your chosen location. Tap an hour to see how conditions will change, or expand a day to plan the week ahead.
+A weather app for Android, iPhone and desktop browsers with an AMOLED black interface, gold accents and skies that follow the weather and local time at your chosen location. Tap an hour to see how conditions will change, or expand a day to plan the week ahead.
 
-**[Download the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest)** · [User guide](GUIDE.md) · [Release notes](https://github.com/Legitti/Weather-by-Legitti/releases) · [Suomeksi](#suomeksi)
+**[Open the web app](https://weather.legitti.com/)** · **[Download the latest APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest)** · [User guide](GUIDE.md) · [Release notes](https://github.com/Legitti/Weather-by-Legitti/releases) · [Suomeksi](#suomeksi)
+
+On iPhone, open the web app in Safari and choose **Share → Add to Home Screen**. Desktop browsers show a two-column dashboard. The web version follows stable releases automatically. [Browser features and deployment](web/README.md)
 
 Android 8.0 or later · English and Finnish · No ads or analytics
 
@@ -45,7 +47,9 @@ Location permission is optional. The app saves places and forecasts locally and 
 
 ## Suomeksi
 
-Weather by Legitti on Androidin sääsovellus, jossa on musta AMOLED-tausta ja kultaiset korostukset. Napauta tuntia nähdäksesi sen säätilan tai avaa päivän tuntiennuste viikkoennusteesta. Voit tallentaa useita paikkoja ja vaihtaa niiden välillä pyyhkäisemällä.
+[Avaa selainversio](https://weather.legitti.com/). Lisää se iPhonen Koti-valikkoon Safarin jakovalikosta.
+
+Weather by Legitti on sääsovellus, jossa on musta AMOLED-tausta ja kultaiset korostukset. Napauta tuntia nähdäksesi sen säätilan tai avaa päivän tuntiennuste viikkoennusteesta. Voit tallentaa useita paikkoja ja vaihtaa niiden välillä pyyhkäisemällä.
 
 **Ulkoasu**-valikossa voit valita taustan, fontin ja säätietojen lähteen sekä järjestää etusivun tiedot. Asetuksissa voit muokata pienoisohjelmaa, vaihtaa yksiköitä ja säätää tekstin kokoa. Voit myös tallentaa ennusteen kuvana ja jakaa sen ilman paikan nimeä.
 

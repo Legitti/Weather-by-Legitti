@@ -1,0 +1,53 @@
+name: Weather web
+on:
+  release:
+    types: [published, released]
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/weather-web.yml']
+  workflow_dispatch:
+  # Releases created by another workflow's GITHUB_TOKEN don't fire a release event.
+  schedule:
+    - cron: '26 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: weather-web
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Legitti/Weather-by-Legitti' && github.event.release.prerelease != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Select latest stable Android release
+        id: stable
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/contents/release.txt?ref=weather-web" --jq .content | base64 -d || true)
+            if [[ "$deployed" == "$tag" ]]; then exit 0; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh auth setup-git
+          git fetch --depth=1 origin "refs/tags/$tag"
+          git restore --source=FETCH_HEAD -- assets res/drawable-xxxhdpi/icon.png AndroidManifest.xml Forecast.java src Cargo.toml Cargo.lock
+      - name: Compile the release and publish only browser assets
+        if: steps.stable.outputs.tag != ''
+        env:
+          TAG: ${{ steps.stable.outputs.tag }}
+        run: |
+          rustup target add wasm32-unknown-unknown
+          python3 web/build.py
+          for script in out/web/*.js; do node --check "$script"; done
+          test "v$(jq -r .version out/web/version.json)" = "$TAG"
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          bash web/publish.sh
