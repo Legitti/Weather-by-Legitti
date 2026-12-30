@@ -103,21 +103,31 @@
 </article>
 <b id="coverTitle"></b>
 <div id="coverChoices" role="group" aria-labelledby="coverTitle"></div>
-<article class="preferences">
-<div class="choice" role="group" aria-labelledby="fontlabel"><span id="fontlabel"></span><button id="systemfont"></button><button id="comfort">Comfortaa</button><button id="quicksand">Quicksand</button></div>
-<label><span id="weeklyLabel"></span><input id="weeklyDates" type="checkbox" role="switch"></label>
-</article>
+<b id="fontlabel"></b>
+<div id="fontChoices" role="group" aria-labelledby="fontlabel">
+<button id="systemfont"><span aria-hidden="true">Aa</span><small></small></button>
+<button id="comfort"><span aria-hidden="true">Aa</span><small>Comfortaa</small></button>
+<button id="quicksand"><span aria-hidden="true">Aa</span><small>Quicksand</small></button>
+</div>
 <article><div role="group" id="mainCard" aria-labelledby="mainTitle">
 <div class="readingHeading"><b id="mainTitle"></b><small id="readingCount"></small></div>
 <p id="detailsHelp"></p>
 
 <div id="readingSwitches">
+<label id="weeklyRow"><span id="weeklyLabel"></span><input id="weeklyDates" type="checkbox" role="switch"></label>
 <label id="homeUnitRow"><span></span><input id="homeUnit" type="checkbox" role="switch"></label>
 <label id="homeIconsRow"><span></span><input id="homeIcons" type="checkbox" role="switch" checked></label>
 </div>
 <div id="mainChoices" class="choosing" role="group" aria-describedby="detailsHelp"></div>
 <div id="readingActions"><button id="resetMain"></button></div>
 </div></article>
+<article id="accessCard" aria-labelledby="accessTitle">
+<div class="readingHeading"><b id="accessTitle"></b><button id="normalSize"></button></div>
+<label id="sizeLabel" for="fontSize"><span></span><output id="sizeNow" for="fontSize"></output></label>
+<div id="scaleControls"><button id="smaller">A−</button><input id="fontSize" type="range" min="90" max="130" step="5"><button id="larger">A+</button></div>
+<label id="motionRow"><span id="motionTitle"></span><input type="checkbox" role="switch" id="motion" aria-describedby="motionHelp"></label>
+<p id="motionHelp"></p>
+</article>
 <article id="sourceCard">
 <label><b id="sourceTitle"></b><button type="button" class="rateButton" id="sourcePicker" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>
 <p id="sourceHelp"></p><a id="fmiCredit" href="https://en.ilmatieteenlaitos.fi/open-data">FMI Open Data · CC BY 4.0</a><div id="keyActions"><button id="manageKey" hidden></button><button id="manageAccu" hidden></button></div><div id="forecaSetup" hidden>
@@ -135,12 +145,6 @@
 </article>
 <button id="editWidget" aria-haspopup="dialog" aria-controls="editor"></button>
 <article id="settingsList">
-<div class="fold" id="accessCard"><details>
-<summary><span><b id="accessTitle"></b><small></small></span></summary>
-<div class="foldBody"><label><span id="motionTitle"></span><input type="checkbox" role="switch" id="motion"></label><p id="motionHelp"></p>
-<label id="sizeLabel" for="fontSize"><span></span><output id="sizeNow" for="fontSize"></output></label>
-<div id="scaleControls"><button id="smaller">A−</button><input id="fontSize" type="range" min="90" max="130" step="5"><button id="larger">A+</button></div>
-<button id="normalSize"></button></div></details></div>
 <div class="fold" id="intervalCard"><details><summary><span><b id="autoTitle"></b><small></small></span></summary><div class="foldBody">
 <label><span id="appTitle"></span><button type="button" class="rateButton" id="appRate" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>
 <label><span id="widgetTitle"></span><button type="button" class="rateButton" id="widgetRate" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>

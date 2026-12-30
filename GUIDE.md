@@ -28,7 +28,7 @@ Tap a **Weekly forecast** row for the full day. Only one day opens at a time. Ta
 
 Rain icons start with one, two or three drops according to intensity. At 50% chance or higher they show at least two drops, and at 80% they show three. For example, light rain at 99% shows three silver drops. Snowflake count follows intensity. Sleet combines drops and flakes. Under a cloud, silver marks indicate light or moderate precipitation and gold indicates heavy rain or snow. The separate drop beside a rain percentage turns gold at 50% regardless of intensity. The percentage shows probability separately and is bold from 50% upward. Only one day in the weekly forecast opens at a time.
 
-Tap the edit icon in the main header to open **Appearance**. Choose Dynamic, Aurora, City or Black for the home cover. The preview shows sample lighting with your forecast temperature, weather icon and selected readings. Turn on Show Weekly Dates to add day and month below each weekday. These choices are independent of share card settings.
+Tap the edit icon in the main header to open **Appearance**. Choose Dynamic, Aurora, City or Black for the home cover. The preview shows sample lighting with your forecast temperature, weather icon and selected readings. Under Home Screen Details, turn on Show Weekly Dates to add day and month below each weekday. These choices are independent of share card settings.
 
 The hourly wave shows precipitation probability on a fixed 0–100% scale. Blue means rain, white means snow and pale blue means sleet. Dry hours use narrower columns. The wave collapses when all visible chances are below 10% or unavailable. The amount row collapses when no visible hour has an amount at or above the display threshold. Temperatures appear in white above the curve. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
 
@@ -40,7 +40,7 @@ The mountain sky follows local daylight and weather. Hourly changes crossfade in
 
 ## Accessibility
 
-Open **Settings → Accessibility → Text Size** to adjust app text from 90% to 130% in steps of five percentage points. Tap **Default Size** to return to 100%. This setting leaves the widget and exported image sizes unchanged.
+Open **Appearance → Accessibility → Text Size** to adjust app text from 90% to 130% in steps of five percentage points. Tap **Default Size** to return to 100%. This setting leaves the widget and exported image sizes unchanged. Use **Weather Animations** in the same section to control motion.
 
 ## Local Time
 
@@ -75,7 +75,6 @@ Location search results show municipality and region where available, plus coord
 - **Language** switches between English and Suomi. Finnish day length uses Finnish hour and minute forms.
 - **Units** controls temperature, wind, gusts and pressure. Metric uses °C, m/s and hPa. Imperial uses °F, mph and inHg.
 - **Time Format** defaults to 24 h. Select 12 h for AM/PM independently of the language.
-- **Accessibility → Weather Animations** controls the background and interface transitions.
 
 ### Refresh Intervals
 

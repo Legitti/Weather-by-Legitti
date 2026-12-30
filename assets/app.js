@@ -1126,7 +1126,7 @@ function applyTextSize(n){
  store.textSize=textSize;
  document.documentElement.style.setProperty('--text',textSize/100);
  document.documentElement.classList.toggle('largeText',textSize>110);
- $('#accessCard small').textContent=tr('Text Size')+' · '+textSize+'%';
+ $('#fontSize').style.setProperty('--progress',((textSize-90)*2.5)+'%');
  $('#sizeNow').value=textSize+'%';
  $('#fontSize').value=textSize;
  $('#fontSize').setAttribute('aria-valuetext',textSize+'%');
@@ -1146,6 +1146,15 @@ function previewCover(name,animate=false){
  if(animate)transition(scene,[{opacity:.3},{opacity:1}],180);
 }
 function appearanceControls(){
+ $('#accessTitle').textContent=tr('Accessibility');
+ $('#sizeLabel span').textContent=tr('Text Size');
+ $('#normalSize').textContent=tr('Default Size');
+ $('#smaller').setAttribute('aria-label',tr('Decrease text size'));
+ $('#larger').setAttribute('aria-label',tr('Increase text size'));
+ $('#motionTitle').textContent=tr('Weather Animations');
+ $('#motionHelp').textContent=tr('Motion also follows your device’s reduced motion setting.');
+ $('#motion').checked=store.motion!=='off';
+
  const cover=store.cover||'Dynamic';
  previewCover(cover);
  $('#coverTitle').textContent=tr('Home Cover');
@@ -1174,26 +1183,18 @@ $('#weeklyDates').onchange=e=>{
 };
 function refreshControls(){
  window.backupLabels?.();
- $('#accessTitle').textContent=tr('Accessibility');
- $('#sizeLabel span').textContent=tr('Text Size');
- $('#normalSize').textContent=tr('Default Size')+' · 100%';
- $('#smaller').setAttribute('aria-label',tr('Decrease text size'));
- $('#larger').setAttribute('aria-label',tr('Increase text size'));
  applyTextSize(textSize);
  sourceControls();
  $('#autoTitle').textContent=tr('Refresh Intervals');
  $('#appTitle').textContent=tr('App');
  $('#widgetTitle').textContent=tr('Widget');
- $('#motionTitle').textContent=tr('Weather Animations');
- $('#motionHelp').textContent=tr('Motion also follows your device’s reduced motion setting.');
- $('#motion').checked=store.motion!=='off';
  $('#rateHelp').textContent=tr('The app checks while open. Android may delay widget updates to save battery. Refreshing the app also updates the widget.');
  dismissNotice('rate');
  showInterval($('#appRate'),appMinutes);
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['accessCard','gear'],['intervalCard','refresh'],['backupCard','clock-rotate-left']]){
+for(const [id,symbol] of [['intervalCard','refresh'],['backupCard','clock-rotate-left']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
@@ -1403,7 +1404,7 @@ function panelLabels(){
  $('#fahrenheit').textContent=tr('Imperial')+' · °F';
  window.updateLabels?.();
  labelWidgetButton();
- $('#systemfont').textContent=tr('Device');
+ $('#systemfont small').textContent=tr('Device');
  $('#pickMap span').textContent=tr('Choose on Map');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');

@@ -21,9 +21,9 @@ Android 8.0 or later · English and Finnish · No ads or analytics
 
 ## Make it yours
 
-Tap the edit icon to open **Appearance**. Choose a background and font, drag readings into the order you want, and select a weather provider under **Weather Source**.
+Tap the edit icon to open **Appearance**. Choose a background and font, drag readings into the order you want, and select a weather provider under **Weather Source**. Adjust text size and motion under **Accessibility**.
 
-In **Settings**, choose the language, units, clock format, text size and animations. Set separate refresh schedules for the app and widget. Pull down on the forecast to refresh manually.
+In **Settings**, choose the language, units and clock format. Set separate refresh schedules for the app and widget. Pull down on the forecast to refresh manually.
 
 Use **Widget Editor** to preview a resizable home screen widget. Choose a transparent, dark or gold-bordered background and select the details you want at a glance.
 
