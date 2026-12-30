@@ -1,5 +1,5 @@
 // Serve only the static browser build. No weather requests or personal data pass through here.
-const origin='https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/weather-web/';
+const origin='https://raw.githubusercontent.com/Legitti/Weather-by-Legitti/refs/heads/weather-web/';
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',ttf:'font/ttf',wasm:'application/wasm',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json',json:'application/json',txt:'text/plain'};
 async function get(path,ttl){
  const res=await fetch(origin+path,{cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':ttl,'400-599':0}}});
