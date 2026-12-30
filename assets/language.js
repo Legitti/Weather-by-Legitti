@@ -22,7 +22,7 @@ const finnish={
  "Show Date":'Näytä päivämäärä','Show Location':'Näytä sijainti','Weekly Dates':'Näytä päivämäärät',
  'Show Clock Times':'Näytä kellonajat',
  'Weather Details':'Sään tiedot','Card Background':'Kortin tausta','Weather Provider':'Säätietojen lähde',
- 'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Dynamic':'Dynaaminen','Eclipse':'Pimennys','City':'Kaupunki','Show Day Name':'Näytä viikonpäivä','Patch Notes':'Julkaisutiedot',
+ 'Local Time':'Paikallisaika','Card Style':'Kortin tyyli','Dynamic':'Dynaaminen','Aurora':'Revontulet','Eclipse':'Pimennys','City':'Kaupunki','Show Day Name':'Näytä viikonpäivä','Patch Notes':'Julkaisutiedot',
  'Only in another time zone':'Vain eri aikavyöhykkeellä',
  'Accessibility':'Esteettömyys','Text Size':'Tekstin koko','Default Size':'Oletuskoko',
  'Increase text size':'Suurenna tekstiä','Decrease text size':'Pienennä tekstiä',

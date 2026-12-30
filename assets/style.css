@@ -89,7 +89,7 @@ canvas{-webkit-mask-image:linear-gradient(#0009,#000 16%,#000 85%,transparent);m
 #options article{padding:0 16px}
 #options h2{margin:18px 0}
 #options label{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:62px;font-size:calc(14px * var(--text,1))}
-#options p{color:#bbb;font-size:calc(13px * var(--text,1));line-height:1.55;margin:0 0 17px}
+#options p,#sourceCard p{color:#bbb;font-size:calc(13px * var(--text,1));line-height:1.55;margin:0 0 17px}
 .rateButton{font:inherit;color:var(--gold);background:#000;border:1px solid var(--card-border);border-radius:22px;padding:0 8px;height:44px}
 :is(#includeKeys,#weeklyDates,#motion,#homeUnit,#homeIcons,#widgetControls input,#shareList input){appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;background:#444;border-radius:14px;margin:0;padding:4px}
 :is(#includeKeys,#weeklyDates,#motion,#homeUnit,#homeIcons,#widgetControls input,#shareList input):checked{background:var(--gold)}
@@ -191,10 +191,9 @@ body:has(#editor:not([hidden])) #refreshNotice{bottom:calc(86px + env(safe-area-
 @media(prefers-reduced-motion:no-preference){
  :root:not(.still) #refreshNotice.busy::before{animation:noticeSpin .85s linear infinite}
 }
-#sourceList,#coverChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;margin:6px 0 12px}
-#sourceList button,#coverChoices button{display:flex;align-items:center;gap:7px;padding:8px 10px;text-align:left;border:1px solid #ffffff26;border-radius:14px;background:#000;min-height:44px}
-#sourceList b,#coverChoices button{font-size:calc(12px * var(--text));font-weight:600}
-#sourceList i{flex:none;border:1px solid #888;border-radius:50%;width:14px;height:14px}
+#coverChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;margin:6px 0 12px}
+#coverChoices button{display:flex;align-items:center;gap:7px;padding:8px 10px;text-align:left;border:1px solid #ffffff26;border-radius:14px;background:#000;min-height:44px}
+#coverChoices button{font-size:calc(12px * var(--text));font-weight:600}
 #sourceCard #fmiCredit[hidden]{display:none}
 #keyActions{display:flex;flex-wrap:wrap;gap:10px}
 #keyActions button{font-size:13px;color:var(--gold)}
@@ -225,14 +224,11 @@ body:has(#editor:not([hidden])) #refreshNotice{bottom:calc(86px + env(safe-area-
 @media(prefers-reduced-motion:no-preference){
  :root:not(.still) #coverChoices button{transition:background .16s,color .16s,border-color .16s}
 }
-.largeText #sourceList{grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr))}
 .accuLogo{display:block;text-align:center;padding:0 0 12px}
 .accuLogo img{width:128px}
 .unavailableHours{text-align:center;color:var(--gray);font-size:12px}
 .weeklyDate{display:block;font-size:calc(10px * var(--text));margin-top:3px;color:var(--gray);font-variant-numeric:tabular-nums}
-#sourceList [aria-pressed=true]{color:var(--gold);background:#F9B4200e;border-color:#F9B42055}
-#sourceList [aria-pressed=true] i{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 4px #100d06}
-#options #sourceHelp{margin-top:10px}
+#sourceCard #sourceHelp{margin-top:10px}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html{touch-action:pan-x pan-y}
 #saved h2,#locationsBody .location button:first-child,#locate,#panel strong{color:#fff}
@@ -602,7 +598,7 @@ html{touch-action:pan-x pan-y}
 #fontSize{height:44px;width:100%;margin:0;padding:0;accent-color:var(--gold)}
 #options #sizeLabel{min-height:32px}
 #normalSize{width:100%;margin-bottom:8px;color:var(--gold);font-size:calc(13px * var(--text,1))}
-#settingsList summary>span,#sourceList button b,.grid>div{overflow-wrap:anywhere;min-width:0}
+#settingsList summary>span,.grid>div{overflow-wrap:anywhere;min-width:0}
 .largeText h2{flex-wrap:wrap}
 .largeText .preferences .choice button{height:auto;overflow-wrap:anywhere}
 .largeText #shareFields button{min-height:68px}
@@ -806,10 +802,40 @@ html{overscroll-behavior-y:none}
  :root:not(.still) #pullRefresh[data-phase=busy] svg{animation:noticeSpin .85s linear infinite}
 }
 @font-face{font-family:Quicksand;src:url("quicksand.ttf") format("truetype");font-weight:300 700;font-style:normal;font-display:swap}
-:root.quicksand,:root.quicksand #widgetSample,#quicksand,[data-face=quicksand]{font-family:Quicksand,Comfortaa,sans-serif}
-[data-face=comfort]{font-family:Comfortaa,sans-serif}
-[data-face=systemfont]{font-family:system-ui,sans-serif}
-.preferences .choice:is([aria-labelledby=fontlabel],[aria-labelledby=settingsFont]){grid-template-columns:repeat(3,minmax(0,1fr));font-size:clamp(12px,3.55vw,15px)}
-.preferences .choice :is(#comfort,[data-face=comfort]){border-radius:0}
+:root.quicksand,:root.quicksand #widgetSample,#quicksand{font-family:Quicksand,Comfortaa,sans-serif}
+.preferences .choice[aria-labelledby=fontlabel]{grid-template-columns:repeat(3,minmax(0,1fr));font-size:clamp(12px,3.55vw,15px)}
+.preferences .choice #comfort{border-radius:0}
 #results .location small{font-size:calc(13px * var(--text,1));line-height:1.45;color:#dedede;font-weight:500}
 #results .location .coordinates{font-size:calc(12px * var(--text,1));color:var(--gold);white-space:pre-wrap;font-variant-numeric:tabular-nums}
+
+/* City leaves the right bank clear for Näsinneula during hour transitions too. */
+.cityHome .heroStack :is(.hero,.pastHour){grid-template-columns:49% 51%}
+.cityHome .heroStack :is(.hero,.pastHour)>svg{position:absolute;left:54%;top:9px;width:min(23%,84px);height:auto;filter:drop-shadow(0 3px 10px #0006)}
+.cityHome .heroStack .big{font-size:min(18vw,96px)}
+.cityHome .heroStack .big.longTemp{font-size:min(14vw,82px)}
+.cityHome .heroStack strong{display:block;width:max-content;max-width:145%;white-space:normal;text-shadow:0 1px 5px #000}
+.cityHome .forecastTime{justify-content:flex-start;max-width:54%;row-gap:12px}
+.cityHome .forecastTime time{margin-right:0}
+
+/* Keep the preview skyline anchored when extra detail rows change card height. */
+#appearanceBody #homeSample.citySample{min-height:154px;background:#000}
+.citySample #sampleSky{background-size:100% 160px;background-position:top center;background-repeat:no-repeat}
+.citySample #sampleWeather>svg{position:absolute;top:8px;left:51%;width:min(22%,68px);height:auto;margin:0}
+.citySample #sampleWeather{font-size:min(11vw,49px)}
+.citySample #sampleWeather .heroUnit{font-size:.52em;vertical-align:top}
+.citySample #sampleWeather small{max-width:65%;min-width:9em}
+
+.dynamicHome .heroStack :is(.hero,.pastHour)>svg{position:absolute;left:54%;top:24px;width:min(30%,116px);height:auto}
+.dynamicHome .forecastTime{justify-content:flex-start;max-width:54%;row-gap:12px}
+.dynamicHome .forecastTime time{margin-right:0}
+.dynamicSample #sampleWeather>svg{position:absolute;left:54%;top:10px;width:min(24%,78px);height:auto;margin:0}
+.dynamicSample #sampleWeather .heroUnit{font-size:.52em;vertical-align:top}
+
+#appearanceBody #sourceCard{padding:8px 16px 12px;background:#000}
+#sourceCard label{flex-wrap:wrap;padding:5px 0}
+#sourcePicker{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
+#sourceCard #sourceHelp{margin:4px 0 0}
+#sourceCard #fmiCredit{margin:8px 0 0}
+#rateMenu.providers{width:min(calc(202px * var(--text,1)),90vw)}
+#rateMenu.providers button{gap:10px;overflow-wrap:anywhere;text-align:left}
+#rateMenu.providers button::after{flex:none}

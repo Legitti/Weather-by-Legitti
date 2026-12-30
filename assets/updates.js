@@ -60,14 +60,16 @@
  const patch=$('#patchNotes'),changes=$('#changeList'),availableNotes=$('#newNotes');
  const bundled={
   "en": [
-    "Choose Quicksand in Settings or Appearance. It also works on share cards and widgets. Comfortaa remains the default.",
-    "Location search shows the municipality and region when available, plus coordinates to help distinguish places with the same name.",
-    "Dynamic backgrounds follow the forecast location’s local time, sunrise and sunset between weather updates. Select an hour to preview its lighting."
+    "Aurora brings northern lights, a forest shoreline and lake reflections to the home screen. It follows local daylight and weather. If you used Eclipse on the home screen, your cover switches to Aurora. Eclipse remains available for shared images.",
+    "Appearance brings fonts and weather providers together. Choose your font here and find the Weather Source dropdown below Home Screen Details.",
+    "City and Dynamic place the weather icon higher in the sky, including in the Appearance preview. The City skyline stays visible when you select an hour.",
+    "Last updated shows how many minutes, hours or days have passed since the forecast was refreshed."
   ],
   "fi": [
-    "Voit valita Quicksand-fontin asetuksista tai Ulkoasu-valikosta. Valinta koskee myös jaettavia sääkuvia ja pienoisohjelmia. Comfortaa säilyy oletusfonttina.",
-    "Sijaintihaku näyttää koordinaatit sekä kunnan ja maakunnan, kun tiedot ovat saatavilla. Samannimiset paikat on helpompi erottaa toisistaan.",
-    "Taustan valaistus seuraa valitun paikan paikallista aikaa sekä auringonnousua ja -laskua myös sääpäivitysten välillä. Näet valitun tunnin valaistuksen napauttamalla tuntiennustetta."
+    "Revontulet korvaa Pimennys-taustan etusivulla. Järvimaisema muuttuu paikallisen ajan ja sään mukaan. Pimennys on edelleen valittavissa jaettaviin sääkuviin.",
+    "Fontti ja säätietojen lähde valitaan Ulkoasu-valikosta. Lähteen voi vaihtaa valikon alareunan pudotusvalikosta.",
+    "Sääkuvake on ylempänä Kaupunki- ja Dynaaminen-taustoissa sekä niiden esikatseluissa. Kaupungin rakennukset näkyvät myös tuntiennustetta selatessa.",
+    "Etusivulla näkyy, kuinka monta minuuttia, tuntia tai päivää edellisestä päivityksestä on kulunut."
   ]
 };
  let offer=null,viewingUpdate=false;

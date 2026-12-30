@@ -1,6 +1,6 @@
-# Weather by Legitti 2.87
+# Weather by Legitti
 
-[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/download/v2.87/Weather-by-Legitti-2.87.apk) · [Changes since v2.29](docs/CHANGELOG.md) · [Suomeksi](README.md#suomeksi)
+[Latest stable APK](https://github.com/Legitti/Weather-by-Legitti/releases/latest) · [Release notes](https://github.com/Legitti/Weather-by-Legitti/releases) · [Suomeksi](README.md#suomeksi)
 
 ## Install and update
 
@@ -28,7 +28,7 @@ Tap a **Weekly forecast** row for the full day. Only one day opens at a time. Ta
 
 Rain icons start with one, two or three drops according to intensity. At 50% chance or higher they show at least two drops, and at 80% they show three. For example, light rain at 99% shows three silver drops. Snowflake count follows intensity. Sleet combines drops and flakes. Under a cloud, silver marks indicate light or moderate precipitation and gold indicates heavy rain or snow. The separate drop beside a rain percentage turns gold at 50% regardless of intensity. The percentage shows probability separately and is bold from 50% upward. Only one day in the weekly forecast opens at a time.
 
-Tap the edit icon in the main header to open **Appearance**. Choose Dynamic, City, Black or Eclipse for the home cover. The preview shows sample lighting with your forecast temperature, weather icon and selected readings. Turn on Show Weekly Dates to add day and month below each weekday. These choices are independent of share card settings.
+Tap the edit icon in the main header to open **Appearance**. Choose Dynamic, Aurora, City or Black for the home cover. The preview shows sample lighting with your forecast temperature, weather icon and selected readings. Turn on Show Weekly Dates to add day and month below each weekday. These choices are independent of share card settings.
 
 The hourly wave shows precipitation probability on a fixed 0–100% scale. Blue means rain, white means snow and pale blue means sleet. Dry hours use narrower columns. The wave collapses when all visible chances are below 10% or unavailable. The amount row collapses when no visible hour has an amount at or above the display threshold. Temperatures appear in white above the curve. The hourly precipitation line and fill fade out at hours below 10%. Missing readings leave gaps. Percentages remain visible.
 
@@ -64,7 +64,7 @@ Select **Sunrise / Sunset** in **Home Screen Details** to show just the gold hor
 
 Tap the edit icon in the main header and scroll to **Home Screen Details** to preview and choose which readings appear below the current conditions. Turn on **Show °C or °F** to display the unit in the main view and hourly previews. Tap a tile to show or hide a reading. Turn off **Show Icons** to keep your readings and hide optional icons, including in hourly previews. The horizon icon stays visible. This setting is independent of **Show Icons** in Share Forecast. Hold and drag any tile into place. The preview follows the order of the selected tiles. You can also focus a tile and press the arrow keys. Changes save automatically. **Restore Defaults** brings back High / Low, Feels Like and Wind Speed with icons. Refresh the forecast if the cached data lacks new readings. Availability varies by weather source.
 
-**Font** in Settings or Appearance defaults to Comfortaa. Choose Quicksand for the app, share cards and widget, or Device to use your system font in the app. Both bundled fonts work offline.
+**Font** in Appearance defaults to Comfortaa. Choose Quicksand for the app, share cards and widget, or Device to use your system font in the app. Both bundled fonts work offline.
 
 Dynamic covers use the selected location’s clock and daily sunrise and sunset times. The live scene updates every minute, even between forecast refreshes. When previewing an hour, the scene uses that hour and its date instead.
 
@@ -99,11 +99,11 @@ The location pin is always gold when the location is visible. **Icons** adds gol
 
 ## Weather Source
 
-Settings → Weather Source changes the forecast for the app and widget after a successful download. Open-Meteo Best Match remains the default. ECMWF IFS, DWD ICON and NOAA GFS are served by Open-Meteo. The free endpoint is for noncommercial use and subject to provider limits. These options and FMI work without a personal API key.
+Appearance → Weather Source changes the forecast for the app and widget after a successful download. Open-Meteo Best Match remains the default. ECMWF IFS, DWD ICON and NOAA GFS are served by Open-Meteo. The free endpoint is for noncommercial use and subject to provider limits. These options and FMI work without a personal API key.
 
 FMI uses Finnish Meteorological Institute open data (https://en.ilmatieteenlaitos.fi/open-data, CC BY 4.0) from the edited forecast. In FMI mode the selected coordinates go to both Open-Meteo and opendata.fmi.fi. Hourly FMI values replace available fields, using the current hour for current conditions. Daily extremes, highest precipitation probability and weather codes are derived from those hours. Open-Meteo provides UV, daylight, time zone and fallback fields. The app keeps the previous source if the new one cannot load. Switch to Open-Meteo for locations outside FMI coverage.
 
-Foreca is an optional direct API integration. For noncommercial use, request a personal key at https://business.foreca.com/weather-api/free-weather-api and enter it under Settings → Weather Source → Foreca. Foreca receives the coordinates and the key over HTTPS for current, hourly and daily forecasts. The key is stored in app-private SharedPreferences on the device. The app reuses a saved key when you switch back. Select a different source, tap Manage Foreca key and then Remove key to delete the key. Forecast data may remain in the offline cache. Foreca symbols are converted to the app’s nearest matching condition. See https://developer.foreca.com/docs/point-forecasts for the provider’s schema.
+Foreca is an optional direct API integration. For noncommercial use, request a personal key at https://business.foreca.com/weather-api/free-weather-api and enter it under Appearance → Weather Source → Foreca. Foreca receives the coordinates and the key over HTTPS for current, hourly and daily forecasts. The key is stored in app-private SharedPreferences on the device. The app reuses a saved key when you switch back. Select a different source, tap Manage Foreca key and then Remove key to delete the key. Forecast data may remain in the offline cache. Foreca symbols are converted to the app’s nearest matching condition. See https://developer.foreca.com/docs/point-forecasts for the provider’s schema.
 
 AccuWeather requires a [license covering this app](https://developer.accuweather.com/terms-of-use) and a [Core Weather key](https://developer.accuweather.com/). Check your agreement before using or sharing forecasts. Each full refresh makes four requests for location lookup, current conditions, 12 hourly forecasts and five daily forecasts. Consider your quota when setting app and widget intervals. Coordinates are sent to AccuWeather over HTTPS. The key stays in app-private preferences and is sent as a bearer token. AccuWeather forecasts use only this provider’s data and retain attribution on share cards.
 
@@ -136,4 +136,4 @@ Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compile
     rustup target add wasm32-unknown-unknown
     bash build.sh
 
-The script builds and verifies Weather-by-Legitti-2.87.apk. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.
+The script builds and verifies the versioned Android APK. The original signing key is excluded. Builds signed with another key require uninstalling the previous app, which removes saved data.

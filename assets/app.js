@@ -1,6 +1,7 @@
 'use strict';
 const appVersion="__APP_VERSION__";
 const $=s=>document.querySelector(s),store=localStorage;
+if(store.cover==='Eclipse')store.cover='Aurora';
 function icon(name,n=18){
  return `<svg width="${n}" height="${n}" fill="currentColor" aria-hidden="true"><use href="#fa-${name}"/></svg>`
 }
@@ -51,10 +52,13 @@ const date=(t,opts)=>new Date(t+'T12:00').toLocaleDateString(locale(),opts);
 let use12Hour=store.clock==='12';
 const expandedDate=day=>weekday(day,'long')+' '+fullDate(day).slice(0,5);
 const fullDate=day=>day.split('-').reverse().join('.');
-const updatedLabel=()=>tr('Last updated')+': '+savedTime();
-function savedTime(){
- const d=new Date(last);
- return time('2000-01-01T'+d.toTimeString().slice(0,5));
+function updatedLabel(){
+ const mins=Math.max(0,Math.floor((Date.now()-last)/60000));
+ const [n,en,fi]=mins>=1440?[Math.floor(mins/1440),'day','pv']:
+  mins>=60?[Math.floor(mins/60),'hour','t']:[mins,'min','min'];
+ const ago=lang==='fi'?(n?n+' '+fi+' sitten':'juuri nyt'):
+  (n?n+' '+en+(n===1?'':'s')+' ago':'just now');
+ return tr('Last updated')+' '+ago;
 }
 function time(t,compact=false){
  if(!t)return '—';
@@ -431,6 +435,8 @@ function nextSun(model=data,now=new Date()){
 const autoSun=()=>selectedFields.has('solar');
 function tickLocationClock(){
  if(document.hidden||!data)return;
+ const stamp=$('.lastRefresh');
+ if(stamp)stamp.textContent=updatedLabel();
  if(previewIndex<0)landscape(data);
  if(!$('#panel').hidden&&!$('#appearanceBody').hidden&&!!$('#mainChoices [data-field="localTime"]')!==!!locationClock()){
   mainControls();
@@ -687,19 +693,13 @@ function sourceControls(){
  }
  $('#removeKey').textContent=tr('Remove key');
  $('#sourceTitle').textContent=tr('Weather Source');
- $('#sourceCard summary small').textContent=tr('Provider')+' · '+sourceName(source);
+ const picker=$('#sourcePicker');
+ picker.disabled=!!pendingSource;
+ picker.innerHTML=sourceName(source)+icon('down',12);
+ picker.setAttribute('aria-label',tr('Weather Source')+' · '+sourceName(source));
  const help={fmi:tr('Nordic forecasts with Open-Meteo data.'),accu:tr('12 hours · 5 days · 4 requests per refresh.'),foreca:tr('Personal API key')};
  $('#sourceHelp').textContent=help[source]||sources[source][lang==='fi'?2:1]+(source==='auto'||source==='accu'?'':' · Open-Meteo');
- $('#sourceList').replaceChildren(...Object.entries(sources).map(([id,labels])=>{
-  const button=document.createElement('button');
-  button.dataset.source=id;
-  button.setAttribute('aria-pressed',source===id);
-  button.setAttribute('aria-label',sourceName(id)+' · '+labels[lang==='fi'?2:1]);
-  button.disabled=!!pendingSource;
-  button.innerHTML='<i aria-hidden="true"></i><b>'+labels[0]+'</b>';
-  button.onclick=()=>selectSource(id);
-  return button;
- }));
+
 }
 $('#keyForm').onsubmit=async e=>{
  e.preventDefault();
@@ -1012,6 +1012,7 @@ function enter(el){
  return transition(el,[{transform:'translateY(6px)'},{transform:'translateY(0)'}],145);
 }
 function collapseSettings(){
+ $('#forecaSetup').hidden=true;$('#apiKey').value='';
  for(const details of document.querySelectorAll('#settingsList details')){
   if(details.slide){
    details.slide.onfinish=null;
@@ -1033,8 +1034,8 @@ function openPanel(page){
  panel.dataset.page=page;
  $('#panel strong').textContent=tr(page);
  panelLabels();
- if(settings){collapseSettings();$('#forecaSetup').hidden=true;$('#apiKey').value='';refreshControls();window.prepareWidgetEditor?.()}
- else if(appearance){appearanceControls();mainControls()}
+ if(settings){collapseSettings();refreshControls();window.prepareWidgetEditor?.()}
+ else if(appearance){sourceControls();appearanceControls();mainControls()}
  else if(!sharing){
   $('#query').value='';$('#results').textContent='';
   rows($('#saved'),saved,true);
@@ -1139,6 +1140,8 @@ $('#normalSize').onclick=()=>applyTextSize(100);
 applyTextSize(textSize);
 function previewCover(name,animate=false){
  const scene=$('#sampleSky');
+ $('#homeSample').classList.toggle('citySample',name==='Skyline');
+ scene.parentElement.classList.toggle('dynamicSample',name==='Dynamic');
  scene.style.backgroundImage=name==='Black'?'none':'url(cover-'+name+'.webp)';
  if(animate)transition(scene,[{opacity:.3},{opacity:1}],180);
 }
@@ -1148,7 +1151,7 @@ function appearanceControls(){
  $('#coverTitle').textContent=tr('Home Cover');
  $('#weeklyLabel').textContent=tr('Show Weekly Dates');
  $('#weeklyDates').checked=store.weeklyDates==='on';
- $('#coverChoices').replaceChildren(...['Dynamic','Skyline','Black','Eclipse'].map(name=>{
+ $('#coverChoices').replaceChildren(...['Dynamic','Aurora','Skyline','Black'].map(name=>{
   const b=document.createElement('button');
   b.dataset.cover=name;
   b.innerHTML='<span class="coverScene" aria-hidden="true">'+
@@ -1190,7 +1193,7 @@ function refreshControls(){
  showInterval($('#widgetRate'),window.Solis?.widgetMinutes?.()??60);
 }
 const rateMenu=$('#rateMenu');
-for(const [id,symbol] of [['accessCard','gear'],['intervalCard','refresh'],['sourceCard','cloud'],['backupCard','clock-rotate-left']]){
+for(const [id,symbol] of [['accessCard','gear'],['intervalCard','refresh'],['backupCard','clock-rotate-left']]){
  const details=$('#'+id+' details'),summary=details.querySelector('summary');
  summary.insertAdjacentHTML('afterbegin',icon(symbol,17));
  summary.insertAdjacentHTML('beforeend',icon('down',15));
@@ -1262,14 +1265,21 @@ function openRates(button){
  rateTrigger=button;
  rateScrollTop=$('#panel').scrollTop;
  button.setAttribute('aria-expanded','true');
- rateMenu.setAttribute('aria-labelledby',button.id==='appRate'?'appTitle':'widgetTitle');
- rateMenu.replaceChildren(...intervals.map(minutes=>{
+ const provider=button.id==='sourcePicker';
+ const values=provider?Object.keys(sources):intervals;
+ const current=provider?source:Number(button.value);
+ rateMenu.classList.toggle('providers',provider);
+ rateMenu.setAttribute('aria-labelledby',provider?'sourceTitle':button.id==='appRate'?'appTitle':'widgetTitle');
+ rateMenu.replaceChildren(...values.map(value=>{
   const item=document.createElement('button');
   item.setAttribute('role','menuitemradio');
-  item.setAttribute('aria-checked',minutes===Number(button.value));
+  item.setAttribute('aria-checked',value===current);
   item.tabIndex=-1;
-  item.textContent=intervalLabel(minutes);
-  item.onclick=()=>saveInterval(minutes);
+  item.textContent=provider?sourceName(value):intervalLabel(value);
+  if(provider){
+   item.dataset.source=value;
+   item.onclick=()=>{dismissRates();selectSource(value)};
+  }else item.onclick=()=>saveInterval(value);
   return item;
  }));
  const rect=button.getBoundingClientRect();
@@ -1378,7 +1388,7 @@ function chooseFont(value){
  document.documentElement.classList.toggle('comfort',value==='comfort');
  document.documentElement.classList.toggle('quicksand',value==='quicksand');
  for(const id of ['systemfont','comfort','quicksand']){
-  for(const b of [$('#'+id),$('[data-face="'+id+'"]')])b.setAttribute('aria-pressed',id===value);
+  $('#'+id).setAttribute('aria-pressed',id===value);
  }
  window.Solis?.widgetQuicksand?.(value==='quicksand');
 }
@@ -1387,13 +1397,13 @@ function labelWidgetButton(){
 }
 function panelLabels(){
  $('#clockLabel').textContent=tr('Time Format');
- $('#settingsFont').textContent=$('#fontlabel').textContent=tr('Font');
+ $('#fontlabel').textContent=tr('Font');
  $('#unitlabel').textContent=tr('Units');
  $('#celsius').textContent=tr('Metric')+' · °C';
  $('#fahrenheit').textContent=tr('Imperial')+' · °F';
  window.updateLabels?.();
  labelWidgetButton();
- $('[data-face=systemfont]').textContent=$('#systemfont').textContent=tr('Device');
+ $('#systemfont').textContent=tr('Device');
  $('#pickMap span').textContent=tr('Choose on Map');
  $('#locate').innerHTML=icon('pin')+tr('Use my location');
  $('#locinfo').textContent=tr('Saves your approximate location once. No background tracking.');
@@ -1401,7 +1411,6 @@ function panelLabels(){
 $('#systemfont').onclick=()=>changeFont('systemfont');
 $('#comfort').onclick=()=>changeFont('comfort');
 $('#quicksand').onclick=()=>changeFont('quicksand');
-for(const el of document.querySelectorAll('[data-face]'))el.onclick=()=>changeFont(el.dataset.face);
 $('#locate').onclick=()=>{
  $('#locate').disabled=true;
  feedback('gps',tr('Finding your location…'),'busy');

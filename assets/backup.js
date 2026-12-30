@@ -6,7 +6,7 @@
  const format='Weather by Legitti',covers=['Dynamic','Skyline','Black','Eclipse'];
  const choices={
   lang:['en','fi'],unit:['C','F'],clock:['24','12'],font:['comfort','systemfont','quicksand'],
-  cover:covers,source:Object.keys(sources),appMinutes:intervals.map(String),
+  cover:[...covers,'Aurora'],source:Object.keys(sources),appMinutes:intervals.map(String),
   textSize:Array.from({length:9},(_,i)=>String(90+i*5))
  };
  for(const k of ['motion','weeklyDates','homeUnit','homeIcons','shareWeatherIcon','shareDayName','shareUnit','shareDate','shareWeeklyDates','shareTime','shareSource','shareIcons'])choices[k]=['on','off'];
@@ -45,7 +45,7 @@
   check(object(s)&&object(w)&&object(w.style)&&intervals.includes(w.minutes));
   const settings={},style={};
   for(const [k,allowed] of Object.entries(choices))if(k in s){
-   check(allowed.includes(s[k]));settings[k]=s[k];
+   check(allowed.includes(s[k]));settings[k]=k==='cover'&&s[k]==='Eclipse'?'Aurora':s[k];
   }
   for(const k of ['fieldOrder','mainFields'])if(k in s){
    check(typeof s[k]==='string');

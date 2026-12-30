@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.87 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.89 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -134,7 +134,7 @@ public class Main extends Activity {
                             if(conn.getResponseCode()!=200){conn.disconnect();throw new IOException();}
                             return new WebResourceResponse("application/json","UTF-8",conn.getInputStream());
                         }
-                        if(path.matches("cover-(Dynamic|Skyline|Eclipse)[.]webp"))
+                        if(path.matches("cover-(Dynamic|Skyline|Aurora)[.]webp"))
                             return new WebResourceResponse("image/webp",null,getAssets().open(path));
                         if(path.equals("accuweather.png"))return new WebResourceResponse("image/png",null,getResources().openRawResource(R.drawable.accuweather));
                         if(path.equals("icon.png")){

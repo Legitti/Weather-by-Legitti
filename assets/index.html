@@ -118,13 +118,20 @@
 <div id="mainChoices" class="choosing" role="group" aria-describedby="detailsHelp"></div>
 <div id="readingActions"><button id="resetMain"></button></div>
 </div></article>
+<article id="sourceCard">
+<label><b id="sourceTitle"></b><button type="button" class="rateButton" id="sourcePicker" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>
+<p id="sourceHelp"></p><a id="fmiCredit" href="https://en.ilmatieteenlaitos.fi/open-data">FMI Open Data · CC BY 4.0</a><div id="keyActions"><button id="manageKey" hidden></button><button id="manageAccu" hidden></button></div><div id="forecaSetup" hidden>
+<a id="getKey" href="https://business.foreca.com/weather-api/free-weather-api"></a>
+<p id="keyHelp"></p>
+<form id="keyForm"><input type="password" id="apiKey" autocomplete="off" maxlength="4096" required><button id="useKey" type="submit"></button></form>
+<button id="removeKey"></button></div>
+</article>
 </div>
 <div id="options" hidden>
 <article class="preferences">
 <div class="choice" role="group" aria-labelledby="languageLabel"><span id="languageLabel"></span><button id="english" lang="en-US">English</button><button id="finnish" lang="fi">Suomi</button></div>
 <div class="choice" role="group" aria-labelledby="unitlabel"><span id="unitlabel"></span><button id="celsius" >Metric</button><button id="fahrenheit" >Imperial</button></div>
 <div class="choice" role="group" aria-labelledby="clockLabel"><span id="clockLabel"></span><button id="clock24">24 h</button><button id="clock12">12 h</button></div>
-<div class="choice" role="group" aria-labelledby="settingsFont"><span id="settingsFont"></span><button data-face="systemfont"></button><button data-face="comfort">Comfortaa</button><button data-face="quicksand">Quicksand</button></div>
 </article>
 <button id="editWidget" aria-haspopup="dialog" aria-controls="editor"></button>
 <article id="settingsList">
@@ -138,14 +145,6 @@
 <label><span id="appTitle"></span><button type="button" class="rateButton" id="appRate" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>
 <label><span id="widgetTitle"></span><button type="button" class="rateButton" id="widgetRate" aria-haspopup="menu" aria-expanded="false" aria-controls="rateMenu"></button></label>
 <p id="rateHelp"></p></div></details></div>
-<div class="fold" id="sourceCard"><details><summary><span><b id="sourceTitle"></b><small></small></span></summary><div class="foldBody">
-<div id="sourceList" role="group" aria-labelledby="sourceTitle"></div>
-<div id="keyActions"><button id="manageKey" hidden></button><button id="manageAccu" hidden></button></div><div id="forecaSetup" hidden>
-<a id="getKey" href="https://business.foreca.com/weather-api/free-weather-api"></a>
-<p id="keyHelp"></p>
-<form id="keyForm"><input type="password" id="apiKey" autocomplete="off" maxlength="4096" required><button id="useKey" type="submit"></button></form>
-<button id="removeKey"></button></div>
-<p id="sourceHelp"></p><a id="fmiCredit" href="https://en.ilmatieteenlaitos.fi/open-data">FMI Open Data · CC BY 4.0</a></div></details></div>
 <div class="fold" id="backupCard"><details>
 <summary><span><b id="backupTitle"></b><small id="backupSub"></small></span></summary>
 <div class="foldBody">

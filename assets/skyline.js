@@ -1,5 +1,5 @@
 // A 360-unit waterfront panorama. Everything is drawn locally at the PNG scale.
-function drawTampere(ctx,model,horizon,particles=true){
+function drawTampere(ctx,model,horizon,particles=true,home=false){
  const [,kind,strength=2]=model.sky;
  const wet=['snow','rain','storm'].includes(kind);
  const cloudy=wet||['cloud','fog'].includes(kind);
@@ -25,8 +25,8 @@ function drawTampere(ctx,model,horizon,particles=true){
  ctx.save();
  ctx.translate(0,horizon);
  const gradient=ctx.createLinearGradient(0,-horizon,0,0);
- gradient.addColorStop(0,'#000');gradient.addColorStop(.38,'#06070c');
- gradient.addColorStop(.64,sky[0]);gradient.addColorStop(.84,sky[1]);gradient.addColorStop(1,sky[2]);
+ gradient.addColorStop(0,'#000');gradient.addColorStop(home?.18:.38,'#06070c');
+ gradient.addColorStop(home?.36:.64,sky[0]);gradient.addColorStop(home?.68:.84,sky[1]);gradient.addColorStop(1,sky[2]);
  rect(0,-horizon,360,horizon,gradient);
  if(warm){
   const x=phase==='dawn'?42:310;
@@ -69,7 +69,8 @@ function drawTampere(ctx,model,horizon,particles=true){
  rect(187,-33,2,6,light);
  block(225,19,44);block(229,15,49);rect(225,-44,2,35,'#c7985555');
  // Näsinneula observation tower with an antenna and illuminated viewing decks.
- ctx.save();ctx.translate(290,0);
+ ctx.save();ctx.translate(home?306:290,0);
+ if(home)ctx.scale(1,.91);
  path('M-3 0L-1.5 -77H1.5L3 0Z',ink);
  rect(-.55,-111,1.1,37,ink);dot(0,-111,1,'#ffbb44');
  rect(-1.4,-93,2.8,13,ink);
