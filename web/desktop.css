@@ -34,3 +34,9 @@ input,textarea{font-size:max(16px,1rem)}
  .webPager button:first-child svg{transform:rotate(90deg)}
  .webPager button:last-child svg{transform:rotate(-90deg)}
 }
+.webProject{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;margin:6px auto 10px;font-size:calc(13px * var(--text,1))}
+.webProject a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;color:var(--gray);text-decoration:none;border-radius:6px;font-weight:600}
+.webProject a:first-child{color:var(--gold)}
+.webProject svg{width:18px;height:18px}
+.webProject a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(hover:hover){.webProject a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}}

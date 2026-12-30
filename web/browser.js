@@ -65,7 +65,31 @@ document.addEventListener('DOMContentLoaded',()=>{
   const spin=motionAllowed()&&refresh.firstElementChild.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:720,iterations:Infinity});
   try{await refreshCurrent()}finally{if(spin)spin.cancel();refresh.disabled=false}
  };
- const label=()=>refresh.setAttribute('aria-label',lang==='fi'?'Päivitä sää':'Refresh weather');
+ // Keep the Android updater hidden. Its GitHub mark is also used by share.js.
+ const repo=$('#repoLink');
+ const menus=[$('main > footer'),$('#options')].map(parent=>{
+  const menu=document.createElement('nav');
+  menu.className='webProject';
+  for(const path of ['', '/releases', '/issues']){
+   const link=document.createElement('a');
+   link.href=repo.href+path;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   if(!path)link.append(repo.querySelector('svg').cloneNode(true),'GitHub');
+   menu.append(link);
+  }
+  parent.insertBefore(menu,parent.querySelector('#providers'));
+  return menu;
+ });
+ const label=()=>{
+  const fi=lang==='fi';
+  refresh.setAttribute('aria-label',fi?'Päivitä sää':'Refresh weather');
+  for(const menu of menus){
+   menu.setAttribute('aria-label',fi?'Weather GitHubissa':'Weather on GitHub');
+   menu.children[1].textContent=fi?'Julkaisut':'Releases';
+   menu.children[2].textContent=fi?'Vikailmoitukset':'Issues';
+  }
+ };
  label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#panel').hidden)closePanel()});
  document.addEventListener('wheel',e=>{
