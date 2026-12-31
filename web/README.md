@@ -1,6 +1,6 @@
 # Weather on the web
 
-[weather.legitti.com](https://weather.legitti.com/) uses the Android app’s UI, fonts, translations, animated covers and Rust forecast model. On iPhone, use Safari’s Share menu to add the app to the Home Screen. At 950 CSS pixels and above, the dashboard switches to two columns. Use the hourly arrows or horizontal scrolling.
+[weather.legitti.com](https://weather.legitti.com/) uses the Android app’s UI, fonts, translations, animated covers and Rust forecast model. On iPhone, use Safari’s Share menu to add the app to the Home Screen. On mobile, pull down from the top of the forecast to refresh. At 950 CSS pixels and above, the dashboard switches to two columns and shows a refresh button. Use the hourly arrows or horizontal scrolling.
 
 Search and forecasts go directly to Open-Meteo. The browser asks for location access only when you choose device location. Saved locations, preferences and forecast cache are local to the browser. The optional map loads OpenStreetMap tiles. Share uses the device share sheet where file sharing is supported and otherwise downloads a PNG. JSON backups contain readable coordinates and settings.
 

@@ -1,11 +1,14 @@
 #editWidget,#keyExport,#updates,#widgetRate,#intervalCard label:has(#widgetRate){display:none!important}
-#refreshWeb{display:grid;place-items:center}
+#refreshWeb{display:none}
+#pullRefresh{top:calc(69px + env(safe-area-inset-top,0px))}
+#forecast .heroStack{top:calc(64px + env(safe-area-inset-top,0px))}
 #refreshWeb:disabled{opacity:.55}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
 main>header,#panel section>header{top:env(safe-area-inset-top)}
 #panel{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
 input,textarea{font-size:max(16px,1rem)}
 @media(min-width:950px){
+ #refreshWeb{display:grid;place-items:center}
  main{max-width:1220px;padding:24px 32px}
  main>header{padding-block:16px;margin-bottom:12px}
  #forecast{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:20px 28px;align-items:start}
