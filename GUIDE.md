@@ -130,7 +130,7 @@ Comfortaa and Quicksand are bundled under the SIL Open Font License. See assets/
 
 The Rust module in src/lib.rs parses forecasts, maps WMO codes, selects hours and converts units. Java handles the Android lifecycle, local assets and HTTPS. HTML, CSS and JavaScript draw the interface. No remote scripts are loaded.
 
-Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compiler ecj 3.38.0, Android SDK platform 34 and Build Tools 35.0.0. Add the build tools directory to PATH. Set ANDROID_JAR to the platform android.jar file and ECJ to the compiler jar. Set KEYSTORE to a private Android signing keystore with one entry and PASS to its password.
+Use stable Rust with the wasm32-unknown-unknown target, Java 21, Eclipse compiler ecj 3.38.0, Android SDK platform 36 and Build Tools 35.0.0. Add the build tools directory to PATH. Set ANDROID_JAR to the platform android.jar file and ECJ to the compiler jar. Set KEYSTORE to a private Android signing keystore with one entry and PASS to its password.
 
     rustup target add wasm32-unknown-unknown
     bash build.sh

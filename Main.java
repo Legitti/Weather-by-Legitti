@@ -45,7 +45,7 @@ public class Main extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setBackgroundColor(0xff000000);
         WebSettings s=web.getSettings();
-        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.91 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
+        s.setUserAgentString(s.getUserAgentString()+" WeatherByLegitti/2.92 (app.solis.forecast; https://github.com/Legitti/Weather-by-Legitti)");
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
@@ -149,7 +149,21 @@ public class Main extends Activity {
                 return new WebResourceResponse("text/plain","UTF-8",503,"Unavailable",null,new ByteArrayInputStream(new byte[0]));
             }
         });
-        setContentView(web);
+        if(Build.VERSION.SDK_INT>=35){
+            android.widget.FrameLayout root=new android.widget.FrameLayout(this);
+            root.setBackgroundColor(0xff000000);
+            root.addView(web);
+            root.setOnApplyWindowInsetsListener((view,insets)->{
+                android.graphics.Insets edges=insets.getInsets(android.view.WindowInsets.Type.systemBars()
+                    |android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());
+                view.setPadding(edges.left,edges.top,edges.right,edges.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+            setContentView(root);
+        }else setContentView(web);
+        if(Build.VERSION.SDK_INT>=33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::onBackPressed);
         web.loadUrl(HOME+"index.html");
     }
     @Override public void onBackPressed(){

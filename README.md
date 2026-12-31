@@ -8,6 +8,8 @@ A weather app for Android, iPhone and desktop browsers with an AMOLED black inte
 
 On iPhone, open the web app in Safari and choose **Share → Add to Home Screen**. Desktop browsers show a two-column dashboard. The web version follows stable releases automatically. [Browser features and deployment](web/README.md)
 
+The [Google Play edition](play/README.md) uses `com.legitti.weather` and receives updates through Play. The GitHub APK uses `app.solis.forecast` and updates from GitHub. Both can coexist. Use Backup & Restore to transfer settings between them, then add your widgets again. [Google Play privacy policy](docs/PRIVACY.md)
+
 Android 8.0 or later · English and Finnish · No ads or analytics
 
 <img src="docs/images/aurora.png" width="30%" alt="Aurora at night with the hourly forecast"> <img src="docs/images/city.png" width="30%" alt="City skyline with current conditions"> <img src="docs/images/appearance.png" width="30%" alt="Appearance and home screen readings">
